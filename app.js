@@ -301,7 +301,7 @@
 
       case 'gioco': {
         const f = AV.giochi[b.gioco];
-        return f ? f(b) : segnaposto('🎮', `Gioco sconosciuto: "${b.gioco}"\nScegli tra memory, gratta, fiocchi, tris.`);
+        return f ? f(b) : segnaposto('🎮', `Gioco sconosciuto: "${b.gioco}"\nScegli tra memory, gratta, fiocchi, tris, cuori.`);
       }
       default:
         return segnaposto('❔', `Tipo di casella non riconosciuto: "${b.tipo}"`);

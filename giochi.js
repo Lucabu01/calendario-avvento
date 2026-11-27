@@ -261,5 +261,119 @@ const AV = (() => {
     return el('div', {}, info, griglia, azioni);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris } };
+  /* ----------------------------------------------------------------- CUORI */
+  // Tieni il dito premuto e trascinalo sui cuori/baci che volano; evita i cuori spezzati.
+  // Se stacchi il dito (o finisci le vite) la partita finisce.
+  function cuori(cfg) {
+    const obiettivo = cfg.obiettivo || 15, vitePartenza = cfg.vite || 3;
+    const buoni = Array.isArray(cfg.buoni) && cfg.buoni.length ? cfg.buoni : ['💖', '💋', '😘', '💕', '💘', '❤️'];
+    const cattivi = Array.isArray(cfg.cattivi) && cfg.cattivi.length ? cfg.cattivi : ['💔'];
+    const MISURA = 38;                         // dimensione di ogni emoji (px)
+
+    const info = el('p', { class: 'gioco-info' });
+    const dito = el('div', { class: 'cuori-dito' }); dito.hidden = true;
+    const messaggio = el('div', { class: 'fiocchi-centro cuori-msg' });
+    const area = el('div', { class: 'cuori-area' }, dito, messaggio);
+
+    let attivo = false, premuto = false, raf = 0, ultimo = 0, attesaNuovo = 0;
+    let presi = 0, vite = vitePartenza, pos = { x: -99, y: -99 };
+    let oggetti = [];
+
+    inPulizia(() => { attivo = false; cancelAnimationFrame(raf); });
+
+    const hud = () => { info.textContent = `${'💖'} ${presi} / ${obiettivo}      ${'❤️'.repeat(Math.max(vite, 0))}${'🖤'.repeat(Math.max(vitePartenza - vite, 0))}`; };
+
+    function mostra(testo) {
+      messaggio.replaceChildren(...testo.split('\n').map(r => el('p', { testo: r, style: 'margin:0;font-size:1.1rem;line-height:1.4' })));
+      messaggio.hidden = false;
+    }
+
+    function leggiPos(e) {
+      const r = area.getBoundingClientRect();
+      pos = { x: Math.min(Math.max(e.clientX - r.left, 0), r.width), y: Math.min(Math.max(e.clientY - r.top, 0), r.height) };
+      dito.style.transform = `translate(${pos.x - 20}px, ${pos.y - 20}px)`;
+    }
+
+    function nuovo() {
+      const cattivo = Math.random() < Math.min(.4, .25 + presi * .01);
+      const daSinistra = Math.random() < .5;
+      const W = area.clientWidth, H = area.clientHeight;
+      const e = el('span', { class: 'cuori-cosa', testo: (cattivo ? cattivi : buoni)[Math.floor(Math.random() * (cattivo ? cattivi : buoni).length)] });
+      const v = (95 + Math.random() * 90 + presi * 4) * (daSinistra ? 1 : -1);
+      const o = { e, cattivo, x: daSinistra ? -MISURA : W, y: 8 + Math.random() * (H - MISURA - 16), vx: v };
+      e.style.transform = `translate(${o.x}px, ${o.y}px)`;
+      area.append(e); oggetti.push(o);
+    }
+
+    function togli(o, scoppio) {
+      oggetti = oggetti.filter(x => x !== o);
+      if (scoppio) { o.e.classList.add('scoppia'); setTimeout(() => o.e.remove(), 260); } else o.e.remove();
+    }
+
+    function ciclo(t) {
+      if (!attivo) return;
+      const dt = Math.min(.05, (t - ultimo) / 1000); ultimo = t;
+      attesaNuovo -= dt;
+      if (attesaNuovo <= 0) { nuovo(); attesaNuovo = Math.max(.32, .85 - presi * .025) * (.7 + Math.random() * .6); }
+      const W = area.clientWidth;
+      for (const o of [...oggetti]) {
+        o.x += o.vx * dt;
+        o.e.style.transform = `translate(${o.x}px, ${o.y}px)`;
+        if (o.x < -MISURA - 10 || o.x > W + 10) { togli(o, false); continue; }
+        const dx = o.x + MISURA / 2 - pos.x, dy = o.y + MISURA / 2 - pos.y;
+        const raggio = o.cattivo ? 28 : 34;                  // i cuori spezzati sono un po' più "stretti": giusto per lui
+        if (dx * dx + dy * dy < raggio * raggio) {
+          togli(o, true);
+          if (o.cattivo) {
+            vite--; hud();
+            area.classList.add('colpito'); setTimeout(() => area.classList.remove('colpito'), 300);
+            if (navigator.vibrate) navigator.vibrate(60);
+            if (vite <= 0) { fine(false, 'Troppi cuori spezzati! 💔'); return; }
+          } else {
+            presi++; hud();
+            if (presi >= obiettivo) { fine(true); return; }
+          }
+        }
+      }
+      raf = requestAnimationFrame(ciclo);
+    }
+
+    function fine(vinto, motivo) {
+      attivo = false; cancelAnimationFrame(raf);
+      oggetti.forEach(o => o.e.remove()); oggetti = [];
+      dito.hidden = true;
+      if (vinto) {
+        info.textContent = cfg.premio || 'Hai raccolto tutti i cuori! 💖';
+        mostra(`Ne hai presi ${presi}! 🎉\nTieni premuto per rigiocare`);
+        festa();
+      } else {
+        hud();
+        mostra(`${motivo}\nTieni premuto il dito per riprovare`);
+      }
+    }
+
+    function inizia() {
+      presi = 0; vite = vitePartenza; attesaNuovo = .4; ultimo = performance.now(); attivo = true;
+      messaggio.hidden = true; dito.hidden = false; hud();
+      raf = requestAnimationFrame(ciclo);
+    }
+
+    area.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      premuto = true;
+      try { area.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ }
+      leggiPos(e);
+      if (!attivo) inizia();
+    });
+    area.addEventListener('pointermove', e => { if (premuto) leggiPos(e); });
+    const stacco = () => { premuto = false; if (attivo) fine(false, 'Hai staccato il dito! 🖐️'); };
+    area.addEventListener('pointerup', stacco);
+    area.addEventListener('pointercancel', stacco);
+
+    info.textContent = `Raccogli ${obiettivo} cuori e baci senza staccare il dito. Evita i 💔!`;
+    mostra('Tieni premuto il dito qui per iniziare\nPoi trascinalo sui 💖💋 e scansa i 💔');
+    return el('div', {}, info, area);
+  }
+
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori } };
 })();

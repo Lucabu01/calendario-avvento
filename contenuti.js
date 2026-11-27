@@ -21,7 +21,7 @@
                    commento: "..." (mostrato alla risposta giusta)
    "buono"       → testo: "Buono per una cena a lume di candela", nota: "..." (facoltativa)
    "link"        → url: "https://...", etichetta: "Apri la playlist", testo: "..."
-   "gioco"       → gioco: "memory" | "gratta" | "fiocchi" | "tris"  (vedi sotto)
+   "gioco"       → gioco: "memory" | "gratta" | "fiocchi" | "tris" | "cuori"  (vedi sotto)
 
    GIOCHI  (tipo: "gioco")
    -----------------------
@@ -31,6 +31,9 @@
    gioco: "gratta"   → testo: "messaggio nascosto sotto la patina", premio: "..."
    gioco: "fiocchi"  → secondi: 20, obiettivo: 15  (prendi i fiocchi di neve!), premio: "..."
    gioco: "tris"     → premio: "..."  (tris contro il computer)
+   gioco: "cuori"    → obiettivo: 15 (quanti cuori raccogliere), vite: 3, premio: "..."
+                       Si tiene il dito sullo schermo e lo si trascina sui cuori/baci che volano,
+                       evitando i 💔. Se stacchi il dito perdi. Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
 
    PIÙ COSE IN UNA CASELLA
    -----------------------
@@ -71,7 +74,7 @@ const INTRO = {
 // Per riempirne una aggiungi tipo e campi, ad esempio:
 //   { giorno: 5, titolo: "Il titolo", tipo: "messaggio", testo: "Il tuo messaggio" },
 const GIORNI = [
-  { giorno: 1, titolo: "" },
+  { giorno: 1, titolo: "", tipo: "gioco", gioco: "cuori", obiettivo: 15, vite: 3 },
   { giorno: 2, titolo: "" },
   { giorno: 3, titolo: "" },
   { giorno: 4, titolo: "" },
