@@ -31,9 +31,13 @@
    gioco: "gratta"   → testo: "messaggio nascosto sotto la patina", premio: "..."
    gioco: "fiocchi"  → secondi: 20, obiettivo: 15  (prendi i fiocchi di neve!), premio: "..."
    gioco: "tris"     → premio: "..."  (tris contro il computer)
-   gioco: "cuori"    → obiettivo: 15 (quanti cuori raccogliere), vite: 3, premio: "..."
-                       Si tiene il dito sullo schermo e lo si trascina sui cuori/baci che volano,
-                       evitando i 💔. Se stacchi il dito perdi. Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
+   gioco: "cuori"    → vite: 3, obiettivo: 20, premio: "..."   (obiettivo e premio sono facoltativi)
+                       Sfida a sopravvivenza: tieni il dito sullo schermo e trascinalo sui cuori e baci
+                       che volano in tutte le direzioni, evitando i 💔 (alcuni ti inseguono!).
+                       Più passa il tempo, più tutto accelera. Se stacchi il dito perdi.
+                       Si salvano il record (cuori e secondi) e il migliore di oggi.
+                       Quando prendi "obiettivo" cuori compare il "premio" e si continua a giocare.
+                       Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
 
    PIÙ COSE IN UNA CASELLA
    -----------------------
@@ -74,7 +78,7 @@ const INTRO = {
 // Per riempirne una aggiungi tipo e campi, ad esempio:
 //   { giorno: 5, titolo: "Il titolo", tipo: "messaggio", testo: "Il tuo messaggio" },
 const GIORNI = [
-  { giorno: 1, titolo: "", tipo: "gioco", gioco: "cuori", obiettivo: 15, vite: 3 },
+  { giorno: 1, titolo: "", tipo: "gioco", gioco: "cuori", vite: 3, obiettivo: 20 },
   { giorno: 2, titolo: "" },
   { giorno: 3, titolo: "" },
   { giorno: 4, titolo: "" },

@@ -262,26 +262,48 @@ const AV = (() => {
   }
 
   /* ----------------------------------------------------------------- CUORI */
-  // Tieni il dito premuto e trascinalo sui cuori/baci che volano; evita i cuori spezzati.
-  // Se stacchi il dito (o finisci le vite) la partita finisce.
+  // Sfida a sopravvivenza: tieni il dito premuto e trascinalo sui cuori/baci che volano in tutte
+  // le direzioni, evita i cuori spezzati. Più vai avanti, più tutto accelera. Se stacchi il dito
+  // o finisci le vite la partita finisce. Si salvano il record (cuori e tempo) e il migliore di oggi.
   function cuori(cfg) {
-    const obiettivo = cfg.obiettivo || 15, vitePartenza = cfg.vite || 3;
+    const vitePartenza = cfg.vite || 3;
+    const obiettivo = cfg.obiettivo || 0;            // facoltativo: a quanti cuori mostrare il "premio" (si continua a giocare)
     const buoni = Array.isArray(cfg.buoni) && cfg.buoni.length ? cfg.buoni : ['💖', '💋', '😘', '💕', '💘', '❤️'];
     const cattivi = Array.isArray(cfg.cattivi) && cfg.cattivi.length ? cfg.cattivi : ['💔'];
-    const MISURA = 38;                         // dimensione di ogni emoji (px)
+    const MISURA = 38;                               // dimensione di ogni emoji (px)
+    const CHIAVE_RECORD = 'calendario-avvento:record:' + (cfg.idRecord || 'cuori');
+
+    // --- Record salvati (sul telefono) ---
+    const oggiStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    function leggiRecord() {
+      let r = {};
+      try { r = JSON.parse(localStorage.getItem(CHIAVE_RECORD) || '{}'); } catch (e) { r = {}; }
+      r.migliore = r.migliore || { cuori: 0, tempo: 0 };
+      if (!r.oggi || r.oggi.data !== oggiStr()) r.oggi = { data: oggiStr(), cuori: 0, tempo: 0 };
+      return r;
+    }
+    function salvaRecord(r) { try { localStorage.setItem(CHIAVE_RECORD, JSON.stringify(r)); } catch (e) { /* ignora */ } }
+    let record = leggiRecord();
 
     const info = el('p', { class: 'gioco-info' });
+    const righeRecord = el('p', { class: 'cuori-record' });
     const dito = el('div', { class: 'cuori-dito' }); dito.hidden = true;
     const messaggio = el('div', { class: 'fiocchi-centro cuori-msg' });
     const area = el('div', { class: 'cuori-area' }, dito, messaggio);
 
-    let attivo = false, premuto = false, raf = 0, ultimo = 0, attesaNuovo = 0;
-    let presi = 0, vite = vitePartenza, pos = { x: -99, y: -99 };
+    let attivo = false, premuto = false, raf = 0, ultimo = 0, attesaNuovo = 0, tempo = 0;
+    let presi = 0, vite = vitePartenza, pos = { x: -99, y: -99 }, premioMostrato = false;
     let oggetti = [];
 
     inPulizia(() => { attivo = false; cancelAnimationFrame(raf); });
 
-    const hud = () => { info.textContent = `${'💖'} ${presi} / ${obiettivo}      ${'❤️'.repeat(Math.max(vite, 0))}${'🖤'.repeat(Math.max(vitePartenza - vite, 0))}`; };
+    const sec = t => Math.floor(t);
+    const hud = () => {
+      info.textContent = `💖 ${presi}      ⏱ ${sec(tempo)}s      ${'❤️'.repeat(Math.max(vite, 0))}${'🖤'.repeat(Math.max(vitePartenza - vite, 0))}`;
+    };
+    function mostraRecord() {
+      righeRecord.textContent = `🏆 Record: 💖 ${record.migliore.cuori} · ⏱ ${sec(record.migliore.tempo)}s      Oggi: 💖 ${record.oggi.cuori} · ⏱ ${sec(record.oggi.tempo)}s`;
+    }
 
     function mostra(testo) {
       messaggio.replaceChildren(...testo.split('\n').map(r => el('p', { testo: r, style: 'margin:0;font-size:1.1rem;line-height:1.4' })));
@@ -294,14 +316,30 @@ const AV = (() => {
       dito.style.transform = `translate(${pos.x - 20}px, ${pos.y - 20}px)`;
     }
 
+    // Difficoltà in funzione del tempo di gioco
+    const velocita = t => Math.min(520, 105 + t * 5);                       // px/s: sempre più veloci
+    const pausaTra = t => Math.max(.16, .62 - t * .012);                    // secondi tra un'uscita e l'altra: sempre più fitti
+    const probCattivo = t => Math.min(.55, .28 + t * .006);                 // sempre più cuori spezzati
+    const probInseguitore = t => t < 12 ? 0 : Math.min(.5, (t - 12) * .02); // dopo un po' alcuni 💔 inseguono il dito
+
     function nuovo() {
-      const cattivo = Math.random() < Math.min(.4, .25 + presi * .01);
-      const daSinistra = Math.random() < .5;
       const W = area.clientWidth, H = area.clientHeight;
-      const e = el('span', { class: 'cuori-cosa', testo: (cattivo ? cattivi : buoni)[Math.floor(Math.random() * (cattivo ? cattivi : buoni).length)] });
-      const v = (95 + Math.random() * 90 + presi * 4) * (daSinistra ? 1 : -1);
-      const o = { e, cattivo, x: daSinistra ? -MISURA : W, y: 8 + Math.random() * (H - MISURA - 16), vx: v };
-      e.style.transform = `translate(${o.x}px, ${o.y}px)`;
+      const cattivo = Math.random() < probCattivo(tempo);
+      const lista = cattivo ? cattivi : buoni;
+      const e = el('span', { class: 'cuori-cosa', testo: lista[Math.floor(Math.random() * lista.length)] });
+      // parte da un bordo a caso, in un punto a caso, e punta verso l'interno dell'area
+      const lato = Math.floor(Math.random() * 4);
+      let x, y;
+      if (lato === 0) { x = -MISURA; y = Math.random() * H; }
+      else if (lato === 1) { x = W; y = Math.random() * H; }
+      else if (lato === 2) { x = Math.random() * W; y = -MISURA; }
+      else { x = Math.random() * W; y = H; }
+      const bersaglio = { x: W * (.15 + Math.random() * .7), y: H * (.15 + Math.random() * .7) };
+      const ang = Math.atan2(bersaglio.y - (y + MISURA / 2), bersaglio.x - (x + MISURA / 2));
+      const v = velocita(tempo) * (.8 + Math.random() * .5);
+      const o = { e, cattivo, x, y, ang, v, segue: cattivo && Math.random() < probInseguitore(tempo) };
+      if (o.segue) e.classList.add('segue');
+      e.style.transform = `translate(${x}px, ${y}px)`;
       area.append(e); oggetti.push(o);
     }
 
@@ -313,47 +351,70 @@ const AV = (() => {
     function ciclo(t) {
       if (!attivo) return;
       const dt = Math.min(.05, (t - ultimo) / 1000); ultimo = t;
+      tempo += dt;
       attesaNuovo -= dt;
-      if (attesaNuovo <= 0) { nuovo(); attesaNuovo = Math.max(.32, .85 - presi * .025) * (.7 + Math.random() * .6); }
-      const W = area.clientWidth;
+      if (attesaNuovo <= 0) { nuovo(); attesaNuovo = pausaTra(tempo) * (.6 + Math.random() * .8); }
+      const W = area.clientWidth, H = area.clientHeight;
+      if (sec(tempo) !== sec(tempo - dt)) hud();
       for (const o of [...oggetti]) {
-        o.x += o.vx * dt;
+        if (o.segue) { // gira piano verso il dito
+          const voglio = Math.atan2(pos.y - (o.y + MISURA / 2), pos.x - (o.x + MISURA / 2));
+          let d = voglio - o.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+          o.ang += Math.max(-1.3 * dt, Math.min(1.3 * dt, d));
+        }
+        o.x += Math.cos(o.ang) * o.v * dt; o.y += Math.sin(o.ang) * o.v * dt;
         o.e.style.transform = `translate(${o.x}px, ${o.y}px)`;
-        if (o.x < -MISURA - 10 || o.x > W + 10) { togli(o, false); continue; }
+        if (o.x < -MISURA - 60 || o.x > W + 60 || o.y < -MISURA - 60 || o.y > H + 60) { togli(o, false); continue; }
         const dx = o.x + MISURA / 2 - pos.x, dy = o.y + MISURA / 2 - pos.y;
-        const raggio = o.cattivo ? 28 : 34;                  // i cuori spezzati sono un po' più "stretti": giusto per lui
+        const raggio = o.cattivo ? 29 : 34;
         if (dx * dx + dy * dy < raggio * raggio) {
           togli(o, true);
           if (o.cattivo) {
             vite--; hud();
             area.classList.add('colpito'); setTimeout(() => area.classList.remove('colpito'), 300);
             if (navigator.vibrate) navigator.vibrate(60);
-            if (vite <= 0) { fine(false, 'Troppi cuori spezzati! 💔'); return; }
+            if (vite <= 0) { fine('Troppi cuori spezzati! 💔'); return; }
           } else {
             presi++; hud();
-            if (presi >= obiettivo) { fine(true); return; }
+            if (obiettivo && presi === obiettivo && !premioMostrato) {
+              premioMostrato = true; festa();
+              if (cfg.premio) toast(cfg.premio);
+            }
           }
         }
       }
       raf = requestAnimationFrame(ciclo);
     }
 
-    function fine(vinto, motivo) {
+    // piccolo avviso dentro l'area (senza fermare il gioco)
+    function toast(testo) {
+      const b = el('div', { class: 'cuori-avviso', testo });
+      area.append(b); setTimeout(() => b.remove(), 3200);
+    }
+
+    function fine(motivo) {
       attivo = false; cancelAnimationFrame(raf);
       oggetti.forEach(o => o.e.remove()); oggetti = [];
       dito.hidden = true;
-      if (vinto) {
-        info.textContent = cfg.premio || 'Hai raccolto tutti i cuori! 💖';
-        mostra(`Ne hai presi ${presi}! 🎉\nTieni premuto per rigiocare`);
-        festa();
-      } else {
-        hud();
-        mostra(`${motivo}\nTieni premuto il dito per riprovare`);
-      }
+      // record
+      record = leggiRecord();
+      const nuoviCuori = presi > record.migliore.cuori, nuovoTempo = tempo > record.migliore.tempo;
+      if (nuoviCuori) record.migliore.cuori = presi;
+      if (nuovoTempo) record.migliore.tempo = tempo;
+      if (presi > record.oggi.cuori) record.oggi.cuori = presi;
+      if (tempo > record.oggi.tempo) record.oggi.tempo = tempo;
+      salvaRecord(record);
+      hud(); mostraRecord();
+      const righe = [motivo, `Hai preso ${presi} 💖 in ${sec(tempo)} secondi`];
+      if ((nuoviCuori && presi > 0) || nuovoTempo) righe.push('🏆 Nuovo record!');
+      righe.push('Tieni premuto per riprovare');
+      mostra(righe.join('\n'));
+      if ((nuoviCuori && presi > 0) || nuovoTempo) festa();
     }
 
     function inizia() {
-      presi = 0; vite = vitePartenza; attesaNuovo = .4; ultimo = performance.now(); attivo = true;
+      presi = 0; vite = vitePartenza; tempo = 0; premioMostrato = false;
+      attesaNuovo = .4; ultimo = performance.now(); attivo = true;
       messaggio.hidden = true; dito.hidden = false; hud();
       raf = requestAnimationFrame(ciclo);
     }
@@ -366,13 +427,14 @@ const AV = (() => {
       if (!attivo) inizia();
     });
     area.addEventListener('pointermove', e => { if (premuto) leggiPos(e); });
-    const stacco = () => { premuto = false; if (attivo) fine(false, 'Hai staccato il dito! 🖐️'); };
+    const stacco = () => { premuto = false; if (attivo) fine('Hai staccato il dito! 🖐️'); };
     area.addEventListener('pointerup', stacco);
     area.addEventListener('pointercancel', stacco);
 
-    info.textContent = `Raccogli ${obiettivo} cuori e baci senza staccare il dito. Evita i 💔!`;
-    mostra('Tieni premuto il dito qui per iniziare\nPoi trascinalo sui 💖💋 e scansa i 💔');
-    return el('div', {}, info, area);
+    info.textContent = 'Non staccare mai il dito! Prendi i 💖💋 ed evita i 💔: più vai avanti, più corrono.';
+    mostraRecord();
+    mostra('Tieni premuto il dito qui per iniziare\nTrascinalo sui 💖💋 e scansa i 💔');
+    return el('div', {}, info, righeRecord, area);
   }
 
   return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori } };
