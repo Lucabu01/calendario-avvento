@@ -38,16 +38,21 @@
                        Si salvano il record (cuori e secondi) e il migliore di oggi.
                        Quando prendi "obiettivo" cuori compare il "premio" e si continua a giocare.
                        Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
-   gioco: "orda"     → sopravvivenza a orde in stile "survivors": ci si muove trascinando il dito, si spara
-                       in automatico, i nemici lasciano exp e a ogni livello si sceglie un potenziamento.
-                       Armi: palle di neve, stelle orbitanti, onda d'amore, laser, fulmine a catena (max 4).
-                       Bonus: potenza, cadenza, scarpe, calamita, cuore + effetti colpo: fuoco, gelo, esplosione, rimbalzo.
-                       Arma al massimo + bonus giusto = evoluzione (combo); fuoco+gelo e fuoco+esplosione = sinergie.
-                       Nemici di 8 tipi (fantasma, pipistrello, troll, mago, sciame, bomba, blob, orco) + boss ogni 90 s
-                       e accerchiamenti: sempre più numerosi, veloci e resistenti.
+   gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
+                       Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
+                       1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
+                       I potenziamenti si impilano e MODIFICANO I COLPI (ventaglio, perforanti, rimbalzo, ricerca,
+                       giganti, frammenti), aggiungono EFFETTI (fuoco, gelo, veleno, elettricità, esplosioni) e ARMI
+                       (laser, onda d'amore, aure, boomerang, regali-mina, meteore, cannone a biscotti, famigli).
+                       Tutti i danni passano dalla stessa "pipeline": gli effetti si propagano tra le armi
+                       (es. fuoco + boomerang, veleno + archi elettrici, esplosioni che incendiano...).
+                       3 potenziamenti della stessa famiglia = TRASFORMAZIONE (Berserker, Inferno, Era glaciale,
+                       Cyborg, Orda amica, Amore eterno, Arsenale completo).
+                       Nemici di 8 tipi, sempre più numerosi (fino a centinaia), accerchiamenti e 4 boss diversi
+                       (Drago, Krampus, Pupazzo gigante, Robot natalizio) con schemi d'attacco propri.
                        Facoltativi: faccia: "media/lui.jpg" (la FOTO del personaggio, vedi sotto),
                        obiettivoSecondi: 180 + premio: "..." (mostrato a quel tempo, si continua),
-                       giocatore: "🎅" (emoji se non c'è la foto), proiettile: "❄️", boss: "🐲",
+                       giocatore: "🎅" (emoji se non c'è la foto), proiettile: "❄️", boss: "🐲" (primo boss),
                        nemici: ["👻","🦇","🧌","🧙","🐝","💣","🦠","👹"] (8 emoji, nell'ordine dei tipi)
                        Si salvano il record (tempo e uccisioni) e il migliore di oggi.
                        FOTO DEL PERSONAGGIO: metti una foto quadrata (viso al centro, ~200x200 px, JPG/PNG)
