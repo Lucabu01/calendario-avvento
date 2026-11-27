@@ -21,7 +21,7 @@
                    commento: "..." (mostrato alla risposta giusta)
    "buono"       → testo: "Buono per una cena a lume di candela", nota: "..." (facoltativa)
    "link"        → url: "https://...", etichetta: "Apri la playlist", testo: "..."
-   "gioco"       → gioco: "memory" | "gratta" | "fiocchi" | "tris" | "cuori"  (vedi sotto)
+   "gioco"       → gioco: "memory" | "gratta" | "fiocchi" | "tris" | "cuori" | "orda"  (vedi sotto)
 
    GIOCHI  (tipo: "gioco")
    -----------------------
@@ -38,6 +38,12 @@
                        Si salvano il record (cuori e secondi) e il migliore di oggi.
                        Quando prendi "obiettivo" cuori compare il "premio" e si continua a giocare.
                        Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
+   gioco: "orda"     → sopravvivenza a orde in stile "survivors": ci si muove trascinando il dito,
+                       si spara in automatico, i nemici lasciano exp e a ogni livello si sceglie un
+                       potenziamento. Arma al massimo + bonus giusto = evoluzione (combo).
+                       Facoltativi: obiettivoSecondi: 180 + premio: "..." (mostrato a quel tempo, si continua),
+                       giocatore: "🎅", proiettile: "❄️", boss: "🐲", nemici: ["👻","🦇","🧌","👹"] (4 emoji)
+                       Si salvano il record (tempo e uccisioni) e il migliore di oggi.
 
    PIÙ COSE IN UNA CASELLA
    -----------------------
@@ -79,7 +85,7 @@ const INTRO = {
 //   { giorno: 5, titolo: "Il titolo", tipo: "messaggio", testo: "Il tuo messaggio" },
 const GIORNI = [
   { giorno: 1, titolo: "", tipo: "gioco", gioco: "cuori", vite: 3, obiettivo: 20 },
-  { giorno: 2, titolo: "" },
+  { giorno: 2, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180 },
   { giorno: 3, titolo: "" },
   { giorno: 4, titolo: "" },
   { giorno: 5, titolo: "" },

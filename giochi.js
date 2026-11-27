@@ -437,5 +437,429 @@ const AV = (() => {
     return el('div', {}, info, righeRecord, area);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori } };
+  /* ------------------------------------------------- RECORD (aiuto generico) */
+  function registro(chiave) {
+    const oggiStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const leggi = () => {
+      let r = {};
+      try { r = JSON.parse(localStorage.getItem(chiave) || '{}'); } catch (e) { r = {}; }
+      r.migliore = r.migliore || { tempo: 0, uccisioni: 0 };
+      if (!r.oggi || r.oggi.data !== oggiStr()) r.oggi = { data: oggiStr(), tempo: 0, uccisioni: 0 };
+      return r;
+    };
+    const salva = r => { try { localStorage.setItem(chiave, JSON.stringify(r)); } catch (e) { /* ignora */ } };
+    return { leggi, salva };
+  }
+
+  /* ------------------------------------------------------------------ ORDA */
+  // Sopravvivenza a orde in stile "survivors": ti muovi col dito, spari da solo, raccogli exp,
+  // a ogni livello scegli un potenziamento. Armi al massimo + il bonus giusto = evoluzione (combo!).
+  function orda(cfg) {
+    const GIOC = cfg.giocatore || '🎅', PROIE = cfg.proiettile || '❄️', BOSS = cfg.boss || '🐲';
+    const NEM = Array.isArray(cfg.nemici) && cfg.nemici.length >= 4 ? cfg.nemici : ['👻', '🦇', '🧌', '👹'];
+    const obiettivo = cfg.obiettivoSecondi || 0;               // facoltativo: dopo quanti secondi mostrare il "premio"
+    const reg = registro('calendario-avvento:record:' + (cfg.idRecord || 'orda'));
+    let record = reg.leggi();
+    const H = 480;
+
+    const ARMI = {
+      palla: { nome: 'Palle di neve', icona: PROIE, desc: 'Spara da sola al nemico più vicino' },
+      orbita: { nome: 'Stelle orbitanti', icona: '⭐', desc: 'Girano attorno a te e colpiscono chi si avvicina' },
+      nova: { nome: "Onda d'amore", icona: '💞', desc: 'Un\'onda che respinge e colpisce tutti intorno' }
+    };
+    const BONUS = {
+      potenza: { nome: 'Potenza', icona: '💪', desc: '+20% danno' },
+      cadenza: { nome: 'Cadenza', icona: '⚡', desc: '+15% velocità di fuoco' },
+      scarpe: { nome: 'Scarpe veloci', icona: '👟', desc: '+10% velocità' },
+      calamita: { nome: 'Calamita', icona: '🧲', desc: 'Raccogli l\'exp da più lontano' },
+      cuore: { nome: 'Cuore forte', icona: '❤️', desc: '+20 vita massima e curi 20' }
+    };
+    const EVOLUZIONI = [
+      { id: 'palla', bonus: 'potenza', nome: 'Tormenta', icona: '🌨️', desc: 'Raffiche di neve in tutte le direzioni' },
+      { id: 'orbita', bonus: 'cadenza', nome: 'Costellazione', icona: '🌟', desc: 'Più stelle, più larghe e più veloci' },
+      { id: 'nova', bonus: 'cuore', nome: 'Supernova d\'amore', icona: '💥', desc: 'Onda enorme che in più ti cura' }
+    ];
+    const LIV_MAX = 5;
+
+    const info = el('p', { class: 'gioco-info', testo: 'Trascina il dito per muoverti: spari da solo!' });
+    const righeRecord = el('p', { class: 'cuori-record' });
+    const cv = el('canvas', { class: 'orda-canvas' });
+    const overlay = el('div', { class: 'orda-ov' });
+    const box = el('div', { class: 'orda-box' }, cv, overlay);
+
+    let dpr = 1, W = 320, raf = 0, ultimo = 0, attivo = false, S = null;
+    const tasti = {};
+    const stick = { att: false, ox: 0, oy: 0, x: 0, y: 0 };
+
+    /* ---------- sprite delle emoji (disegnate una volta sola) ---------- */
+    const cache = new Map();
+    function spr(emoji, px) {
+      const k = emoji + '|' + px;
+      let c = cache.get(k);
+      if (!c) {
+        const s = Math.ceil(px * 1.5 * dpr);
+        c = document.createElement('canvas'); c.width = c.height = s;
+        const x = c.getContext('2d');
+        x.font = `${Math.round(px * dpr)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(emoji, s / 2, s / 2 + px * dpr * .05);
+        cache.set(k, c);
+      }
+      return c;
+    }
+    const disegnaSpr = (ctx, emoji, px, x, y) => { const d = px * 1.5; ctx.drawImage(spr(emoji, px), x - d / 2, y - d / 2, d, d); };
+
+    /* ---------- stato ---------- */
+    function nuovoStato() {
+      return {
+        t: 0, uccisioni: 0, liv: 1, xp: 0, xpNext: 4, pausa: false, over: false, orb: 0,
+        p: { x: 0, y: 0, hp: 100, max: 100, inv: 0 },
+        bonus: { potenza: 0, cadenza: 0, scarpe: 0, calamita: 0, cuore: 0 },
+        armi: { palla: { liv: 1, t: 0, evo: false } },
+        nem: [], proj: [], gemme: [], cuori: [], eff: [], stelle: [],
+        spawnT: 1, prossimoBoss: 90, premioDato: false
+      };
+    }
+    const danno = b => b * (1 + .2 * S.bonus.potenza);
+    const cadenza = () => 1 + .15 * S.bonus.cadenza;
+    const velocita = () => 150 * (1 + .1 * S.bonus.scarpe);
+    const raggioCalamita = () => 55 + 35 * S.bonus.calamita;
+
+    /* ---------- nemici ---------- */
+    function tipoPerTempo() {
+      const t = S.t, r = Math.random();
+      if (t > 100 && r < .12) return 3;
+      if (t > 50 && r < .3) return 2;
+      if (t > 25 && r < .55) return 1;
+      return 0;
+    }
+    function creaNemico(tipo, boss) {
+      const t = S.t, scala = 1 + t / 120;
+      const def = boss ? { e: BOSS, px: 72, hp: 110 * (1 + Math.floor(t / 90) * .8), v: 40, d: 22, xp: 25 }
+        : [{ e: NEM[0], px: 30, hp: 3, v: 50, d: 6, xp: 1 },
+           { e: NEM[1], px: 28, hp: 2, v: 88, d: 5, xp: 1 },
+           { e: NEM[2], px: 40, hp: 14, v: 40, d: 11, xp: 3 },
+           { e: NEM[3], px: 46, hp: 32, v: 46, d: 15, xp: 6 }][tipo];
+      const ang = Math.random() * Math.PI * 2, dist = Math.hypot(W, H) / 2 + 30;
+      S.nem.push({ ...def, hp: boss ? def.hp : def.hp * scala, x: S.p.x + Math.cos(ang) * dist, y: S.p.y + Math.sin(ang) * dist,
+        r: def.px * .4, kx: 0, ky: 0, orbT: -1, flash: 0, morto: false });
+    }
+    function colpisci(e, d, kx, ky) {
+      e.hp -= d; e.kx += kx; e.ky += ky; e.flash = .09;
+      if (e.hp <= 0 && !e.morto) {
+        e.morto = true; S.uccisioni++;
+        S.gemme.push({ x: e.x, y: e.y, v: e.xp });
+        if (Math.random() < .03) S.cuori.push({ x: e.x, y: e.y });
+      }
+    }
+    function piuVicino(maxDist) {
+      let best = null, bd = maxDist * maxDist;
+      for (const e of S.nem) { if (e.morto) continue; const d = (e.x - S.p.x) ** 2 + (e.y - S.p.y) ** 2; if (d < bd) { bd = d; best = e; } }
+      return best;
+    }
+
+    /* ---------- armi ---------- */
+    function sparo(ang, d, rimbalzi) {
+      S.proj.push({ x: S.p.x, y: S.p.y, vx: Math.cos(ang) * 340, vy: Math.sin(ang) * 340, d, pierce: rimbalzi, vita: 1.5, hit: new Set() });
+    }
+    function armaPalla(dt) {
+      const w = S.armi.palla; if (!w) return;
+      w.t -= dt; if (w.t > 0) return;
+      const base = Math.max(.28, .62 - .07 * (w.liv - 1));
+      if (w.evo) {
+        w.t = base * 1.1 / cadenza();
+        const n = 12, off = Math.random() * 6.283;
+        for (let i = 0; i < n; i++) sparo(off + i * 6.283 / n, danno(4 + w.liv * .8), 3);
+        return;
+      }
+      const bers = piuVicino(430);
+      if (!bers) { w.t = .1; return; }
+      w.t = base / cadenza();
+      const n = 1 + Math.floor((w.liv - 1) / 2);              // liv 1-2: 1 palla, 3-4: 2, 5: 3
+      const a0 = Math.atan2(bers.y - S.p.y, bers.x - S.p.x);
+      for (let i = 0; i < n; i++) sparo(a0 + (i - (n - 1) / 2) * .16, danno(3.2 + .8 * w.liv), w.liv >= 3 ? 1 : 0);
+    }
+    function armaOrbita(dt) {
+      const w = S.armi.orbita; if (!w) return;
+      const n = w.evo ? Math.round((w.liv + 1) * 1.5) : w.liv + 1;
+      const R = w.evo ? 88 : 50 + w.liv * 3;
+      S.orb += (w.evo ? 3.4 : 2.2) * cadenza() * dt;
+      S.stelle = [];
+      for (let i = 0; i < n; i++) {
+        const a = S.orb + i * 6.283 / n, cx = Math.cos(a), cy = Math.sin(a);
+        const x = S.p.x + cx * R, y = S.p.y + cy * R;
+        S.stelle.push({ x, y });
+        for (const e of S.nem) {
+          if (e.morto || S.t - e.orbT < .45) continue;
+          if (Math.hypot(e.x - x, e.y - y) < e.r + 13) { e.orbT = S.t; colpisci(e, danno(w.evo ? 4 : 1.5 + .5 * w.liv), cx * 130, cy * 130); }
+        }
+      }
+    }
+    function armaNova(dt) {
+      const w = S.armi.nova; if (!w) return;
+      w.t -= dt; if (w.t > 0) return;
+      const R = w.evo ? 190 : 65 + 15 * w.liv;
+      w.t = (w.evo ? 2 : 3.4 - .3 * w.liv) / cadenza();
+      const d = danno(w.evo ? 8 : 3 + w.liv);
+      let colpiti = 0;
+      for (const e of S.nem) {
+        if (e.morto) continue;
+        const dx = e.x - S.p.x, dy = e.y - S.p.y, dist = Math.hypot(dx, dy) || 1;
+        if (dist < R + e.r) { colpisci(e, d, dx / dist * 240, dy / dist * 240); colpiti++; }
+      }
+      S.eff.push({ x: S.p.x, y: S.p.y, max: R, t: 0, vita: .4 });
+      if (w.evo && colpiti) S.p.hp = Math.min(S.p.max, S.p.hp + Math.min(6, colpiti));
+    }
+
+    /* ---------- ciclo di aggiornamento ---------- */
+    function direzione() {
+      let mx = 0, my = 0;
+      if (stick.att) {
+        const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy);
+        if (d > 4) { const m = Math.min(1, d / 45); mx = dx / d * m; my = dy / d * m; }
+      } else {
+        mx = (tasti.arrowright || tasti.d ? 1 : 0) - (tasti.arrowleft || tasti.a ? 1 : 0);
+        my = (tasti.arrowdown || tasti.s ? 1 : 0) - (tasti.arrowup || tasti.w ? 1 : 0);
+        const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+      }
+      return [mx, my];
+    }
+
+    function aggiorna(dt) {
+      const p = S.p;
+      S.t += dt; p.inv = Math.max(0, p.inv - dt);
+      const [mx, my] = direzione();
+      p.x += mx * velocita() * dt; p.y += my * velocita() * dt;
+
+      S.spawnT -= dt;
+      if (S.spawnT <= 0 && S.nem.length < 150) {
+        const n = 1 + Math.floor(Math.random() * (1 + S.t / 90));
+        for (let i = 0; i < n; i++) creaNemico(tipoPerTempo(), false);
+        S.spawnT = Math.max(.14, 1.1 - S.t * .005);
+      }
+      if (S.t >= S.prossimoBoss) { creaNemico(0, true); S.prossimoBoss += 90; }
+
+      armaPalla(dt); armaOrbita(dt); armaNova(dt);
+
+      for (const q of S.proj) {
+        q.x += q.vx * dt; q.y += q.vy * dt; q.vita -= dt;
+        for (const e of S.nem) {
+          if (e.morto || q.hit.has(e) || Math.hypot(e.x - q.x, e.y - q.y) > e.r + 7) continue;
+          q.hit.add(e); colpisci(e, q.d, q.vx * .08, q.vy * .08);
+          if (q.pierce-- <= 0) { q.vita = 0; break; }
+        }
+      }
+      for (const e of S.nem) {
+        const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+        e.kx *= Math.max(0, 1 - 6 * dt); e.ky *= Math.max(0, 1 - 6 * dt);
+        e.x += dx / d * e.v * dt + e.kx * dt; e.y += dy / d * e.v * dt + e.ky * dt;
+        e.flash = Math.max(0, e.flash - dt);
+        if (!e.morto && d < e.r + 12 && p.inv <= 0) {
+          p.hp -= e.d; p.inv = .6;
+          if (navigator.vibrate) navigator.vibrate(30);
+        }
+      }
+      S.nem = S.nem.filter(e => !e.morto && Math.hypot(e.x - p.x, e.y - p.y) < 900);
+      S.proj = S.proj.filter(q => q.vita > 0);
+
+      const cal = raggioCalamita();
+      for (const g of S.gemme) {
+        const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy) || 1;
+        if (d < cal) { g.x += dx / d * 320 * dt; g.y += dy / d * 320 * dt; }
+        if (d < 16) { S.xp += g.v; g.preso = true; }
+      }
+      S.gemme = S.gemme.filter(g => !g.preso);
+      for (const c of S.cuori) if (Math.hypot(p.x - c.x, p.y - c.y) < 22) { p.hp = Math.min(p.max, p.hp + 20); c.preso = true; }
+      S.cuori = S.cuori.filter(c => !c.preso);
+      for (const f of S.eff) f.t += dt;
+      S.eff = S.eff.filter(f => f.t < f.vita);
+
+      if (obiettivo && !S.premioDato && S.t >= obiettivo) {
+        S.premioDato = true; festa();
+        if (cfg.premio) avviso(cfg.premio);
+      }
+      if (p.hp <= 0) { fine(); return; }
+      if (S.xp >= S.xpNext) {
+        S.xp -= S.xpNext; S.liv++; S.xpNext = Math.round(5 + S.liv * 4.5);
+        mostraScelte();
+      }
+    }
+
+    /* ---------- disegno ---------- */
+    function disegna() {
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cx = S.p.x - W / 2, cy = S.p.y - H / 2;
+      ctx.fillStyle = '#10283a'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,.13)';
+      const gs = 64;
+      for (let x = -((cx % gs) + gs) % gs; x < W + gs; x += gs)
+        for (let y = -((cy % gs) + gs) % gs; y < H + gs; y += gs) { ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill(); }
+
+      for (const g of S.gemme) { // exp: piccoli diamanti
+        const x = g.x - cx, y = g.y - cy, s = g.v >= 6 ? 8 : g.v >= 3 ? 6.5 : 5;
+        ctx.fillStyle = g.v >= 6 ? '#ff9ad5' : g.v >= 3 ? '#ffd166' : '#6ee7ff';
+        ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * .75, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * .75, y); ctx.fill();
+      }
+      for (const c of S.cuori) disegnaSpr(ctx, '❤️', 20, c.x - cx, c.y - cy);
+      for (const f of S.eff) {
+        const k = f.t / f.vita;
+        ctx.strokeStyle = `rgba(255,120,190,${1 - k})`; ctx.lineWidth = 6 * (1 - k) + 1;
+        ctx.beginPath(); ctx.arc(f.x - cx, f.y - cy, f.max * k, 0, 7); ctx.stroke();
+      }
+      for (const e of S.nem) {
+        const x = e.x - cx, y = e.y - cy;
+        if (x < -80 || x > W + 80 || y < -80 || y > H + 80) continue;
+        disegnaSpr(ctx, e.e, e.px, x, y);
+        if (e.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(x, y, e.r + 3, 0, 7); ctx.fill(); }
+        if (e.boss) { ctx.fillStyle = '#400'; ctx.fillRect(x - 24, y - e.px * .6 - 8, 48, 5); ctx.fillStyle = '#f33'; ctx.fillRect(x - 24, y - e.px * .6 - 8, 48 * Math.max(0, e.hp / (110 * (1 + Math.floor(S.t / 90) * .8))), 5); }
+      }
+      for (const s of S.stelle) disegnaSpr(ctx, S.armi.orbita && S.armi.orbita.evo ? '🌟' : '⭐', 22, s.x - cx, s.y - cy);
+      for (const q of S.proj) disegnaSpr(ctx, S.armi.palla && S.armi.palla.evo ? '🌨️' : PROIE, 16, q.x - cx, q.y - cy);
+
+      // giocatore (lampeggia quando viene colpito)
+      if (S.p.inv <= 0 || Math.floor(S.t * 20) % 2) disegnaSpr(ctx, GIOC, 34, W / 2, H / 2);
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(W / 2 - 20, H / 2 + 24, 40, 5);
+      ctx.fillStyle = S.p.hp / S.p.max > .3 ? '#5be37d' : '#ff5555'; ctx.fillRect(W / 2 - 20, H / 2 + 24, 40 * Math.max(0, S.p.hp / S.p.max), 5);
+
+      // barra exp e testi
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, W, 16);
+      ctx.fillStyle = '#6ee7ff'; ctx.fillRect(0, 0, W * Math.min(1, S.xp / S.xpNext), 16);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px -apple-system, sans-serif'; ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left'; ctx.fillText(`Liv ${S.liv}`, 6, 8);
+      ctx.textAlign = 'center'; ctx.fillText(tempoTesto(S.t), W / 2, 8);
+      ctx.textAlign = 'right'; ctx.fillText(`💀 ${S.uccisioni}`, W - 6, 8);
+      // potenziamenti posseduti
+      ctx.textAlign = 'left'; ctx.font = 'bold 11px -apple-system, sans-serif';
+      let bx = 6; const by = H - 14;
+      const posseduti = [
+        ...Object.entries(S.armi).map(([k, w]) => [w.evo ? EVOLUZIONI.find(e => e.id === k).icona : ARMI[k].icona, w.liv]),
+        ...Object.entries(S.bonus).filter(([, v]) => v > 0).map(([k, v]) => [BONUS[k].icona, v])];
+      for (const [ic, lv] of posseduti) {
+        disegnaSpr(ctx, ic, 14, bx + 8, by); ctx.fillStyle = '#fff'; ctx.fillText(String(lv), bx + 17, by + 1); bx += 36;
+      }
+      // joystick
+      if (stick.att) {
+        ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 45, 0, 7); ctx.stroke();
+        const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy), k = d > 45 ? 45 / d : 1;
+        ctx.fillStyle = 'rgba(255,255,255,.4)';
+        ctx.beginPath(); ctx.arc(stick.ox + dx * k, stick.oy + dy * k, 18, 0, 7); ctx.fill();
+      }
+    }
+    const tempoTesto = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+    /* ---------- schermate: scelta potenziamenti, inizio, fine ---------- */
+    function avviso(testo) {
+      const b = el('div', { class: 'cuori-avviso', testo }); box.append(b); setTimeout(() => b.remove(), 3500);
+    }
+    function mostraRecord() {
+      righeRecord.textContent = `🏆 Record: ⏱ ${tempoTesto(record.migliore.tempo)} · 💀 ${record.migliore.uccisioni}      Oggi: ⏱ ${tempoTesto(record.oggi.tempo)} · 💀 ${record.oggi.uccisioni}`;
+    }
+
+    function opzioniLivello() {
+      const opz = [];
+      // 1) evoluzioni disponibili (combo arma al massimo + bonus giusto)
+      for (const ev of EVOLUZIONI) {
+        const w = S.armi[ev.id];
+        if (w && w.liv >= LIV_MAX && !w.evo && S.bonus[ev.bonus] >= 1) {
+          opz.push({ oro: true, icona: ev.icona, titolo: `EVOLUZIONE: ${ev.nome}`, testo: `${ev.desc}\n🔗 ${ARMI[ev.id].nome} Lv${LIV_MAX} + ${BONUS[ev.bonus].nome}`, applica: () => { w.evo = true; } });
+        }
+      }
+      // 2) potenziamenti normali
+      const normali = [];
+      const nArmi = Object.keys(S.armi).length;
+      for (const [k, def] of Object.entries(ARMI)) {
+        const w = S.armi[k];
+        const ev = EVOLUZIONI.find(e => e.id === k);
+        if (w && w.liv < LIV_MAX) normali.push({ icona: def.icona, titolo: `${def.nome} Lv ${w.liv} → ${w.liv + 1}`, testo: w.liv + 1 === LIV_MAX ? `Livello massimo!\n🔗 Evolve con: ${BONUS[ev.bonus].nome}` : def.desc, applica: () => { w.liv++; } });
+        else if (!w && nArmi < 3) normali.push({ icona: def.icona, titolo: `Nuova arma: ${def.nome}`, testo: def.desc, applica: () => { S.armi[k] = { liv: 1, t: 0, evo: false }; } });
+      }
+      for (const [k, def] of Object.entries(BONUS)) {
+        const v = S.bonus[k];
+        if (v >= LIV_MAX) continue;
+        const ev = EVOLUZIONI.find(e => e.bonus === k);
+        normali.push({ icona: def.icona, titolo: `${def.nome} Lv ${v} → ${v + 1}`, testo: `${def.desc}${ev ? `\n🔗 Combo: ${ev.nome} (con ${ARMI[ev.id].nome} Lv${LIV_MAX})` : ''}`,
+          applica: () => { S.bonus[k]++; if (k === 'cuore') { S.p.max += 20; S.p.hp = Math.min(S.p.max, S.p.hp + 20); } } });
+      }
+      mescola(normali).forEach(o => { if (opz.length < 3) opz.push(o); });
+      if (!opz.length) opz.push({ icona: '🍪', titolo: 'Biscotti caldi', testo: 'Recuperi 40 di vita', applica: () => { S.p.hp = Math.min(S.p.max, S.p.hp + 40); } });
+      return opz.slice(0, 3);
+    }
+
+    function mostraScelte() {
+      S.pausa = true; stick.att = false;
+      const carte = opzioniLivello().map(o => {
+        const b = el('button', { type: 'button', class: 'orda-carta' + (o.oro ? ' oro' : ''), disabled: '' },
+          el('span', { class: 'ic', testo: o.icona }),
+          el('span', { class: 'tx' }, el('strong', { testo: o.titolo }), el('small', { testo: o.testo })));
+        b.addEventListener('click', () => { o.applica(); overlay.replaceChildren(); overlay.hidden = true; S.pausa = false; ultimo = performance.now(); });
+        return b;
+      });
+      overlay.replaceChildren(el('p', { class: 'orda-tit', testo: `⬆️ Livello ${S.liv}! Scegli un potenziamento` }), ...carte);
+      overlay.hidden = false;
+      setTimeout(() => carte.forEach(c => c.removeAttribute('disabled')), 700); // evita tocchi accidentali mentre si muoveva il dito
+    }
+
+    function righe(testi) { return testi.map(t => el('p', { testo: t, style: 'margin:0' })); }
+
+    function fine() {
+      S.over = true; attivo = false; cancelAnimationFrame(raf);
+      record = reg.leggi();
+      const nt = S.t > record.migliore.tempo, nu = S.uccisioni > record.migliore.uccisioni;
+      if (nt) record.migliore.tempo = S.t;
+      if (nu) record.migliore.uccisioni = S.uccisioni;
+      if (S.t > record.oggi.tempo) record.oggi.tempo = S.t;
+      if (S.uccisioni > record.oggi.uccisioni) record.oggi.uccisioni = S.uccisioni;
+      reg.salva(record); mostraRecord();
+      disegna();
+      overlay.replaceChildren(
+        ...righe(['Sei stato sopraffatto! 😵', `Sei sopravvissuto ${tempoTesto(S.t)} · Livello ${S.liv} · 💀 ${S.uccisioni}`, (nt || nu) ? '🏆 Nuovo record!' : '']),
+        el('button', { class: 'bottone', type: 'button', testo: 'Riprova', onclick: inizia }));
+      overlay.hidden = false;
+      if (nt || nu) festa();
+    }
+
+    function inizia() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.clientWidth || 320;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cache.clear();
+      S = nuovoStato(); stick.att = false;
+      overlay.replaceChildren(); overlay.hidden = true;
+      attivo = true; ultimo = performance.now();
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(ciclo);
+    }
+
+    function ciclo(t) {
+      if (!attivo) return;
+      const dt = Math.min(.05, (t - ultimo) / 1000); ultimo = t;
+      if (!S.pausa && !S.over) aggiorna(dt);
+      if (attivo) { disegna(); raf = requestAnimationFrame(ciclo); }
+    }
+
+    /* ---------- controlli ---------- */
+    const posCanvas = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    cv.addEventListener('pointerdown', e => {
+      if (!attivo || S.pausa) return;
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ }
+      const p = posCanvas(e); stick.att = true; stick.ox = stick.x = p.x; stick.oy = stick.y = p.y;
+    });
+    cv.addEventListener('pointermove', e => { if (stick.att) { const p = posCanvas(e); stick.x = p.x; stick.y = p.y; } });
+    const rilascia = () => { stick.att = false; };
+    cv.addEventListener('pointerup', rilascia); cv.addEventListener('pointercancel', rilascia);
+    const giu = e => { tasti[e.key.toLowerCase()] = true; };
+    const su = e => { tasti[e.key.toLowerCase()] = false; };
+    window.addEventListener('keydown', giu); window.addEventListener('keyup', su);
+    inPulizia(() => { attivo = false; cancelAnimationFrame(raf); window.removeEventListener('keydown', giu); window.removeEventListener('keyup', su); });
+
+    mostraRecord();
+    overlay.append(
+      ...righe(['Sopravvivi all\'orda! 🎄', 'Trascina il dito per muoverti: spari da solo.', 'Raccogli i diamanti per salire di livello e scegli i potenziamenti: armi al massimo + il bonus giusto = evoluzione!']),
+      el('button', { class: 'bottone', type: 'button', testo: 'Inizia', onclick: inizia }));
+    return el('div', {}, info, righeRecord, box);
+  }
+
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda } };
 })();
