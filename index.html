@@ -31,7 +31,20 @@
       <p id="stato" class="stato" aria-live="polite"></p>
     </header>
 
+    <!-- Casella 0: messaggio che spiega tutto (si scrive in contenuti.js, sezione INTRO) -->
+    <button type="button" id="intro" class="intro">
+      <span class="intro-num">0</span>
+      <span class="intro-testo" id="intro-testo">Leggi prima qui</span>
+      <span class="intro-icona" aria-hidden="true">💌</span>
+    </button>
+
+    <div class="vista" role="group" aria-label="Come vuoi vedere il calendario">
+      <button type="button" id="vista-caselle" aria-pressed="true">▦ Caselle</button>
+      <button type="button" id="vista-albero" aria-pressed="false">🎄 Albero</button>
+    </div>
+
     <section id="griglia" class="griglia" aria-label="Caselle del calendario"></section>
+    <section id="albero" class="albero" aria-label="Albero di Natale" hidden></section>
 
     <p id="finale" class="finale" hidden></p>
 

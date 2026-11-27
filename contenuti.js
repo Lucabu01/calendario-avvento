@@ -50,8 +50,19 @@ const IMPOSTAZIONI = {
   titolo: "Calendario dell'Avvento", // titolo grande in alto
   ordineCasuale: true,               // true = caselle mescolate (sempre nello stesso modo), false = in ordine 1-24
   semeOrdine: 2026,                  // cambia questo numero per ottenere un'altra disposizione
+  vistaIniziale: "caselle",          // "caselle" (griglia) o "albero" (palline sull'albero): lui poi può cambiare dal pulsante
+  introAlPrimoAvvio: true,           // true = il messaggio della casella 0 si apre da solo la prima volta (se è stato scritto)
   sbloccaTutto: true,                // PROVA: true = tutte le caselle aperte subito. METTI false PRIMA DI REGALARLO!
   messaggioFinale: ""  // compare dopo che apri l'ultima casella
+};
+
+// CASELLA 0: il messaggio iniziale che spiega come funziona il calendario.
+// Si scrive come una casella normale (tipo + campi, oppure blocchi), ma senza "giorno": è sempre aperta.
+// Finché non ha un tipo mostra "ancora vuota". Esempio:
+//   const INTRO = { titolo: "Come funziona", etichetta: "Leggi prima qui", tipo: "messaggio", testo: "...", firma: "Luca" };
+const INTRO = {
+  titolo: "Come funziona",          // titolo dentro la finestra
+  etichetta: "Leggi prima qui"      // scritta sul bottone 0 in alto
 };
 
 // Le caselle sono ancora vuote: le riempiamo una alla volta insieme.

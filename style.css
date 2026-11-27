@@ -71,6 +71,50 @@ h1 {
 }
 .stato { margin: 0; min-height: 1.4em; font-size: 1rem; color: var(--oro); }
 
+/* ----- Casella 0 (messaggio introduttivo) ----- */
+.intro {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 14px; padding: 10px 16px;
+  border: 2px solid var(--oro); border-radius: 14px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--verde-scuro);
+  background: linear-gradient(135deg, #f6dc9a, var(--oro) 60%, #cfa24a);
+  box-shadow: var(--ombra);
+  animation: pulsa 1.8s ease-in-out infinite;
+}
+.intro:active { transform: scale(.98); }
+.intro-num, .casella .numero, .pallina .num { font-variant-numeric: lining-nums; }
+.intro-num { font-family: var(--font-titolo); font-size: 2rem; font-weight: 700; line-height: 1; min-width: 1.2em; text-align: center; }
+.intro-testo { flex: 1; font-weight: 700; font-size: 1.05rem; }
+.intro-icona { font-size: 1.4rem; }
+.intro.aperta { animation: none; background: rgba(255, 246, 224, .1); color: var(--oro); border-color: rgba(232, 192, 103, .55); box-shadow: none; }
+
+/* ----- Interruttore vista ----- */
+.vista { display: flex; justify-content: center; gap: 0; margin: 0 auto 16px; width: fit-content; border: 2px solid var(--oro); border-radius: 999px; overflow: hidden; }
+.vista button {
+  font: inherit; font-size: .95rem; padding: 8px 18px; border: 0; cursor: pointer;
+  background: transparent; color: var(--oro);
+}
+.vista button[aria-pressed="true"] { background: var(--oro); color: var(--verde-scuro); font-weight: 700; }
+
+/* ----- Albero con le palline ----- */
+.albero[hidden], .griglia[hidden] { display: none; }
+.albero svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; overflow: visible; }
+.pallina { cursor: pointer; outline: none; }
+.pallina:focus-visible .corpo { stroke: #fff; stroke-width: 3; }
+.pallina .corpo { fill: var(--f); }
+.pallina .num { fill: var(--t); font-family: var(--font-titolo); font-weight: 700; font-size: 17px; pointer-events: none; }
+.pallina .badge-p { font-size: 11px; pointer-events: none; }
+.pallina .alone { opacity: 0; }
+.pallina-in { transform-box: fill-box; transform-origin: center; transition: transform .15s ease; }
+.pallina:active .pallina-in { transform: scale(.92); }
+.pallina.bloccata .corpo { fill: #4a5b56; }
+.pallina.bloccata .num { fill: #9aa8a3; }
+.pallina.bloccata { opacity: .8; }
+.pallina.aperta .corpo { fill-opacity: .35; stroke: var(--oro); stroke-width: 2; }
+.pallina.aperta .num { fill: var(--oro); }
+.pallina.oggi .alone { animation: alone 1.6s ease-in-out infinite; }
+@keyframes alone { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+.pallina-in.scossa { animation: scuoti .4s ease; }
+
 /* ----- Griglia caselle ----- */
 .griglia {
   display: grid;
@@ -303,6 +347,7 @@ div.media svg { display: block; width: 100%; height: auto; }
 #coriandoli { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
 
 @media (prefers-reduced-motion: reduce) {
-  .casella.oggi, .casella.scossa, .scheda-pannello, .scheda-sfondo { animation: none; }
+  .casella.oggi, .casella.scossa, .scheda-pannello, .scheda-sfondo, .intro, .pallina.oggi .alone, .pallina-in.scossa { animation: none; }
+  .pallina.oggi .alone { opacity: .8; }
   .carta-in { transition: none; }
 }

@@ -68,17 +68,108 @@
     griglia.append(b);
   }
 
+  /* ---------- Vista "albero": i giorni sono palline appese ---------- */
+  const SVG = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs = {}, ...figli) {
+    const e = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    for (const f of figli.flat()) if (f != null) e.append(f);
+    return e;
+  }
+  // Posizioni (x, y) delle 24 palline dentro la sagoma dell'albero (viewBox 360 x 495)
+  const POSIZIONI = [
+    [180, 88],
+    [158, 135], [202, 135],
+    [125, 178], [180, 178], [235, 178],
+    [158, 225], [202, 225],
+    [124, 270], [180, 270], [236, 270],
+    [96, 296], [152, 296], [208, 296], [264, 296],
+    [124, 345], [180, 345], [236, 345],
+    [90, 392], [150, 392], [210, 392], [270, 392],
+    [120, 418], [240, 418]
+  ];
+  const COLORI = [['#c0262f', '#fff6e0'], ['#e8c067', '#5a3d0a'], ['#cfd6e6', '#2a3550'], ['#2f7ea8', '#ffffff'], ['#d4577a', '#ffffff']];
+
+  function stella(cx, cy, R, r) {
+    const p = [];
+    for (let i = 0; i < 10; i++) {
+      const a = Math.PI / 5 * i - Math.PI / 2, d = i % 2 ? r : R;
+      p.push(`${(cx + d * Math.cos(a)).toFixed(1)},${(cy + d * Math.sin(a)).toFixed(1)}`);
+    }
+    return p.join(' ');
+  }
+
+  const palline = new Map();
+  const albero = $('albero');
+  (function costruisciAlbero() {
+    const root = svg('svg', { viewBox: '0 0 360 495', role: 'group', 'aria-label': 'Albero di Natale con le caselle come palline' },
+      svg('rect', { x: 160, y: 440, width: 40, height: 45, rx: 3, fill: '#6b4423' }),
+      svg('polygon', { points: '180,210 330,440 30,440', fill: '#14503b' }),
+      svg('polygon', { points: '180,120 295,300 65,300', fill: '#1a6049' }),
+      svg('polygon', { points: '180,50 265,180 95,180', fill: '#20725a' }),
+      svg('polygon', { points: stella(180, 42, 20, 8.5), fill: '#e8c067', stroke: '#b98c2e', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
+    elenco.slice(0, POSIZIONI.length).forEach((g, i) => {
+      const [x, y] = POSIZIONI[i], [colore, testoCol] = COLORI[i % COLORI.length];
+      const dentro = svg('g', { class: 'pallina-in' },
+        svg('circle', { class: 'alone', r: 21, fill: 'none', stroke: '#fff3b0', 'stroke-width': 3 }),
+        svg('rect', { x: -4, y: -24, width: 8, height: 7, rx: 1.5, fill: '#e8c067' }),
+        svg('circle', { class: 'corpo', r: 17, stroke: 'rgba(0,0,0,.25)', 'stroke-width': 1.5 }),
+        svg('ellipse', { cx: -6, cy: -8, rx: 5, ry: 3, fill: 'rgba(255,255,255,.45)', transform: 'rotate(-35 -6 -8)' }),
+        svg('text', { class: 'num', y: 6, 'text-anchor': 'middle' }),
+        svg('text', { class: 'badge-p', x: 13, y: 19, 'text-anchor': 'middle' }));
+      dentro.querySelector('.num').textContent = String(g.giorno);
+      const grp = svg('g', { class: 'pallina', transform: `translate(${x} ${y})`, tabindex: 0, role: 'button', style: `--f:${colore};--t:${testoCol}` }, dentro);
+      grp.addEventListener('click', () => clicCasella(g, dentro));
+      grp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clicCasella(g, dentro); } });
+      palline.set(g.giorno, grp);
+      root.append(grp);
+    });
+    albero.append(root);
+  })();
+
+  /* ---------- Interruttore di vista ---------- */
+  const CHIAVE_VISTA = 'calendario-avvento:vista';
+  function impostaVista(v, salva) {
+    const albero_ = v === 'albero';
+    griglia.hidden = albero_; albero.hidden = !albero_;
+    $('vista-caselle').setAttribute('aria-pressed', String(!albero_));
+    $('vista-albero').setAttribute('aria-pressed', String(albero_));
+    if (salva) { try { localStorage.setItem(CHIAVE_VISTA, v); } catch (e) { /* ignora */ } }
+  }
+  $('vista-caselle').addEventListener('click', () => impostaVista('caselle', true));
+  $('vista-albero').addEventListener('click', () => impostaVista('albero', true));
+  let vistaSalvata = null;
+  try { vistaSalvata = localStorage.getItem(CHIAVE_VISTA); } catch (e) { /* ignora */ }
+  impostaVista(vistaSalvata || S.vistaIniziale || 'caselle', false);
+
+  /* ---------- Casella 0: messaggio introduttivo ---------- */
+  const introBtn = $('intro');
+  $('intro-testo').textContent = INTRO.etichetta || 'Leggi prima qui';
+  introBtn.addEventListener('click', () => apriIntro());
+  function apriIntro() {
+    const prima = !aperte.has(0);
+    aperte.add(0); salvaAperte(); aggiorna();
+    apriScheda(INTRO, true);
+    if (prima) festa();
+  }
+
   function aggiorna() {
     const t = oggi();
     for (const g of GIORNI) {
-      const b = bottoni.get(g.giorno);
       const libera = sbloccata(g.giorno, t), aperta = aperte.has(g.giorno) && libera;
-      b.classList.toggle('bloccata', !libera);
-      b.classList.toggle('aperta', aperta);
-      b.classList.toggle('oggi', libera && !aperta && t.y === S.anno && t.m === 12 && t.g === g.giorno);
-      b.querySelector('.badge').textContent = !libera ? '🔒' : aperta ? (BADGE[tipoPrincipale(g)] || '🎁') : '';
-      b.setAttribute('aria-label', `Casella ${g.giorno}, ${!libera ? 'bloccata' : aperta ? 'già aperta' : 'da aprire'}`);
+      const oggiQui = libera && !aperta && t.y === S.anno && t.m === 12 && t.g === g.giorno;
+      const badge = !libera ? '🔒' : aperta ? (BADGE[tipoPrincipale(g)] || '🎁') : '';
+      const etichetta = `Casella ${g.giorno}, ${!libera ? 'bloccata' : aperta ? 'già aperta' : 'da aprire'}`;
+      for (const [elemento, sel] of [[bottoni.get(g.giorno), '.badge'], [palline.get(g.giorno), '.badge-p']]) {
+        if (!elemento) continue;
+        elemento.classList.toggle('bloccata', !libera);
+        elemento.classList.toggle('aperta', aperta);
+        elemento.classList.toggle('oggi', oggiQui);
+        elemento.querySelector(sel).textContent = badge;
+        elemento.setAttribute('aria-label', etichetta);
+      }
     }
+    introBtn.classList.toggle('aperta', aperte.has(0));
     aggiornaStato(t);
   }
 
@@ -125,9 +216,9 @@
   }
 
   /* ---------- Scheda con il contenuto ---------- */
-  function apriScheda(g) {
-    $('scheda-data').textContent = `${g.giorno} dicembre ${S.anno}`;
-    $('scheda-titolo').textContent = g.titolo || `Casella ${g.giorno}`;
+  function apriScheda(g, intro = false) {
+    $('scheda-data').textContent = intro ? 'Prima di cominciare' : `${g.giorno} dicembre ${S.anno}`;
+    $('scheda-titolo').textContent = g.titolo || (intro ? 'Come funziona' : `Casella ${g.giorno}`);
     const blocchi = g.blocchi || [g];
     corpo.replaceChildren(...blocchi.map(renderBlocco));
     scheda.hidden = false;
@@ -304,6 +395,8 @@
 
   /* ---------- Avvio ---------- */
   aggiorna();
+  // Al primo avvio mostra da solo il messaggio introduttivo (solo se è stato scritto)
+  if (S.introAlPrimoAvvio && !aperte.has(0) && (INTRO.tipo || INTRO.blocchi)) setTimeout(apriIntro, 500);
   // Se l'app resta aperta oltre la mezzanotte, ricalcola le caselle sbloccate al ritorno in primo piano
   document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna(); });
 

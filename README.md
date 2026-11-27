@@ -31,6 +31,11 @@ In alternativa, aggiungi alla fine dell'indirizzo:
 - `?data=2026-12-24&reset=1` simula il 24 e azzera le caselle aperte di prova
 - `?reset=1` (senza data) azzera le caselle aperte **vere**: non usarlo sul telefono di lui 😉
 
+## Casella 0 e vista ad albero
+
+- **Casella 0**: bottone dorato in alto, sempre aperto, con il messaggio che spiega come funziona il calendario. Si scrive in `contenuti.js` nella sezione `INTRO` (stesso formato delle altre caselle). Con `introAlPrimoAvvio: true` si apre da sola la prima volta, ma solo quando è stata scritta.
+- **Due viste**: l'interruttore «Caselle / Albero» sotto il titolo cambia la visualizzazione (nell'albero i giorni sono palline appese). Lo stato è lo stesso; la scelta viene ricordata. Quella di partenza si imposta con `vistaIniziale`.
+
 ## Tipi di contenuto
 
 `messaggio`, `foto`, `disegno`, `video` (file o YouTube), `file`, `indovinello`, `quiz`, `buono`, `link`, `gioco` (`memory`, `gratta`, `fiocchi`, `tris`), più `blocchi` per mettere più cose in una casella. Le istruzioni e i campi di ogni tipo sono nel commento in cima a `contenuti.js`. Le 24 caselle partono vuote e si riempiono insieme una alla volta.
