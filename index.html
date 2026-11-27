@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Calendario dell'Avvento</title>
+
+  <!-- iPhone: nessuno zoom, schermo intero sotto la notch (safe area) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+  <!-- Aggiunta alla schermata Home (Safari / iOS) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Avvento">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#0e2a24">
+  <meta name="description" content="Un calendario dell'Avvento digitale: una sorpresa al giorno, dal 1° al 24 dicembre.">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="neve" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <header class="testata">
+      <p class="sopra">✨ 1 – 24 dicembre ✨</p>
+      <h1 id="titolo">Calendario dell'Avvento</h1>
+      <p id="stato" class="stato" aria-live="polite"></p>
+    </header>
+
+    <section id="griglia" class="griglia" aria-label="Caselle del calendario"></section>
+
+    <p id="finale" class="finale" hidden></p>
+
+    <aside id="aiuto-home" class="aiuto-home" hidden>
+      <p><strong>Consiglio:</strong> in Safari tocca <span class="icona-share" aria-hidden="true">⬆︎</span> <em>Condividi</em> → <em>Aggiungi alla schermata Home</em> per averlo come un'app.</p>
+      <button type="button" id="aiuto-chiudi">Ho capito</button>
+    </aside>
+
+    <footer class="piede"><span id="firma"></span></footer>
+  </main>
+
+  <!-- Scheda che si apre toccando una casella -->
+  <div id="scheda" class="scheda" hidden>
+    <div class="scheda-sfondo" data-chiudi></div>
+    <section class="scheda-pannello" role="dialog" aria-modal="true" aria-labelledby="scheda-titolo">
+      <button type="button" class="scheda-chiudi" id="scheda-chiudi" aria-label="Chiudi">✕</button>
+      <p class="scheda-data" id="scheda-data"></p>
+      <h2 class="scheda-titolo" id="scheda-titolo"></h2>
+      <div class="scheda-corpo" id="scheda-corpo"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="contenuti.js"></script>
+  <script src="giochi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
