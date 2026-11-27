@@ -19,13 +19,14 @@
 
   /** Una casella è aperta alla data (1-24 dicembre dell'anno impostato) e per sempre dopo */
   function sbloccata(giorno, t = oggi()) {
+    if (S.sbloccaTutto) return true;     // solo per le prove (vedi contenuti.js)
     if (t.y > S.anno) return true;
     return t.y === S.anno && t.m === 12 && t.g >= giorno;
   }
 
   /* ---------- Stato salvato (caselle aperte) ---------- */
   // La chiave ha un prefisso univoco perché su GitHub Pages l'indirizzo è condiviso con altri siti.
-  const CHIAVE = `calendario-avvento:${S.anno}:aperte${dataProva ? ':prova' : ''}`;
+  const CHIAVE = `calendario-avvento:${S.anno}:aperte${dataProva || S.sbloccaTutto ? ':prova' : ''}`;
   if (params.has('reset')) { try { localStorage.removeItem(CHIAVE); } catch (e) { /* ignora */ } }
 
   function leggiAperte() {
@@ -84,7 +85,7 @@
   function tipoPrincipale(g) { return g.tipo || (g.blocchi && g.blocchi[0] && g.blocchi[0].tipo); }
 
   function aggiornaStato(t) {
-    const giorniAlVia = Math.round((Date.UTC(S.anno, 11, 1) - Date.UTC(t.y, t.m - 1, t.g)) / 864e5);
+    const giorniAlVia = S.sbloccaTutto ? 0 : Math.round((Date.UTC(S.anno, 11, 1) - Date.UTC(t.y, t.m - 1, t.g)) / 864e5);
     let testo;
     if (giorniAlVia > 1) testo = `Mancano ${giorniAlVia} giorni al 1° dicembre 🎄`;
     else if (giorniAlVia === 1) testo = 'Domani si parte! 🎄';
@@ -96,7 +97,8 @@
       else if (daAprire === 0) testo = 'Per oggi hai aperto tutto ✨ Torna domani!';
       else testo = (inCorso ? `Oggi è il ${t.g} dicembre · ` : '') + `${daAprire} ${daAprire === 1 ? 'casella da aprire' : 'caselle da aprire'}`;
     }
-    if (dataProva) testo += `  🧪 prova: ${dataProva}`;
+    if (S.sbloccaTutto) testo += '  🧪 PROVA: tutto sbloccato';
+    else if (dataProva) testo += `  🧪 prova: ${dataProva}`;
     stato.textContent = testo;
     finale.hidden = !(GIORNI.every(g => aperte.has(g.giorno)) && S.messaggioFinale);
     finale.textContent = S.messaggioFinale || '';
@@ -163,6 +165,7 @@
   }
 
   function renderBlocco(b) {
+    if (!b.tipo) return segnaposto('✏️', 'Questa casella è ancora vuota.\nLa riempiamo insieme!');
     switch (b.tipo) {
       case 'messaggio':
         return el('div', {}, el('p', { class: 'testo', testo: b.testo || '' }), b.firma ? el('p', { class: 'firma', testo: '— ' + b.firma }) : null);

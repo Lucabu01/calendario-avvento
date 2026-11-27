@@ -23,7 +23,9 @@ python -m http.server 8765
 
 poi apri <http://localhost:8765/> (il service worker funziona solo via `http://localhost` o `https`, non aprendo il file con doppio clic).
 
-**Modalità prova** (aggiungi alla fine dell'indirizzo):
+**Modalità prova**: finché in `contenuti.js` c'è `sbloccaTutto: true` tutte le caselle sono aperte subito (e in alto compare «PROVA: tutto sbloccato»). **Prima di regalarlo e pubblicare metti `sbloccaTutto: false`.**
+
+In alternativa, aggiungi alla fine dell'indirizzo:
 
 - `?data=2026-12-10` simula quella data (le caselle aperte in prova si salvano a parte, non sporcano quelle vere)
 - `?data=2026-12-24&reset=1` simula il 24 e azzera le caselle aperte di prova
@@ -31,7 +33,7 @@ poi apri <http://localhost:8765/> (il service worker funziona solo via `http://l
 
 ## Tipi di contenuto
 
-`messaggio`, `foto`, `disegno`, `video` (file o YouTube), `file`, `indovinello`, `quiz`, `buono`, `link`, `gioco` (`memory`, `gratta`, `fiocchi`, `tris`), più `blocchi` per mettere più cose in una casella. Esempi pronti per ogni tipo in `contenuti.js`.
+`messaggio`, `foto`, `disegno`, `video` (file o YouTube), `file`, `indovinello`, `quiz`, `buono`, `link`, `gioco` (`memory`, `gratta`, `fiocchi`, `tris`), più `blocchi` per mettere più cose in una casella. Le istruzioni e i campi di ogni tipo sono nel commento in cima a `contenuti.js`. Le 24 caselle partono vuote e si riempiono insieme una alla volta.
 
 ## Pubblicare su GitHub Pages (da fare solo dopo il tuo OK)
 
