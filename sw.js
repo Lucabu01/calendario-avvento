@@ -18,6 +18,7 @@ function fileMedia() {
     for (const b of (g.blocchi || [g])) {
       if (b.tipo === 'video') continue;
       if (b.src) trovati.add(b.src);
+      if (b.faccia) trovati.add(b.faccia);
       if (Array.isArray(b.immagini)) b.immagini.forEach(i => trovati.add(i));
     }
   }

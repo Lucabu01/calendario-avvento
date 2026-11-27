@@ -38,12 +38,20 @@
                        Si salvano il record (cuori e secondi) e il migliore di oggi.
                        Quando prendi "obiettivo" cuori compare il "premio" e si continua a giocare.
                        Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
-   gioco: "orda"     → sopravvivenza a orde in stile "survivors": ci si muove trascinando il dito,
-                       si spara in automatico, i nemici lasciano exp e a ogni livello si sceglie un
-                       potenziamento. Arma al massimo + bonus giusto = evoluzione (combo).
-                       Facoltativi: obiettivoSecondi: 180 + premio: "..." (mostrato a quel tempo, si continua),
-                       giocatore: "🎅", proiettile: "❄️", boss: "🐲", nemici: ["👻","🦇","🧌","👹"] (4 emoji)
+   gioco: "orda"     → sopravvivenza a orde in stile "survivors": ci si muove trascinando il dito, si spara
+                       in automatico, i nemici lasciano exp e a ogni livello si sceglie un potenziamento.
+                       Armi: palle di neve, stelle orbitanti, onda d'amore, laser, fulmine a catena (max 4).
+                       Bonus: potenza, cadenza, scarpe, calamita, cuore + effetti colpo: fuoco, gelo, esplosione, rimbalzo.
+                       Arma al massimo + bonus giusto = evoluzione (combo); fuoco+gelo e fuoco+esplosione = sinergie.
+                       Nemici di 8 tipi (fantasma, pipistrello, troll, mago, sciame, bomba, blob, orco) + boss ogni 90 s
+                       e accerchiamenti: sempre più numerosi, veloci e resistenti.
+                       Facoltativi: faccia: "media/lui.jpg" (la FOTO del personaggio, vedi sotto),
+                       obiettivoSecondi: 180 + premio: "..." (mostrato a quel tempo, si continua),
+                       giocatore: "🎅" (emoji se non c'è la foto), proiettile: "❄️", boss: "🐲",
+                       nemici: ["👻","🦇","🧌","🧙","🐝","💣","🦠","👹"] (8 emoji, nell'ordine dei tipi)
                        Si salvano il record (tempo e uccisioni) e il migliore di oggi.
+                       FOTO DEL PERSONAGGIO: metti una foto quadrata (viso al centro, ~200x200 px, JPG/PNG)
+                       in media/ e scrivi  faccia: "media/lui.jpg"  nella casella. Finché non c'è, vale l'emoji.
 
    PIÙ COSE IN UNA CASELLA
    -----------------------
@@ -85,7 +93,7 @@ const INTRO = {
 //   { giorno: 5, titolo: "Il titolo", tipo: "messaggio", testo: "Il tuo messaggio" },
 const GIORNI = [
   { giorno: 1, titolo: "", tipo: "gioco", gioco: "cuori", vite: 3, obiettivo: 20 },
-  { giorno: 2, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180 },
+  { giorno: 2, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180, faccia: "" },
   { giorno: 3, titolo: "" },
   { giorno: 4, titolo: "" },
   { giorno: 5, titolo: "" },

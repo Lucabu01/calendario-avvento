@@ -5,3 +5,4 @@ Consigli:
 - Video: MP4 (H.264), brevi e leggeri; oppure usa youtube: "ID_DEL_VIDEO" con un video "non in elenco".
 - Niente spazi, accenti o maiuscole strane nei nomi dei file: usa nomi come  foto-mare.jpg
 - Su GitHub Pages i file sono pubblici per chi conosce l'indirizzo: non mettere nulla di molto privato.
+- Foto del personaggio del gioco a orde: ritaglio quadrato col viso al centro, ~200x200 px; poi  faccia: "media/lui.jpg"  in contenuti.js.
