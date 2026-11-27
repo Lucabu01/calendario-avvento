@@ -62,7 +62,9 @@ const IMPOSTAZIONI = {
 //   const INTRO = { titolo: "Come funziona", etichetta: "Leggi prima qui", tipo: "messaggio", testo: "...", firma: "Luca" };
 const INTRO = {
   titolo: "Come funziona",          // titolo dentro la finestra
-  etichetta: "Leggi prima qui"      // scritta sul bottone 0 in alto
+  etichetta: "Leggi prima qui",     // scritta sul bottone 0 in alto
+  tipo: "messaggio",
+  testo: "Benvenuto in questo mio umilissimo regalino babi <3.\nMi è venuta questa piccola idea per darti un po' di intrattenimento nell'attesa del gran giorno.\n\nNon è molto, e lo dico perché so già quanto sarà bello, personale e sentito il calendario che mi hai fatto, ma volevo a modo mio cercare di dedicarti qualcosa che ti mostrasse quanto tengo a te."
 };
 
 // Le caselle sono ancora vuote: le riempiamo una alla volta insieme.
