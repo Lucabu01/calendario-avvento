@@ -1648,6 +1648,166 @@ const AV = (() => {
     return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || "Tieni premuto sull'immagine ✨" }), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
+  /* ------------------------------------------------------- ALBERO 3D CHE GIRA */
+  // Un modello 3D (nuvola di punti ricavata da un file STL con strumenti/stl-a-punti.py) disegnato in tempo reale in ASCII art,
+  // con luci colorate sulla superficie e la stella in cima. Fermo è spento e immobile; tenendo premuto si illumina (le luci si
+  // accendono dal basso verso l'alto) e gira. Trascinando il dito lo si gira a mano. Il bottone salva l'albero acceso come
+  // immagine a misura di schermo di iPhone, da usare come sfondo.
+  function alberoGira(cfg, buf) {
+    const COLS = cfg.colonne || 60, ROWS = cfg.righe || 52, ASPETTO = 1.85, ANG0 = cfg.angolo != null ? cfg.angolo : .45;
+    const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
+    const RAMPA = ' .:;irsXA253hMHGS#9B&@';
+    const LUCI = [[255, 226, 110], [255, 90, 90], [100, 225, 255], [255, 120, 225], [255, 255, 255], [255, 170, 60]];
+    const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+    const mixa = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+    /* ---------- dati ---------- */
+    const N = new DataView(buf).getUint32(0, true);
+    const P = new Int16Array(buf, 4, N * 3), Nr = new Int8Array(buf, 4 + N * 6, N * 3), E = new Uint8Array(buf, 4 + N * 9, N);
+    const U = new Float32Array(N), V = new Float32Array(N), Z = new Float32Array(N), NU = new Float32Array(N), NV = new Float32Array(N), NZ = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      U[i] = P[i * 3] / 16384; V[i] = P[i * 3 + 1] / 16384; Z[i] = P[i * 3 + 2] / 16384;
+      NU[i] = Nr[i * 3] / 127; NV[i] = Nr[i * 3 + 1] / 127; NZ[i] = Nr[i * 3 + 2] / 127;
+    }
+    const FASE = Float32Array.from({ length: N }, () => Math.random() * 6.283);
+    const LX = -.35, LY = .55, LZ = .76, LL = Math.hypot(LX, LY, LZ);
+    const TILT = .3, cF = Math.cos(TILT), sF = Math.sin(TILT);
+    const zb = new Float32Array(COLS * ROWS), idc = new Int32Array(COLS * ROWS);
+    const NB_H = 12, NB_K = 24, gruppi = Array.from({ length: NB_H * NB_K }, () => []);
+
+    /* ---------- disegno ---------- */
+    const cv = el('canvas', { class: 'albero-canvas' });
+    const box = el('div', { class: 'albero-box' }, cv);
+    // "v" contiene la misura del canvas su cui si sta disegnando (lo schermo oppure l'immagine da salvare)
+    let v = { ctx: cv.getContext('2d'), W: 0, H: 0, ox: 0, oy: 0, cw: 0, chh: 0, fs: 0, K: 1, dpr: 1 };
+    let g = 0, tiene = false, vivo = true, raf = 0, ultimo = 0, tt = 0, ro = null, ang = ANG0, ultimoX = 0, vel = 0;
+
+    function layout() {
+      const W = box.clientWidth; if (!W) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const pr = document.createElement('canvas').getContext('2d'); pr.font = `100px ${MONO}`;
+      const rapporto = (pr.measureText('M').width / 100) || .6;
+      const cw = W / COLS, chh = cw * ASPETTO, H = Math.round(chh * ROWS);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+      v = { ctx: cv.getContext('2d'), W, H, ox: 0, oy: 0, cw, chh, fs: cw / rapporto * 1.02, K: H * .94 / (2 * (cF + .69 * sF)), dpr };
+      return true;
+    }
+    function scrivi(ch, c, r, col, alpha, scala, bagliore) {
+      const { ctx, cw, chh, fs, dpr, ox, oy } = v;
+      ctx.globalAlpha = alpha; ctx.fillStyle = rgb(col);
+      ctx.font = `bold ${(fs * scala).toFixed(2)}px ${MONO}`;
+      if (bagliore) { ctx.shadowColor = rgb(col); ctx.shadowBlur = bagliore * dpr; }
+      ctx.fillText(ch, ox + (c + .5) * cw, oy + (r + .5) * chh);
+      if (bagliore) ctx.shadowBlur = 0;
+    }
+
+    // Disegna l'albero con angolo "a", accensione "gg" (0-1) e tempo "t" sul canvas descritto da v
+    function disegnaScena(a, gg, t) {
+      const { ctx, W, H, ox, oy, cw, chh, fs, K, dpr } = v;
+      const cA = Math.cos(a), sA = Math.sin(a), kc = K / cw, kr = K / chh, c0 = COLS / 2, r0 = ROWS / 2;
+      zb.fill(1e9); idc.fill(-1);
+      for (let i = 0; i < N; i++) {                              // ruota e proietta ogni punto, tiene il più vicino per ogni cella
+        const xr = U[i] * cA - V[i] * sA, yr = U[i] * sA + V[i] * cA;
+        const sy = Z[i] * cF + yr * sF, d = yr * cF - Z[i] * sF - (E[i] >= 2 ? .05 : 0);
+        const col = Math.floor(c0 + xr * kc), row = Math.floor(r0 - sy * kr);
+        if (col < 0 || col >= COLS || row < 0 || row >= ROWS) continue;
+        const cell = row * COLS + col;
+        if (d < zb[cell]) { zb[cell] = d; idc[cell] = i; }
+      }
+      const gx = ox + COLS * cw / 2, gy = oy + ROWS * chh / 2;
+      const alone = ctx.createRadialGradient(gx, gy, 0, gx, gy, COLS * cw * .85);
+      alone.addColorStop(0, `rgba(255,190,90,${.03 + .2 * gg})`); alone.addColorStop(1, 'rgba(255,190,90,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = alone; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+      const luci = [];
+      for (const gr of gruppi) gr.length = 0;
+      for (let cell = 0; cell < COLS * ROWS; cell++) {
+        const i = idc[cell]; if (i < 0) continue;
+        const r = Math.floor(cell / COLS), c = cell - r * COLS;
+        const nxr = NU[i] * cA - NV[i] * sA, nyr = NU[i] * sA + NV[i] * cA;
+        const nsy = NZ[i] * cF + nyr * sF, nz = -(nyr * cF - NZ[i] * sF);
+        const s = Math.abs(nxr * LX + nsy * LY + nz * LZ) / LL;     // luce da due lati: la superficie è un nastro sottile
+        const fog = lim(1 - (zb[cell] + 1) * .2, .55, 1);           // più lontano = più scuro
+        const e = E[i], h = (Z[i] + 1) / 2;
+        if (e >= 2) { luci.push({ c, r, i, e, h }); continue; }
+        const k = (.2 + .8 * Math.pow(s, .8)) * fog;
+        if (e === 1) {                                              // stella dorata
+          const ch = RAMPA[Math.max(1, Math.min(RAMPA.length - 1, Math.floor(k * RAMPA.length)))];
+          scrivi(ch, c, r, mixa([255, 205, 70], [255, 250, 215], .5 * s + .4 * gg), .8 + .2 * gg, 1, 26 * Math.max(0, gg - .45) / .55);
+        } else gruppi[Math.min(NB_H - 1, Math.floor(h * NB_H)) * NB_K + Math.min(NB_K - 1, Math.floor(k * NB_K))].push(c, r);
+      }
+      // il nastro verde si disegna a gruppi dello stesso colore (molto più veloce che una cella alla volta)
+      ctx.globalAlpha = 1; ctx.font = `bold ${fs.toFixed(2)}px ${MONO}`;
+      for (let key = 0; key < gruppi.length; key++) {
+        const gr = gruppi[key]; if (!gr.length) continue;
+        const hb = Math.floor(key / NB_K), kb = key % NB_K, h = (hb + .5) / NB_H, k = (kb + .5) / NB_K;
+        const base = mixa([18, 105, 52], [90, 205, 120], h), calda = mixa(base, [255, 215, 120], .3 * gg);
+        ctx.fillStyle = rgb(calda.map(q => Math.min(255, Math.round(q * k * (1.05 + .35 * gg)))));
+        const ch = RAMPA[Math.max(1, Math.min(RAMPA.length - 1, Math.floor(k * RAMPA.length)))];
+        for (let j = 0; j < gr.length; j += 2) ctx.fillText(ch, ox + (gr[j] + .5) * cw, oy + (gr[j + 1] + .5) * chh);
+      }
+      for (const l of luci) {                                       // lucine: si accendono dal basso verso l'alto
+        const L = lim((gg - (1 - l.h) * .55) / .4, 0, 1), col = LUCI[(l.e - 2) % LUCI.length], ph = FASE[l.i];
+        const spenta = .4 + .22 * Math.sin(t * 1.7 + ph), accesa = .85 + .15 * Math.sin(t * 6 + ph * 2);
+        scrivi(L > .5 ? '@' : '*', l.c, l.r, mixa(col, [255, 255, 255], .3 * L), spenta * (1 - L) + accesa * L, 1 + .5 * L * (.6 + .4 * Math.sin(t * 5 + ph)), 14 * L);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function frame(now) {
+      if (!vivo) return;
+      const dt = Math.min(.05, Math.max(0, (now - ultimo) / 1000)); ultimo = now; tt += dt;
+      g += ((tiene ? 1 : 0) - g) * (1 - Math.exp(-dt * (tiene ? 1.8 : 2.4)));
+      vel += ((tiene && !riduciMovimento ? .9 : 0) - vel) * Math.min(1, dt * 2.5);   // gira solo mentre lo tieni premuto; poi rallenta e si ferma
+      ang += vel * dt;
+      v.ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+      v.ctx.globalAlpha = 1; v.ctx.fillStyle = '#000'; v.ctx.fillRect(0, 0, v.W, v.H);
+      disegnaScena(ang, g, tt);
+      raf = requestAnimationFrame(frame);
+    }
+
+    /* ---------- salva come sfondo: immagine 1170x2532 (iPhone), albero acceso ---------- */
+    const uscita = el('div', { style: 'text-align:center;margin-top:10px' });
+    function salvaSfondo() {
+      const W = 1170, H = 2532, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const cwE = W / COLS, chhE = cwE * ASPETTO, rapp = v.fs / v.cw;       // stesso rapporto carattere/cella dello schermo
+      const salvato = v;
+      v = { ctx: c.getContext('2d'), W, H, ox: 0, oy: (H - chhE * ROWS) / 2 + H * .04, cw: cwE, chh: chhE, fs: cwE * rapp, K: chhE * ROWS * .94 / (2 * (cF + .69 * sF)), dpr: 1 };
+      v.ctx.fillStyle = '#000'; v.ctx.fillRect(0, 0, W, H);
+      try { disegnaScena(ang, 1, tt); } finally { v = salvato; }
+      c.toBlob(async blob => {
+        if (!blob) return;
+        const file = new File([blob], 'albero-sfondo.png', { type: 'image/png' });
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Albero di Natale' }); return; }
+        } catch (err) { if (err && err.name === 'AbortError') return; }
+        const img = el('img', { src: URL.createObjectURL(blob), alt: 'Sfondo albero', style: 'max-width:60%;border-radius:10px;border:2px solid var(--oro)' });
+        uscita.replaceChildren(img, el('p', { class: 'gioco-info', testo: 'Tieni premuto sull\'immagine e scegli «Aggiungi a Foto», poi imposta come sfondo.' }));
+      }, 'image/png');
+    }
+
+    /* ---------- tocco: premi per accendere e far girare, trascina per girare a mano ---------- */
+    const premi = e => { e.preventDefault(); tiene = true; ultimoX = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ } };
+    const muovi = e => { if (tiene) { ang += (e.clientX - ultimoX) * .012; ultimoX = e.clientX; } };
+    const lascia = () => { tiene = false; };
+    cv.addEventListener('pointerdown', premi); cv.addEventListener('pointermove', muovi);
+    cv.addEventListener('pointerup', lascia); cv.addEventListener('pointercancel', lascia);
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    inPulizia(() => { vivo = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); });
+    function avvia() {
+      if (!vivo) return;
+      if (!layout()) { requestAnimationFrame(avvia); return; }
+      if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (box.clientWidth && Math.abs(box.clientWidth - v.W) > 1) layout(); }); ro.observe(box); }
+      ultimo = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(avvia);
+    const bottone = el('button', { class: 'bottone secondario', type: 'button', testo: '📱 Salva come sfondo', onclick: salvaSfondo });
+    return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Tieni premuto: si accende e gira ✨ (trascina per girarlo a mano)' }),
+      el('div', { style: 'text-align:center' }, bottone), uscita, cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
+  }
+
   // Carica la foto e la mostra in ASCII; se manca usa "ripiego" (o un avviso)
   function conFoto(cfg, percorso, ripiego) {
     const cont = el('div', {}, el('p', { class: 'gioco-info', testo: "Carico l'immagine…" }));
@@ -1657,8 +1817,14 @@ const AV = (() => {
     img.src = percorso;
     return cont;
   }
-  // Albero: la foto media/albero.jpg in ASCII; finché non c'è la foto si vede l'albero disegnato
-  const albero = cfg => conFoto(cfg, cfg.foto || 'media/albero.jpg', alberoDisegnato);
+  // Albero: il modello 3D media/albero3d.bin che gira; se manca, la foto media/albero.jpg in ASCII; se manca, l'albero disegnato
+  const albero = cfg => {
+    const cont = el('div', {}, el('p', { class: 'gioco-info', testo: "Carico l'albero…" }));
+    fetch(cfg.modello || 'media/albero3d.bin').then(r => { if (!r.ok) throw new Error('manca'); return r.arrayBuffer(); })
+      .then(buf => { if (cont.isConnected) cont.replaceChildren(alberoGira(cfg, buf)); })
+      .catch(() => { if (cont.isConnected) cont.replaceChildren(conFoto(cfg, cfg.foto || 'media/albero.jpg', alberoDisegnato)); });
+    return cont;
+  };
   // Qualsiasi foto: gioco: "ascii", foto: "media/qualcosa.jpg"
   const ascii = cfg => conFoto(cfg, cfg.foto || '', null);
 

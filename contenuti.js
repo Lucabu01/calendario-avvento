@@ -38,9 +38,11 @@
                        Si salvano il record (cuori e secondi) e il migliore di oggi.
                        Quando prendi "obiettivo" cuori compare il "premio" e si continua a giocare.
                        Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
-   gioco: "albero"   → la FOTO media/albero.jpg trasformata in ASCII art colorata su fondo nero (meglio un albero acceso su sfondo scuro):
-                       tieni premuto e le luci brillano. Senza la foto si vede un albero disegnato.
-                       Facoltativi: foto: "media/altra.jpg", colonne: 60 (dettaglio), soglia: .09 (più alta = più nero), luci: false
+   gioco: "albero"   → albero 3D in ASCII art colorata su fondo nero (modello in media/albero3d.bin, ricavato da un file STL con
+                       strumenti/stl-a-punti.py). Fermo è spento; tenendo premuto si accende (lucine colorate sulla superficie, stella)
+                       e gira; trascinando lo si gira a mano. Il bottone "Salva come sfondo" crea l'immagine per lo schermo dell'iPhone.
+                       Se manca il modello usa la foto media/albero.jpg in ASCII, se manca anche quella un albero disegnato.
+                       Facoltativi: scritta: "...", suggerimento: "...", angolo: .45 (da che lato lo si vede da fermo)
    gioco: "ascii"    → come "albero" ma con una foto qualsiasi:  foto: "media/xxx.jpg"  (+ gli stessi facoltativi)
                        Facoltativi: scritta: "testo sotto l'albero", suggerimento: "testo del suggerimento"
    gioco: "camino"   → camino acceso in ASCII art: il fuoco scoppietta; tieni premuto per ravvivarlo; bottone per il crepitio (audio).
