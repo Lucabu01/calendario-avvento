@@ -1777,6 +1777,7 @@ const AV = (() => {
 
     function frame(now) {
       if (!vivo) return;
+      if (registrando) { ultimo = now; raf = requestAnimationFrame(frame); return; }   // durante la registrazione del video lo schermo sta fermo
       const dt = Math.min(.05, Math.max(0, (now - ultimo) / 1000)); ultimo = now; tt += dt;
       g += ((tiene ? 1 : 0) - g) * (1 - Math.exp(-dt * (tiene ? 1.8 : 2.4)));
       vel += ((tiene ? (riduciMovimento ? .5 : .9) : 0) - vel) * Math.min(1, dt * 2.5);   // gira solo mentre lo tieni premuto (più piano se il telefono ha "riduci movimento"); poi rallenta e si ferma
@@ -1808,6 +1809,59 @@ const AV = (() => {
       }, 'image/png');
     }
 
+    /* ---------- video per lo sfondo animato (Live Photo): 3 secondi in cui l'albero si accende, gira di 360° e nevica ---------- */
+    // Una pagina web non può creare un Live Photo vero: registra il video, che poi si converte in Live Photo con un'app.
+    // La clip parte e finisce con l'albero fermo e spento (come lo vedi da fermo), così sullo sfondo tutto torna com'era.
+    let registrando = false;
+    const ease = x => .5 - .5 * Math.cos(Math.PI * lim(x, 0, 1));
+    async function creaVideo() {
+      if (registrando) return;
+      const msg = testo => uscita.replaceChildren(el('p', { class: 'gioco-info', testo }));
+      if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) { msg('Questo browser non riesce a registrare il video.'); return; }
+      const W = 828, H = 1792, FPS = 30, DUR = 3, N_FR = FPS * DUR;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const mela = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Apple/.test(navigator.vendor || '') && !/Chrome|Edg/.test(navigator.userAgent));   // iPhone/Safari: serve l'mp4 (H.264)
+      const elenco = mela ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm'] : ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'];
+      const tipo = elenco.find(t => MediaRecorder.isTypeSupported(t)) || '';
+      const rec = new MediaRecorder(c.captureStream(FPS), tipo ? { mimeType: tipo, videoBitsPerSecond: 8e6 } : { videoBitsPerSecond: 8e6 });
+      const pezzi = []; rec.ondataavailable = e => { if (e.data && e.data.size) pezzi.push(e.data); };
+      const finito = new Promise(res => { rec.onstop = res; });
+      const cwE = W / COLS, chhE = cwE * ASPETTO, salvato = v;
+      const misura = { ctx: c.getContext('2d'), W, H, ox: 0, oy: (H - chhE * ROWS) / 2 + H * .04, cw: cwE, chh: chhE, fs: cwE * (v.fs / v.cw), K: chhE * ROWS * .94 / (2 * (cF + .69 * sF)), dpr: 1 };
+      registrando = true; v = misura; bVideo.disabled = true;
+      try {
+        rec.start();
+        const t0 = performance.now();
+        for (let k = 0; k <= N_FR; k++) {
+          const t = k / FPS;
+          const gv = Math.min(ease(t / .7), ease((DUR - t) / .8));            // si accende in 0,7 s e si spegne negli ultimi 0,8 s
+          const av = ANG0 + 2 * Math.PI * ease(t / DUR);                      // un giro completo, che finisce nella posizione di partenza
+          if (neveOn && gv > .02) for (const f of NEVE) { f.y += f.v * (1 / FPS) * Math.min(1, gv * 2); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
+          const x = misura.ctx; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+          disegnaScena(av, gv, tt + t);
+          if (k % 6 === 0) msg(`Registro il video… ${Math.min(100, Math.round(k / N_FR * 100))}%`);
+          const attesa = t0 + (k + 1) * 1000 / FPS - performance.now();
+          await new Promise(r => setTimeout(r, Math.max(0, attesa)));
+        }
+        rec.stop(); await finito;
+      } catch (err) { msg('Non sono riuscito a registrare il video.'); return; }
+      finally { v = salvato; registrando = false; bVideo.disabled = false; }
+      const blob = new Blob(pezzi, { type: tipo ? tipo.split(';')[0] : 'video/mp4' });
+      const ext = blob.type.includes('webm') ? 'webm' : 'mp4';
+      const file = new File([blob], `albero-sfondo-animato.${ext}`, { type: blob.type });
+      const anteprima = el('video', { src: URL.createObjectURL(blob), autoplay: '', loop: '', muted: '', playsinline: '', controls: '', style: 'max-width:55%;border-radius:10px;border:2px solid var(--oro)' });
+      anteprima.muted = true;
+      const salva = el('button', { class: 'bottone', type: 'button', testo: '⬇️ Salva il video', onclick: async () => {
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Albero di Natale' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+        const a = el('a', { href: URL.createObjectURL(blob), download: file.name }); document.body.append(a); a.click(); a.remove();
+      } });
+      const passi = el('ol', { style: 'text-align:left;margin:10px auto 0;max-width:30rem;font-size:.92rem;line-height:1.45' },
+        el('li', { testo: 'Premi «Salva il video» e scegli «Salva video»: finisce in Foto.' }),
+        el('li', { testo: 'Con un\'app che trasforma i video in Live Photo (ce ne sono varie nell\'App Store) convertilo in Live Photo, scegliendo come foto di copertina il primo fotogramma (albero fermo e spento).' }),
+        el('li', { testo: 'Impostazioni › Sfondo › Aggiungi nuovo sfondo › Foto, scegli il Live Photo e lascia attivo «Live Photo». Poi tieni premuto sulla schermata di blocco: l\'albero si accende, gira e nevica.' }));
+      uscita.replaceChildren(anteprima, el('div', { style: 'margin-top:8px' }, salva), passi);
+    }
+
     /* ---------- tocco: premi per accendere e far girare, trascina per girare a mano ---------- */
     const premi = e => { e.preventDefault(); tiene = true; ultimoX = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ } };
     const muovi = e => { if (tiene) { ang += (e.clientX - ultimoX) * .012; ultimoX = e.clientX; } };
@@ -1824,12 +1878,13 @@ const AV = (() => {
     }
     requestAnimationFrame(avvia);
     const bottone = el('button', { class: 'bottone secondario', type: 'button', testo: '📱 Salva come sfondo', onclick: salvaSfondo });
+    const bVideo = el('button', { class: 'bottone secondario', type: 'button', testo: '🎬 Crea il video per lo sfondo animato', onclick: creaVideo });
     const bNeve = el('button', { class: 'bottone secondario', type: 'button' });
     const testoNeve = () => { bNeve.textContent = neveOn ? '❄️ Togli la neve' : '❄️ Aggiungi la neve'; };
     bNeve.addEventListener('click', () => { neveOn = !neveOn; try { localStorage.setItem(CH_NEVE, neveOn ? '1' : '0'); } catch (e) { /* ignora */ } testoNeve(); });
     testoNeve();
     return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Tieni premuto: si accende e gira ✨ (trascina per girarlo a mano)' }),
-      el('div', { style: 'text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap' }, bNeve, bottone), uscita, cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
+      el('div', { style: 'text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap' }, bNeve, bottone, bVideo), uscita, cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
   // Carica la foto e la mostra in ASCII; se manca usa "ripiego" (o un avviso)
