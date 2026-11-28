@@ -1809,9 +1809,9 @@ const AV = (() => {
       }, 'image/png');
     }
 
-    /* ---------- video per lo sfondo animato (Live Photo): 3 secondi in cui l'albero si accende, gira di 360° e nevica ---------- */
+    /* ---------- video per lo sfondo animato (Live Photo): 3 secondi in cui l'albero fa un giro completo (360°), acceso e con la neve ---------- */
     // Una pagina web non può creare un Live Photo vero: registra il video, che poi si converte in Live Photo con un'app.
-    // La clip parte e finisce con l'albero fermo e spento (come lo vedi da fermo), così sullo sfondo tutto torna com'era.
+    // La clip fa esattamente un giro completo e finisce quando il giro è completo, con l'albero acceso nella stessa posizione di partenza.
     let registrando = false;
     const ease = x => .5 - .5 * Math.cos(Math.PI * lim(x, 0, 1));
     async function creaVideo() {
@@ -1821,7 +1821,7 @@ const AV = (() => {
       const W = 1170, H = 2532, FPS = 30, DUR = 3;                       // risoluzione piena dello schermo dell'iPhone
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const mela = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Apple/.test(navigator.vendor || '') && !/Chrome|Edg/.test(navigator.userAgent));   // iPhone/Safari: serve l'mp4 (H.264)
-      const elenco = mela ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm'] : ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'];
+      const elenco = mela ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm'] : ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
       const tipo = elenco.find(t => MediaRecorder.isTypeSupported(t)) || '';
       const rec = new MediaRecorder(c.captureStream(FPS), tipo ? { mimeType: tipo, videoBitsPerSecond: 40e6 } : { videoBitsPerSecond: 40e6 });   // bitrate molto alto: l'ASCII art ha tanti dettagli fini
       const pezzi = []; rec.ondataavailable = e => { if (e.data && e.data.size) pezzi.push(e.data); };
@@ -1831,21 +1831,22 @@ const AV = (() => {
       let tPrec = 0; registrando = true; v = misura; bVideo.disabled = true;
       try {
         rec.start();
-        const t0 = performance.now(); let k = 0;
-        for (;;) {                                                            // il tempo segue l'orologio vero: se un fotogramma è lento il movimento resta alla velocità giusta
-          const t = Math.min(DUR, (performance.now() - t0) / 1000);
-          const gv = Math.min(ease(t / .7), ease((DUR - t) / .8));            // si accende in 0,7 s e si spegne negli ultimi 0,8 s
-          const av = ANG0 + 2 * Math.PI * ease(t / DUR);                      // un giro completo, che finisce nella posizione di partenza
-          const dtv = k ? Math.min(.1, t - tPrec) : 0; tPrec = t;
-          if (neveOn && gv > .02) for (const f of NEVE) { f.y += f.v * dtv * Math.min(1, gv * 2); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
+        // Il tempo del video segue il numero del fotogramma (non l'orologio): il giro è sempre completo, anche se il telefono è lento
+        // e ci mette più di 3 secondi a registrarlo (in quel caso il video dura un po' di più, ma il giro finisce comunque dove deve).
+        const N_FR = FPS * DUR, t0 = performance.now();
+        for (let k = 0; k <= N_FR; k++) {
+          const t = k / FPS;
+          const gv = .3 + .7 * ease(t / .6);                                   // si accende nei primi 0,6 s e resta acceso fino alla fine
+          const av = ANG0 + 2 * Math.PI * (t / DUR);                           // esattamente un giro completo a velocità costante: l'ultimo fotogramma ha la stessa posizione del primo
+          if (neveOn) for (const f of NEVE) { f.y += f.v * (1 / FPS) * Math.min(1, gv * 2); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
           const x = misura.ctx; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
           disegnaScena(av, gv, tt + t);
-          if (k % 5 === 0) msg(`Registro il video… ${Math.round(t / DUR * 100)}%`);
-          k++;
-          if (t >= DUR) break;
-          await new Promise(r => requestAnimationFrame(r));
+          if (k % 5 === 0) msg(`Registro il video… ${Math.round(k / N_FR * 100)}%`);
+          const attesa = t0 + (k + 1) * 1000 / FPS - performance.now();       // un fotogramma ogni 1/30 di secondo (o più piano se il telefono non ce la fa)
+          await new Promise(r => setTimeout(r, Math.max(4, attesa)));
         }
-        await new Promise(r => setTimeout(r, 120));                          // lascia entrare l'ultimo fotogramma
+        console.debug('[albero] video: fotogrammi', N_FR + 1, 'in', Math.round(performance.now() - t0), 'ms');
+        await new Promise(r => setTimeout(r, 150));                          // lascia entrare l'ultimo fotogramma
         rec.stop(); await finito;
       } catch (err) { msg('Non sono riuscito a registrare il video.'); return; }
       finally { v = salvato; registrando = false; bVideo.disabled = false; }
@@ -1860,8 +1861,8 @@ const AV = (() => {
       } });
       const passi = el('ol', { style: 'text-align:left;margin:10px auto 0;max-width:30rem;font-size:.92rem;line-height:1.45' },
         el('li', { testo: 'Premi «Salva il video» e scegli «Salva video»: finisce in Foto.' }),
-        el('li', { testo: 'Con un\'app che trasforma i video in Live Photo (ce ne sono varie nell\'App Store) convertilo in Live Photo, scegliendo come foto di copertina il primo fotogramma (albero fermo e spento).' }),
-        el('li', { testo: 'Impostazioni › Sfondo › Aggiungi nuovo sfondo › Foto, scegli il Live Photo e lascia attivo «Live Photo». Poi tieni premuto sulla schermata di blocco: l\'albero si accende, gira e nevica.' }));
+        el('li', { testo: 'Con un\'app che trasforma i video in Live Photo (ce ne sono varie nell\'App Store) convertilo in Live Photo, scegliendo come foto di copertina l\'ultimo fotogramma (albero fermo e acceso).' }),
+        el('li', { testo: 'Impostazioni › Sfondo › Aggiungi nuovo sfondo › Foto, scegli il Live Photo e lascia attivo «Live Photo». Poi tieni premuto sulla schermata di blocco: l\'albero fa un giro completo e nevica.' }));
       uscita.replaceChildren(anteprima, el('div', { style: 'margin-top:8px' }, salva), passi);
     }
 
