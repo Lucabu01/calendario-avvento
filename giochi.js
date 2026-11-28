@@ -1675,8 +1675,12 @@ const AV = (() => {
     const TILT = .3, cF = Math.cos(TILT), sF = Math.sin(TILT);
     const zb = new Float32Array(COLS * ROWS), idc = new Int32Array(COLS * ROWS);
     const NB_H = 12, NB_K = 24, gruppi = Array.from({ length: NB_H * NB_K }, () => []);
-    // neve piccina che scende (facoltativa: neve: true): una parte dietro l'albero e una davanti
-    const NEVE = cfg.neve ? Array.from({ length: cfg.numeroFiocchi || 110 }, () => ({ x: Math.random(), y: Math.random(), v: .03 + Math.random() * .07, sw: Math.random() * 6.283, ch: Math.random() < .3 ? ',' : '.', sz: .7 + Math.random() * .7, fronte: Math.random() < .4 })) : [];
+    // neve piccina: compare e scende solo mentre si tocca l'albero (da fermo l'immagine resta pulita, buona come sfondo).
+    // Si attiva col bottone "Aggiungi la neve" (oppure con neve: true nella casella); la scelta resta salvata sul telefono.
+    const CH_NEVE = 'calendario-avvento:albero:neve';
+    let neveOn = !!cfg.neve;
+    if (!neveOn) { try { neveOn = localStorage.getItem(CH_NEVE) === '1'; } catch (e) { /* ignora */ } }
+    const NEVE = Array.from({ length: cfg.numeroFiocchi || 110 }, () => ({ x: Math.random(), y: Math.random(), v: .03 + Math.random() * .07, sw: Math.random() * 6.283, ch: Math.random() < .3 ? ',' : '.', sz: .7 + Math.random() * .7, fronte: Math.random() < .4 }));
 
     /* ---------- disegno ---------- */
     const cv = el('canvas', { class: 'albero-canvas' });
@@ -1724,10 +1728,11 @@ const AV = (() => {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
       const fiocchi = fronte => {
+        if (!neveOn || gg < .02) return;
         ctx.font = `${fs.toFixed(2)}px ${MONO}`; ctx.fillStyle = 'rgb(232,240,255)';
         for (const f of NEVE) {
           if (f.fronte !== fronte) continue;
-          ctx.globalAlpha = lim((fronte ? .55 : .35) + .25 * gg, 0, 1);
+          ctx.globalAlpha = lim((fronte ? .6 : .4) * Math.min(1, gg * 1.6), 0, 1);
           ctx.font = `${(fs * f.sz).toFixed(2)}px ${MONO}`;
           ctx.fillText(f.ch, f.x * W + (riduciMovimento ? 0 : Math.sin(t * .9 + f.sw) * 7 * (W / 400)), f.y * H);
         }
@@ -1776,7 +1781,7 @@ const AV = (() => {
       g += ((tiene ? 1 : 0) - g) * (1 - Math.exp(-dt * (tiene ? 1.8 : 2.4)));
       vel += ((tiene ? (riduciMovimento ? .5 : .9) : 0) - vel) * Math.min(1, dt * 2.5);   // gira solo mentre lo tieni premuto (più piano se il telefono ha "riduci movimento"); poi rallenta e si ferma
       ang += vel * dt;
-      for (const f of NEVE) { f.y += f.v * dt * (riduciMovimento ? .6 : 1); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
+      if (neveOn && g > .02) for (const f of NEVE) { f.y += f.v * dt * (riduciMovimento ? .6 : 1) * Math.min(1, g * 2); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }   // cade solo mentre si tocca
       v.ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
       v.ctx.globalAlpha = 1; v.ctx.fillStyle = '#000'; v.ctx.fillRect(0, 0, v.W, v.H);
       disegnaScena(ang, g, tt);
@@ -1819,8 +1824,12 @@ const AV = (() => {
     }
     requestAnimationFrame(avvia);
     const bottone = el('button', { class: 'bottone secondario', type: 'button', testo: '📱 Salva come sfondo', onclick: salvaSfondo });
+    const bNeve = el('button', { class: 'bottone secondario', type: 'button' });
+    const testoNeve = () => { bNeve.textContent = neveOn ? '❄️ Togli la neve' : '❄️ Aggiungi la neve'; };
+    bNeve.addEventListener('click', () => { neveOn = !neveOn; try { localStorage.setItem(CH_NEVE, neveOn ? '1' : '0'); } catch (e) { /* ignora */ } testoNeve(); });
+    testoNeve();
     return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Tieni premuto: si accende e gira ✨ (trascina per girarlo a mano)' }),
-      el('div', { style: 'text-align:center' }, bottone), uscita, cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
+      el('div', { style: 'text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap' }, bNeve, bottone), uscita, cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
   // Carica la foto e la mostra in ASCII; se manca usa "ripiego" (o un avviso)

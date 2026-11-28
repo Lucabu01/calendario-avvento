@@ -43,7 +43,8 @@
                        e gira; trascinando lo si gira a mano. Il bottone "Salva come sfondo" crea l'immagine per lo schermo dell'iPhone.
                        Se manca il modello usa la foto media/albero.jpg in ASCII, se manca anche quella un albero disegnato.
                        Facoltativi: scritta: "...", suggerimento: "...", angolo: .45 (da che lato lo si vede da fermo),
-                       neve: true (neve piccina che scende, anche nell'immagine dello sfondo), numeroFiocchi: 110
+                       neve: true (parte già con la neve; altrimenti c'è il bottone "Aggiungi la neve"), numeroFiocchi: 110.
+                       La neve compare e scende solo mentre si tocca l'albero, come le luci: da fermo l'immagine resta pulita.
    gioco: "ascii"    → come "albero" ma con una foto qualsiasi:  foto: "media/xxx.jpg"  (+ gli stessi facoltativi)
                        Facoltativi: scritta: "testo sotto l'albero", suggerimento: "testo del suggerimento"
    gioco: "camino"   → camino acceso in ASCII art: il fuoco scoppietta; tieni premuto per ravvivarlo; bottone per il crepitio (audio).
@@ -111,7 +112,7 @@ const GIORNI = [
   { giorno: 2, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180, faccia: "" },
   { giorno: 3, titolo: "", tipo: "gioco", gioco: "albero" },
   { giorno: 4, titolo: "", tipo: "gioco", gioco: "camino" },
-  { giorno: 5, titolo: "", tipo: "gioco", gioco: "albero", neve: true },
+  { giorno: 5, titolo: "" },
   { giorno: 6, titolo: "" },
   { giorno: 7, titolo: "" },
   { giorno: 8, titolo: "" },
