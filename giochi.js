@@ -1304,5 +1304,182 @@ const AV = (() => {
     return el('div', {}, info, righeRecord, box);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda } };
+  /* ----------------------------------------------------------------- ALBERO */
+  // Albero di Natale in ASCII art colorata su fondo nero. Tieni premuto: le luci si accendono dal basso
+  // verso l'alto, le palline brillano e in cima si accende la stella. Quando lasci tutto si spegne piano piano.
+  function albero(cfg) {
+    const COLS = 45, ROWS = 48, CX = 22, SLOPE = 1.2;
+    const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
+    let seme = 2026;                                           // sempre lo stesso albero: generatore casuale con seme fisso
+    const rnd = () => { seme |= 0; seme = seme + 0x6D2B79F5 | 0; let t = Math.imul(seme ^ seme >>> 15, 1 | seme); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const scegli = a => a[Math.floor(rnd() * a.length)];
+    const scura = (c, k) => c.map(v => Math.min(255, Math.round(v * k)));
+    const mixa = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+    const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    /* ---------- costruzione dell'albero (una volta sola) ---------- */
+    const celle = new Map();                                   // celle statiche: foglie, tronco, regali, terreno
+    const put = (r, c, ch, col, kind, lit) => { if (r < 0 || r >= ROWS || c < 0 || c >= COLS || ch === ' ') return; celle.set(r * COLS + c, { r, c, ch, col, lit: lit || col, kind }); };
+    const FOGLIA = ['^', '&', '%', '#', '"', "'", 'v', ';', ':', '^', '&'];
+    const tiers = [{ h: 6, s: 1.5 }, { h: 7, s: 4 }, { h: 8, s: 6.5 }, { h: 9, s: 9 }, { h: 10, s: 11 }];
+    const inizi = [];
+    let riga = 5;
+    tiers.forEach((T, t) => {
+      inizi.push(riga);
+      for (let y = 0; y < T.h; y++) {
+        const half = T.s + y * SLOPE, w = Math.floor(half);
+        for (let dx = -w; dx <= w; dx++) {
+          const bordo = Math.abs(dx) === w && w > 0, fondo = y === T.h - 1;
+          const ch = bordo ? (dx < 0 ? '/' : '\\') : fondo ? scegli(['_', '=', '~', '"']) : scegli(FOGLIA);
+          const prof = Math.abs(dx) / (half + .5);
+          let k = (.74 + .36 * (1 - prof)) * (1 + (-dx / (half + 1)) * .2) * (.88 + rnd() * .27) * (.9 + t * .035);
+          if (bordo) k *= .82; if (fondo) k *= .7;
+          const col = scura([24 + t * 2, 128, 46], k);
+          put(riga + y, CX + dx, ch, col, 'foglia', [lim(col[0] * 1.3 + 18, 0, 255), lim(col[1] * 1.32 + 26, 0, 255), lim(col[2] * 1.15 + 10, 0, 255)]);
+        }
+      }
+      riga += T.h - 1;                                         // i piani si sovrappongono di una riga
+    });
+    // ghirlande d'oro in diagonale su ogni piano
+    tiers.forEach((T, t) => {
+      const dir = t % 2 ? 1 : -1;
+      for (let y = 1; y < T.h - 1; y++) {
+        const w = Math.floor(T.s + y * SLOPE), dx = Math.round(dir * (y / (T.h - 1) * 2 - 1) * (w - 1) * .9);
+        const o = celle.get((inizi[t] + y) * COLS + CX + dx);
+        if (o && o.kind === 'foglia' && Math.abs(dx) < w) { o.ch = 'o'; o.col = [255, 200, 70]; o.lit = [255, 238, 160]; o.kind = 'ghirlanda'; }
+      }
+    });
+    // luci e palline (dinamiche): tolte dalle celle statiche
+    const LUCI = [[255, 226, 110], [255, 90, 90], [100, 225, 255], [255, 120, 225], [255, 255, 255], [255, 170, 60]];
+    const PALLE = [[235, 40, 60], [70, 120, 245], [255, 200, 60], [232, 232, 245], [225, 80, 205]];
+    const luci = [], palle = [];
+    tiers.forEach((T, t) => {
+      const cand = [];
+      for (let y = 1; y < T.h - 1; y++) { const w = Math.floor(T.s + y * SLOPE); for (let dx = -w + 1; dx < w; dx++) { const o = celle.get((inizi[t] + y) * COLS + CX + dx); if (o && o.kind === 'foglia') cand.push(o); } }
+      const prendi = (n, lista, ch, col) => { for (let i = 0; i < n && cand.length; i++) { const o = cand.splice(Math.floor(rnd() * cand.length), 1)[0]; celle.delete(o.r * COLS + o.c); lista.push({ r: o.r, c: o.c, ch: scegli(ch), col: scegli(col), ph: rnd() * 6.283 }); } };
+      prendi(6 + t * 3, luci, ['*', '+', '*', 'x'], LUCI);
+      prendi(2 + t * 2, palle, ['O', '@', '0'], PALLE);
+    });
+    // tronco
+    for (let r = 41; r <= 44; r++) for (let dx = -2; dx <= 2; dx++) {
+      const bordo = Math.abs(dx) === 2, col = scura([116, 74, 38], bordo ? .7 : .8 + rnd() * .3);
+      put(r, CX + dx, bordo ? '|' : scegli(['#', '%', ':', ';']), col, 'tronco', scura(col, 1.35));
+    }
+    // regali
+    const regalo = (c0, rows, mask, corpo, nastro) => rows.forEach((riga, i) => [...riga].forEach((ch, j) => {
+      const nas = mask[i][j] === 'r'; put(42 + i, c0 + j, ch, nas ? nastro : corpo, 'regalo', scura(nas ? nastro : corpo, 1.25));
+    }));
+    const T7 = [' _\\|/_ ', '|==+==|', '|__|__|'], M7 = ['  rrr  ', '   r   ', '   r   '];
+    const T5 = [' \\|/ ', '|=+=|', '|_|_|'], M5 = [' rrr ', '  r  ', '  r  '];
+    regalo(CX - 16, T7, M7, [215, 45, 60], [255, 215, 100]);
+    regalo(CX + 9, T7, M7, [70, 120, 235], [235, 235, 245]);
+    regalo(CX - 8, T5, M5, [50, 165, 90], [255, 90, 90]);
+    regalo(CX + 3, T5, M5, [160, 70, 210], [255, 215, 100]);
+    // neve per terra
+    [[45, 20], [46, 22], [47, 22]].forEach(([r, h]) => { for (let dx = -h; dx <= h; dx++) { const col = scura([205, 220, 242], .65 + rnd() * .35); put(r, CX + dx, scegli(['~', '.', ':', '_', ',', '*', '~']), col, 'neve', scura([205, 225, 255], 1.1)); } });
+    // stella in cima (dinamica)
+    const STELLA = ['    |    ', ' \\  |  / ', '---(*)---', ' /  |  \\ ', '    |    '];
+    const stella = [];
+    STELLA.forEach((riga, r) => [...riga].forEach((ch, j) => { if (ch !== ' ') stella.push({ r, c: CX - 4 + j, ch, ph: rnd() * 6.283, centro: r === 2 && j >= 3 && j <= 5 }); }));
+    // stelline nel cielo (dinamiche)
+    const cielo = [];
+    for (let i = 0; i < 80; i++) {
+      const r = Math.floor(rnd() * 45), c = Math.floor(rnd() * COLS);
+      if (celle.has(r * COLS + c) || (r < 5 && Math.abs(c - CX) < 6)) continue;
+      cielo.push({ r, c, ch: scegli(['.', '.', '.', '+', '*', "'"]), ph: rnd() * 6.283, col: scegli([[150, 175, 225], [200, 210, 240], [255, 235, 170]]) });
+    }
+    const fiocchi = [];
+    for (let i = 0; i < 36; i++) fiocchi.push({ x: rnd(), y: rnd(), v: 14 + rnd() * 26, sw: rnd() * 6.283, ch: rnd() < .3 ? '*' : '.' });
+
+    /* ---------- disegno ---------- */
+    const cv = el('canvas', { class: 'albero-canvas' });
+    const ctx = cv.getContext('2d');
+    const box = el('div', { class: 'albero-box' }, cv);
+    let dpr = 1, Wc = 0, Hc = 0, cw = 0, chh = 0, fs = 0, statA = null, statB = null;
+    let g = 0, tiene = false, vivo = true, raf = 0, ultimo = 0, tt = 0, ro = null;
+    const px = c => (c + .5) * cw, py = r => (r + .5) * chh;
+
+    function preparaStatico(acceso) {
+      const c = document.createElement('canvas'); c.width = Math.round(Wc * dpr); c.height = Math.round(Hc * dpr);
+      const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.font = `bold ${fs}px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (const o of celle.values()) { x.fillStyle = rgb(acceso ? o.lit : o.col); x.fillText(o.ch, px(o.c), py(o.r)); }
+      return c;
+    }
+    function layout() {
+      const W = box.clientWidth; if (!W) return false;
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const pr = document.createElement('canvas').getContext('2d'); pr.font = `100px ${MONO}`;
+      const rapporto = (pr.measureText('M').width / 100) || .6;
+      cw = W / COLS; fs = cw / rapporto; chh = fs * 1.12; Wc = W; Hc = Math.round(chh * ROWS);
+      cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); cv.style.height = Hc + 'px';
+      statA = preparaStatico(false); statB = preparaStatico(true);
+      return true;
+    }
+    function scrivi(ch, c, r, col, alpha, scala, bagliore) {
+      ctx.globalAlpha = alpha; ctx.fillStyle = rgb(col);
+      ctx.font = `bold ${(fs * scala).toFixed(1)}px ${MONO}`;
+      if (bagliore) { ctx.shadowColor = rgb(col); ctx.shadowBlur = bagliore * dpr; }
+      ctx.fillText(ch, px(c), py(r));
+      if (bagliore) ctx.shadowBlur = 0;
+    }
+    function frame(now) {
+      if (!vivo) return;
+      const dt = Math.min(.05, Math.max(0, (now - ultimo) / 1000)); ultimo = now; tt += dt;
+      g += ((tiene ? 1 : 0) - g) * (1 - Math.exp(-dt * (tiene ? 1.8 : 2.4)));   // sale piano (la "onda" parte dal basso), scende un po' più in fretta
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, Wc, Hc);
+      const alone = ctx.createRadialGradient(Wc / 2, Hc * .5, 0, Wc / 2, Hc * .5, Wc * .78);
+      alone.addColorStop(0, `rgba(255,190,90,${.04 + .2 * g})`); alone.addColorStop(1, 'rgba(255,190,90,0)');
+      ctx.fillStyle = alone; ctx.fillRect(0, 0, Wc, Hc);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      // cielo
+      for (const s of cielo) scrivi(s.ch, s.c, s.r, s.col, lim(.18 + .22 * Math.sin(tt * 1.3 + s.ph) + .3 * g * (.5 + .5 * Math.sin(tt * 3 + s.ph)), .04, 1), .8, 0);
+      // albero statico (spento + acceso che si dissolve)
+      ctx.globalAlpha = 1; ctx.drawImage(statA, 0, 0, Wc, Hc);
+      if (g > .01) { ctx.globalAlpha = g; ctx.drawImage(statB, 0, 0, Wc, Hc); ctx.globalAlpha = 1; }
+      // palline
+      for (const p of palle) {
+        const L = lim((g - (1 - p.r / ROWS) * .55) / .4, 0, 1), col = mixa(p.col, [255, 255, 255], .4 * L);
+        scrivi(p.ch, p.c, p.r, col, .85 + .15 * L, 1 + .12 * L * (.5 + .5 * Math.sin(tt * 4 + p.ph)), 12 * L);
+      }
+      // luci
+      for (const l of luci) {
+        const L = lim((g - (1 - l.r / ROWS) * .55) / .4, 0, 1);
+        const spenta = .28 + .17 * Math.sin(tt * 1.7 + l.ph), accesa = .82 + .18 * Math.sin(tt * 6 + l.ph * 2);
+        scrivi(l.ch, l.c, l.r, mixa(l.col, [255, 255, 255], .25 * L), spenta * (1 - L) + accesa * L, 1 + .35 * L * (.6 + .4 * Math.sin(tt * 5 + l.ph)), 16 * L);
+      }
+      // stella
+      const Ls = lim((g - .5) / .4, 0, 1), puls = 1 + .14 * Ls * Math.sin(tt * 4);
+      for (const s of stella) scrivi(s.ch, s.c, s.r, mixa([255, 214, 90], [255, 250, 210], .6 * Ls), .75 + .25 * Ls, (s.centro ? 1.25 : 1) * puls, 26 * Ls);
+      // neve che cade
+      if (!riduciMovimento) for (const f of fiocchi) {
+        f.y += f.v * dt / Hc; if (f.y > 1) { f.y = -.02; f.x = rnd(); }
+        ctx.globalAlpha = .55; ctx.fillStyle = 'rgb(235,242,255)'; ctx.font = `${(fs * .8).toFixed(1)}px ${MONO}`;
+        ctx.fillText(f.ch, f.x * Wc + Math.sin(tt * .9 + f.sw) * 8, f.y * Hc);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+
+    /* ---------- tocco ---------- */
+    const premi = e => { e.preventDefault(); tiene = true; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ } };
+    const lascia = () => { tiene = false; };
+    cv.addEventListener('pointerdown', premi); cv.addEventListener('pointerup', lascia); cv.addEventListener('pointercancel', lascia);
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    inPulizia(() => { vivo = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); });
+
+    function avvia() {
+      if (!vivo) return;
+      if (!layout()) { requestAnimationFrame(avvia); return; }
+      if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (box.clientWidth && Math.abs(box.clientWidth - Wc) > 1) layout(); }); ro.observe(box); }
+      ultimo = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(avvia);
+
+    return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || "Tieni premuto sull'albero ✨" }), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
+  }
+
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero } };
 })();

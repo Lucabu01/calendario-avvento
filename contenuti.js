@@ -21,7 +21,7 @@
                    commento: "..." (mostrato alla risposta giusta)
    "buono"       → testo: "Buono per una cena a lume di candela", nota: "..." (facoltativa)
    "link"        → url: "https://...", etichetta: "Apri la playlist", testo: "..."
-   "gioco"       → gioco: "memory" | "gratta" | "fiocchi" | "tris" | "cuori" | "orda"  (vedi sotto)
+   "gioco"       → gioco: "memory" | "gratta" | "fiocchi" | "tris" | "cuori" | "orda" | "albero"  (vedi sotto)
 
    GIOCHI  (tipo: "gioco")
    -----------------------
@@ -38,6 +38,8 @@
                        Si salvano il record (cuori e secondi) e il migliore di oggi.
                        Quando prendi "obiettivo" cuori compare il "premio" e si continua a giocare.
                        Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
+   gioco: "albero"   → albero di Natale in ASCII art colorata su fondo nero: tieni premuto e le luci brillano.
+                       Facoltativi: scritta: "testo sotto l'albero", suggerimento: "testo del suggerimento"
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -99,7 +101,7 @@ const INTRO = {
 const GIORNI = [
   { giorno: 1, titolo: "", tipo: "gioco", gioco: "cuori", vite: 3, obiettivo: 20 },
   { giorno: 2, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180, faccia: "" },
-  { giorno: 3, titolo: "" },
+  { giorno: 3, titolo: "", tipo: "gioco", gioco: "albero" },
   { giorno: 4, titolo: "" },
   { giorno: 5, titolo: "" },
   { giorno: 6, titolo: "" },
