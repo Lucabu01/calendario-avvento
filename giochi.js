@@ -1485,9 +1485,10 @@ const AV = (() => {
   // Trasforma una FOTO in ASCII art colorata su fondo nero (i caratteri più "pieni" dove la foto è più chiara,
   // con i colori veri della foto). Tieni premuto: i punti più luminosi e colorati (le luci!) si accendono
   // dal basso verso l'alto e tutta l'immagine si illumina. Funziona meglio con foto di un albero acceso su sfondo scuro.
-  // Facoltativi: colonne (dettaglio, default 84), soglia (quanto scuro diventa nero, default .09), luci (true/false).
+  // Facoltativi: colonne (dettaglio, default 60), soglia (quanto scuro diventa nero, default .09), luci (true/false),
+  // sfondo (0 = sfondo spento, 1 = come nella foto; default .1: il programma mette in risalto da solo l'albero).
   function asciiDaFoto(cfg, img) {
-    const COLS = cfg.colonne || 84, ASPETTO = 1.85;            // altezza/larghezza di una cella
+    const COLS = cfg.colonne || 60, ASPETTO = 1.85;            // altezza/larghezza di una cella
     const ROWS = Math.max(12, Math.round(COLS * img.naturalHeight / img.naturalWidth / ASPETTO));
     const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
     const RAMPA = ' .:;irsXA253hMHGS#9B&@';
@@ -1506,6 +1507,20 @@ const AV = (() => {
     const pic = document.createElement('canvas'); pic.width = COLS; pic.height = ROWS;
     const px0 = pic.getContext('2d', { willReadFrequently: true }); px0.imageSmoothingQuality = 'high'; px0.drawImage(sorg, 0, 0, COLS, ROWS);
     const dati = px0.getImageData(0, 0, COLS, ROWS).data;
+    // colore "vivo" di ogni cella: tra i 9 pixel che la compongono si prende il più saturo e luminoso (la media di puntini
+    // di colori diversi verrebbe un marroncino spento)
+    const big = document.createElement('canvas'); big.width = COLS * 3; big.height = ROWS * 3;
+    const bx0 = big.getContext('2d', { willReadFrequently: true }); bx0.imageSmoothingQuality = 'high'; bx0.drawImage(sorg, 0, 0, COLS * 3, ROWS * 3);
+    const dbig = bx0.getImageData(0, 0, COLS * 3, ROWS * 3).data;
+    const vivido = (r, c) => {
+      let mig = null, ms = -1;
+      for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 3; dc++) {
+        const k = ((r * 3 + dr) * COLS * 3 + c * 3 + dc) * 4, R = dbig[k], G = dbig[k + 1], B = dbig[k + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+        const sc = (mx ? (mx - mn) / mx : 0) * (mx / 255) + (mx / 255) * .3;
+        if (sc > ms) { ms = sc; mig = [R, G, B]; }
+      }
+      return mig;
+    };
 
     const L = new Float32Array(COLS * ROWS), S = new Float32Array(COLS * ROWS);
     for (let i = 0; i < COLS * ROWS; i++) {
@@ -1515,19 +1530,41 @@ const AV = (() => {
     const ord = Array.from(L).sort((a, b) => a - b), lo = ord[Math.floor(ord.length * .04)], hi = ord[Math.floor(ord.length * .995)];
     const soglia = cfg.soglia != null ? cfg.soglia : .09;
 
+    // "Soggetto": dove la foto ha tanti dettagli (puntini, luci, rami) e non sfondi lisci. Lo sfondo viene spento (o attenuato).
+    const sfondo = cfg.sfondo != null ? cfg.sfondo : .1;      // 0 = sfondo nero, 1 = sfondo come nella foto
+    const dist = (i, j) => Math.abs(dati[i * 4] - dati[j * 4]) + Math.abs(dati[i * 4 + 1] - dati[j * 4 + 1]) + Math.abs(dati[i * 4 + 2] - dati[j * 4 + 2]);
+    let att = new Float32Array(COLS * ROWS);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const i = r * COLS + c; let t = 0, n = 0;
+      if (c > 0) { t += dist(i, i - 1); n++; } if (c < COLS - 1) { t += dist(i, i + 1); n++; }
+      if (r > 0) { t += dist(i, i - COLS); n++; } if (r < ROWS - 1) { t += dist(i, i + COLS); n++; }
+      att[i] = t / n / 765;
+    }
+    for (let giro = 0; giro < 2; giro++) {                      // sfocatura a scatola (raggio 2, due volte)
+      const tmp = new Float32Array(COLS * ROWS);
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        let t = 0, n = 0;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) { t += att[rr * COLS + cc]; n++; } }
+        tmp[r * COLS + c] = t / n;
+      }
+      att = tmp;
+    }
+    const ordA = Array.from(att).sort((a, b) => a - b), pA = ordA[Math.floor(ordA.length * .9)] || 1;
+    const maschera = i => { const t = lim((att[i] / pA - .3) / .35, 0, 1); return sfondo + (1 - sfondo) * t * t * (3 - 2 * t); };
+
     const celle = [], candLuci = [];
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      const i = r * COLS + c, l = Math.pow(lim((L[i] - lo) / ((hi - lo) || 1), 0, 1), .85);
+      const i = r * COLS + c, l = Math.pow(lim((L[i] - lo) / ((hi - lo) || 1), 0, 1), .85) * maschera(i);
       if (l < soglia) continue;
       // colore: tinta della foto, saturazione un po' più viva, luminosità legata alla chiarezza
-      const R = dati[i * 4], G = dati[i * 4 + 1], B = dati[i * 4 + 2], mx = Math.max(R, G, B) || 1;
-      const sat = Math.min(1, S[i] * 1.35), v = .32 + .68 * Math.pow(l, .7);
+      const [R, G, B] = vivido(r, c), mx = Math.max(R, G, B) || 1, satV = (mx - Math.min(R, G, B)) / mx;
+      const sat = Math.min(1, satV * 1.6), v = .18 + .82 * Math.pow(l, .5);
       const k = [R / mx, G / mx, B / mx].map(t => 1 - sat * (1 - t));   // tinta alla massima luminosità, poi la si scala
       const col = k.map(t => Math.round(255 * lim(t * v, 0, 1)));
       const ch = RAMPA[Math.min(RAMPA.length - 1, Math.max(1, Math.floor(l * RAMPA.length)))];
-      const cella = { r, c, ch, col, l, sat: S[i] };
+      const cella = { r, c, ch, col, l, sat: satV };
       celle.push(cella);
-      if (cfg.luci !== false && l > .72 && (S[i] > .3 || l > .9)) candLuci.push(cella);
+      if (cfg.luci !== false && l > .6 && (satV > .35 || l > .9)) candLuci.push(cella);
     }
     // le luci: massimi locali tra i punti luminosi (per non accendere intere macchie), al massimo 380
     const mappa = new Map(celle.map(o => [o.r * COLS + o.c, o]));
@@ -1551,9 +1588,9 @@ const AV = (() => {
     function preparaStatico(acceso) {
       const c = document.createElement('canvas'); c.width = Math.round(Wc * dpr); c.height = Math.round(Hc * dpr);
       const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      x.font = `${fs.toFixed(2)}px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = `bold ${fs.toFixed(2)}px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
       for (const o of statiche) {
-        const col = acceso ? o.col.map(t => Math.min(255, Math.round(t * 1.28 + 14 * o.l))) : o.col.map(t => Math.round(t * .46));
+        const col = acceso ? o.col.map(t => Math.min(255, Math.round(t * 1.28 + 14 * o.l))) : o.col.map(t => Math.round(t * .72));
         x.fillStyle = rgb(col); x.fillText(o.ch, px(o.c), py(o.r));
       }
       return c;

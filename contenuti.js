@@ -40,7 +40,7 @@
                        Facoltativi: buoni: ["💖","💋"], cattivi: ["💔"]
    gioco: "albero"   → la FOTO media/albero.jpg trasformata in ASCII art colorata su fondo nero (meglio un albero acceso su sfondo scuro):
                        tieni premuto e le luci brillano. Senza la foto si vede un albero disegnato.
-                       Facoltativi: foto: "media/altra.jpg", colonne: 84 (dettaglio), soglia: .09 (più alta = più nero), luci: false
+                       Facoltativi: foto: "media/altra.jpg", colonne: 60 (dettaglio), soglia: .09 (più alta = più nero), luci: false
    gioco: "ascii"    → come "albero" ma con una foto qualsiasi:  foto: "media/xxx.jpg"  (+ gli stessi facoltativi)
                        Facoltativi: scritta: "testo sotto l'albero", suggerimento: "testo del suggerimento"
    gioco: "camino"   → camino acceso in ASCII art: il fuoco scoppietta; tieni premuto per ravvivarlo; bottone per il crepitio (audio).
