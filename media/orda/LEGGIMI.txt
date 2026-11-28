@@ -1,0 +1,23 @@
+Foto per il gioco a orde (casella 2).
+Metti qui dei JPG QUADRATI (il centro viene ritagliato a cerchio), con ESATTAMENTE questi nomi.
+Se un file non c'è, il personaggio/nemico resta l'emoji: puoi metterne anche solo alcuni.
+
+  giocatore.jpg     il personaggio (~200x200 px, viso al centro)
+
+Nemici normali (~100x100 px bastano):
+  fantasma.jpg      (👻 il nemico base)
+  pipistrello.jpg   (🦇 veloce, zigzaga)
+  troll.jpg         (🧌 lento e robusto)
+  mago.jpg          (🧙 spara da lontano)
+  sciame.jpg        (🐝 arriva a gruppi)
+  bomba.jpg         (💣 esplode)
+  blob.jpg          (🦠 si divide in due; usata anche per i mini-blob)
+  orco.jpg          (👹 enorme e resistente)
+
+Boss (~200x200 px, bordo rosso):
+  drago.jpg         (🐲)
+  krampus.jpg       (😈)
+  pupazzo.jpg       (⛄ pupazzo gigante)
+  robot.jpg         (🤖 robot natalizio)
+
+Meglio pesi piccoli (20-60 KB l'uno): sono 13 foto che il telefono scarica al primo avvio.

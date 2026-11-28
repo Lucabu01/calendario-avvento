@@ -469,7 +469,8 @@ const AV = (() => {
 
     // Token del personaggio: se c'è una foto (cfg.faccia) viene messa dentro il token, altrimenti l'emoji
     const faccia = new Image(); let facciaOk = false;
-    if (cfg.faccia) { faccia.onload = () => { facciaOk = true; }; faccia.onerror = () => { facciaOk = false; }; faccia.src = cfg.faccia; }
+    faccia.onload = () => { facciaOk = true; }; faccia.onerror = () => { facciaOk = false; };
+    faccia.src = cfg.faccia || 'media/orda/giocatore.jpg';       // file fisso: se non esiste resta l'emoji
 
     /* ================= OGGETTI ================= */
     // rar: 0 comune, 1 raro, 2 epico. fam: famiglia (3 diversi = trasformazione). fx: modifica le statistiche (n = copie)
@@ -550,6 +551,18 @@ const AV = (() => {
       { nome: 'Robot natalizio', e: '🤖', px: 72, hp: 170, v: 34, pat: 'robot', info: 'raggi rotanti' }
     ];
 
+    /* ---------- foto al posto delle emoji (file fissi in media/orda/; se un file manca resta l'emoji) ---------- */
+    // Metti in media/orda/ un JPG quadrato col nome indicato qui: il nemico/boss corrispondente userà la foto (ritagliata a cerchio).
+    const FOTO_NOMI = [[NEM[0], 'fantasma'], [NEM[1], 'pipistrello'], [NEM[2], 'troll'], [NEM[3], 'mago'], [NEM[4], 'sciame'], [NEM[5], 'bomba'], [NEM[6], 'blob'], [NEM[7], 'orco'],
+      [BOSSES[0].e, 'drago'], [BOSSES[1].e, 'krampus'], [BOSSES[2].e, 'pupazzo'], [BOSSES[3].e, 'robot']];
+    const foto = new Map();                                     // emoji -> { img, ok, boss }
+    FOTO_NOMI.forEach(([emoji, nome], i) => {
+      const img = new Image(), f = { img, ok: false, boss: i >= 8 };
+      img.onload = () => { f.ok = true; for (const k of [...cache.keys()]) if (k.startsWith(emoji + '|')) cache.delete(k); };
+      img.src = `media/orda/${nome}.jpg`;                       // se non esiste: nessun problema, si vede l'emoji
+      foto.set(emoji, f);
+    });
+
     const info = el('p', { class: 'gioco-info', testo: 'Trascina il dito per muoverti: spari da solo!' });
     const righeRecord = el('p', { class: 'cuori-record' });
     const cv = el('canvas', { class: 'orda-canvas' });
@@ -568,7 +581,16 @@ const AV = (() => {
       if (!c) {
         const s = Math.ceil(px * 1.5 * dpr);
         c = document.createElement('canvas'); c.width = c.height = s;
-        const x = c.getContext('2d');
+        const x = c.getContext('2d'), ft = foto.get(emoji);
+        if (ft && ft.ok && ft.img.naturalWidth) {               // foto ritagliata a cerchio (centro dell'immagine) con un bordo
+          const q = Math.min(ft.img.naturalWidth, ft.img.naturalHeight), d = px * dpr, o = (s - d) / 2;
+          x.save(); x.beginPath(); x.arc(s / 2, s / 2, d / 2, 0, 7); x.clip();
+          x.drawImage(ft.img, (ft.img.naturalWidth - q) / 2, (ft.img.naturalHeight - q) / 2, q, q, o, o, d, d);
+          x.restore();
+          x.lineWidth = Math.max(2, d * .06); x.strokeStyle = ft.boss ? '#ff5a5a' : '#ffffff';
+          x.beginPath(); x.arc(s / 2, s / 2, d / 2 - x.lineWidth / 2, 0, 7); x.stroke();
+          cache.set(k, c); return c;
+        }
         x.font = `${Math.round(px * dpr)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
         x.textAlign = 'center'; x.textBaseline = 'middle';
         x.fillText(emoji, s / 2, s / 2 + px * dpr * .05);

@@ -22,6 +22,9 @@ function fileMedia() {
       if (Array.isArray(b.immagini)) b.immagini.forEach(i => trovati.add(i));
     }
   }
+  // foto fisse del gioco a orde (se un file non esiste viene semplicemente saltato)
+  ['giocatore', 'fantasma', 'pipistrello', 'troll', 'mago', 'sciame', 'bomba', 'blob', 'orco', 'drago', 'krampus', 'pupazzo', 'robot']
+    .forEach(n => trovati.add(`media/orda/${n}.jpg`));
   return [...trovati].filter(s => !/^https?:/i.test(s));
 }
 
