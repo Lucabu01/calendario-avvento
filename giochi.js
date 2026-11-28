@@ -1818,31 +1818,34 @@ const AV = (() => {
       if (registrando) return;
       const msg = testo => uscita.replaceChildren(el('p', { class: 'gioco-info', testo }));
       if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) { msg('Questo browser non riesce a registrare il video.'); return; }
-      const W = 828, H = 1792, FPS = 30, DUR = 3, N_FR = FPS * DUR;
+      const W = 1170, H = 2532, FPS = 30, DUR = 3;                       // risoluzione piena dello schermo dell'iPhone
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const mela = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Apple/.test(navigator.vendor || '') && !/Chrome|Edg/.test(navigator.userAgent));   // iPhone/Safari: serve l'mp4 (H.264)
       const elenco = mela ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm'] : ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'];
       const tipo = elenco.find(t => MediaRecorder.isTypeSupported(t)) || '';
-      const rec = new MediaRecorder(c.captureStream(FPS), tipo ? { mimeType: tipo, videoBitsPerSecond: 8e6 } : { videoBitsPerSecond: 8e6 });
+      const rec = new MediaRecorder(c.captureStream(FPS), tipo ? { mimeType: tipo, videoBitsPerSecond: 40e6 } : { videoBitsPerSecond: 40e6 });   // bitrate molto alto: l'ASCII art ha tanti dettagli fini
       const pezzi = []; rec.ondataavailable = e => { if (e.data && e.data.size) pezzi.push(e.data); };
       const finito = new Promise(res => { rec.onstop = res; });
       const cwE = W / COLS, chhE = cwE * ASPETTO, salvato = v;
       const misura = { ctx: c.getContext('2d'), W, H, ox: 0, oy: (H - chhE * ROWS) / 2 + H * .04, cw: cwE, chh: chhE, fs: cwE * (v.fs / v.cw), K: chhE * ROWS * .94 / (2 * (cF + .69 * sF)), dpr: 1 };
-      registrando = true; v = misura; bVideo.disabled = true;
+      let tPrec = 0; registrando = true; v = misura; bVideo.disabled = true;
       try {
         rec.start();
-        const t0 = performance.now();
-        for (let k = 0; k <= N_FR; k++) {
-          const t = k / FPS;
+        const t0 = performance.now(); let k = 0;
+        for (;;) {                                                            // il tempo segue l'orologio vero: se un fotogramma è lento il movimento resta alla velocità giusta
+          const t = Math.min(DUR, (performance.now() - t0) / 1000);
           const gv = Math.min(ease(t / .7), ease((DUR - t) / .8));            // si accende in 0,7 s e si spegne negli ultimi 0,8 s
           const av = ANG0 + 2 * Math.PI * ease(t / DUR);                      // un giro completo, che finisce nella posizione di partenza
-          if (neveOn && gv > .02) for (const f of NEVE) { f.y += f.v * (1 / FPS) * Math.min(1, gv * 2); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
+          const dtv = k ? Math.min(.1, t - tPrec) : 0; tPrec = t;
+          if (neveOn && gv > .02) for (const f of NEVE) { f.y += f.v * dtv * Math.min(1, gv * 2); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
           const x = misura.ctx; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
           disegnaScena(av, gv, tt + t);
-          if (k % 6 === 0) msg(`Registro il video… ${Math.min(100, Math.round(k / N_FR * 100))}%`);
-          const attesa = t0 + (k + 1) * 1000 / FPS - performance.now();
-          await new Promise(r => setTimeout(r, Math.max(0, attesa)));
+          if (k % 5 === 0) msg(`Registro il video… ${Math.round(t / DUR * 100)}%`);
+          k++;
+          if (t >= DUR) break;
+          await new Promise(r => requestAnimationFrame(r));
         }
+        await new Promise(r => setTimeout(r, 120));                          // lascia entrare l'ultimo fotogramma
         rec.stop(); await finito;
       } catch (err) { msg('Non sono riuscito a registrare il video.'); return; }
       finally { v = salvato; registrando = false; bVideo.disabled = false; }
