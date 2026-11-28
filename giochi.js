@@ -1760,7 +1760,7 @@ const AV = (() => {
       if (!vivo) return;
       const dt = Math.min(.05, Math.max(0, (now - ultimo) / 1000)); ultimo = now; tt += dt;
       g += ((tiene ? 1 : 0) - g) * (1 - Math.exp(-dt * (tiene ? 1.8 : 2.4)));
-      vel += ((tiene && !riduciMovimento ? .9 : 0) - vel) * Math.min(1, dt * 2.5);   // gira solo mentre lo tieni premuto; poi rallenta e si ferma
+      vel += ((tiene ? (riduciMovimento ? .5 : .9) : 0) - vel) * Math.min(1, dt * 2.5);   // gira solo mentre lo tieni premuto (più piano se il telefono ha "riduci movimento"); poi rallenta e si ferma
       ang += vel * dt;
       v.ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
       v.ctx.globalAlpha = 1; v.ctx.fillStyle = '#000'; v.ctx.fillRect(0, 0, v.W, v.H);
