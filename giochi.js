@@ -1442,13 +1442,13 @@ const AV = (() => {
       // palline
       for (const p of palle) {
         const L = lim((g - (1 - p.r / ROWS) * .55) / .4, 0, 1), col = mixa(p.col, [255, 255, 255], .4 * L);
-        scrivi(p.ch, p.c, p.r, col, .85 + .15 * L, 1 + .12 * L * (.5 + .5 * Math.sin(tt * 4 + p.ph)), 12 * L);
+        scrivi(p.ch, p.c, p.r, col, .85 + .15 * L, 1, 12 * L);
       }
       // luci
       for (const l of luci) {
         const L = lim((g - (1 - l.r / ROWS) * .55) / .4, 0, 1);
         const spenta = .28 + .17 * Math.sin(tt * 1.7 + l.ph), accesa = .82 + .18 * Math.sin(tt * 6 + l.ph * 2);
-        scrivi(l.ch, l.c, l.r, mixa(l.col, [255, 255, 255], .25 * L), spenta * (1 - L) + accesa * L, 1 + .35 * L * (.6 + .4 * Math.sin(tt * 5 + l.ph)), 16 * L);
+        scrivi(l.ch, l.c, l.r, mixa(l.col, [255, 255, 255], .25 * L), spenta * (1 - L) + accesa * L, 1, 16 * L);
       }
       // stella
       const Ls = lim((g - .5) / .4, 0, 1), puls = 1 + .14 * Ls * Math.sin(tt * 4);
@@ -1627,7 +1627,7 @@ const AV = (() => {
       for (const l of luci) {
         const Lv = lim((g - (1 - l.r / ROWS) * .55) / .4, 0, 1);          // l'onda di accensione parte dal basso
         const spenta = .3 + .18 * Math.sin(tt * 1.7 + l.ph), accesa = .85 + .15 * Math.sin(tt * 6 + l.ph * 2);
-        scrivi(l.ch, l.c, l.r, mixa(l.col, [255, 255, 255], .3 * Lv), spenta * (1 - Lv) + accesa * Lv, 1 + .5 * Lv * (.6 + .4 * Math.sin(tt * 5 + l.ph)), 14 * Lv);
+        scrivi(l.ch, l.c, l.r, mixa(l.col, [255, 255, 255], .3 * Lv), spenta * (1 - Lv) + accesa * Lv, 1, 14 * Lv);
       }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(frame);
@@ -1769,7 +1769,7 @@ const AV = (() => {
       for (const l of luci) {                                       // lucine: si accendono dal basso verso l'alto
         const L = lim((gg - (1 - l.h) * .55) / .4, 0, 1), col = LUCI[(l.e - 2) % LUCI.length], ph = FASE[l.i];
         const spenta = .4 + .22 * Math.sin(t * 1.7 + ph), accesa = .85 + .15 * Math.sin(t * 6 + ph * 2);
-        scrivi(L > .5 ? '@' : '*', l.c, l.r, mixa(col, [255, 255, 255], .3 * L), spenta * (1 - L) + accesa * L, 1 + .5 * L * (.6 + .4 * Math.sin(t * 5 + ph)), 14 * L);
+        scrivi(L > .5 ? '@' : '*', l.c, l.r, mixa(col, [255, 255, 255], .3 * L), spenta * (1 - L) + accesa * L, 1, 14 * L);
       }
       fiocchi(true);                                              // fiocchi davanti all'albero
       ctx.globalAlpha = 1;
