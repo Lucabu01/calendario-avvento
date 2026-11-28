@@ -1675,6 +1675,8 @@ const AV = (() => {
     const TILT = .3, cF = Math.cos(TILT), sF = Math.sin(TILT);
     const zb = new Float32Array(COLS * ROWS), idc = new Int32Array(COLS * ROWS);
     const NB_H = 12, NB_K = 24, gruppi = Array.from({ length: NB_H * NB_K }, () => []);
+    // neve piccina che scende (facoltativa: neve: true): una parte dietro l'albero e una davanti
+    const NEVE = cfg.neve ? Array.from({ length: cfg.numeroFiocchi || 110 }, () => ({ x: Math.random(), y: Math.random(), v: .03 + Math.random() * .07, sw: Math.random() * 6.283, ch: Math.random() < .3 ? ',' : '.', sz: .7 + Math.random() * .7, fronte: Math.random() < .4 })) : [];
 
     /* ---------- disegno ---------- */
     const cv = el('canvas', { class: 'albero-canvas' });
@@ -1721,6 +1723,17 @@ const AV = (() => {
       ctx.globalAlpha = 1; ctx.fillStyle = alone; ctx.fillRect(0, 0, W, H);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
+      const fiocchi = fronte => {
+        ctx.font = `${fs.toFixed(2)}px ${MONO}`; ctx.fillStyle = 'rgb(232,240,255)';
+        for (const f of NEVE) {
+          if (f.fronte !== fronte) continue;
+          ctx.globalAlpha = lim((fronte ? .55 : .35) + .25 * gg, 0, 1);
+          ctx.font = `${(fs * f.sz).toFixed(2)}px ${MONO}`;
+          ctx.fillText(f.ch, f.x * W + (riduciMovimento ? 0 : Math.sin(t * .9 + f.sw) * 7 * (W / 400)), f.y * H);
+        }
+        ctx.globalAlpha = 1;
+      };
+      fiocchi(false);                                             // fiocchi dietro l'albero
       const luci = [];
       for (const gr of gruppi) gr.length = 0;
       for (let cell = 0; cell < COLS * ROWS; cell++) {
@@ -1753,6 +1766,7 @@ const AV = (() => {
         const spenta = .4 + .22 * Math.sin(t * 1.7 + ph), accesa = .85 + .15 * Math.sin(t * 6 + ph * 2);
         scrivi(L > .5 ? '@' : '*', l.c, l.r, mixa(col, [255, 255, 255], .3 * L), spenta * (1 - L) + accesa * L, 1 + .5 * L * (.6 + .4 * Math.sin(t * 5 + ph)), 14 * L);
       }
+      fiocchi(true);                                              // fiocchi davanti all'albero
       ctx.globalAlpha = 1;
     }
 
@@ -1762,6 +1776,7 @@ const AV = (() => {
       g += ((tiene ? 1 : 0) - g) * (1 - Math.exp(-dt * (tiene ? 1.8 : 2.4)));
       vel += ((tiene ? (riduciMovimento ? .5 : .9) : 0) - vel) * Math.min(1, dt * 2.5);   // gira solo mentre lo tieni premuto (più piano se il telefono ha "riduci movimento"); poi rallenta e si ferma
       ang += vel * dt;
+      for (const f of NEVE) { f.y += f.v * dt * (riduciMovimento ? .6 : 1); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
       v.ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
       v.ctx.globalAlpha = 1; v.ctx.fillStyle = '#000'; v.ctx.fillRect(0, 0, v.W, v.H);
       disegnaScena(ang, g, tt);
