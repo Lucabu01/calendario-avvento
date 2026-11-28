@@ -465,6 +465,7 @@ const AV = (() => {
     const reg = registro('calendario-avvento:record:' + (cfg.idRecord || 'orda'));
     let record = reg.leggi();
     const H = 480, MAX_NEMICI = 480;
+    const POT_HP = 1.4, POT_NUM = .015;   // quanto i nemici si adeguano alla tua potenza (vita) e ai potenziamenti posseduti (quantità)
 
     // Token del personaggio: se c'è una foto (cfg.faccia) viene messa dentro il token, altrimenti l'emoji
     const faccia = new Image(); let facciaOk = false;
@@ -524,7 +525,7 @@ const AV = (() => {
       { id: 'vinbrule', nome: 'Vin brulé', icona: '🍷', rar: 1, fam: 'amore', max: 4, desc: "Curi un po' ogni 8 nemici sconfitti", fx: (s, n) => { s.vampiro += n; } }
     ];
     const baseStat = () => ({
-      danno: 3.2, ritardo: .6, vitaColpo: 1.0, velColpo: 340, vel: 150, calamita: 55, maxHp: 100, multi: 1, perfora: 0, rimbalzi: 0, homing: 0, grande: 1,
+      danno: 3.6, ritardo: .6, vitaColpo: 1.0, velColpo: 340, vel: 150, calamita: 55, maxHp: 100, multi: 1, perfora: 0, rimbalzi: 0, homing: 0, grande: 1,
       fuoco: 0, gelo: 0, veleno: 0, elettrico: 0, esplosivo: 0, detonazione: 0, frammenti: 0, crit: .05, critMul: 2, laser: false, fortuna: 0,
       orbitanti: 0, cani: 0, elfi: 0, nova: 0, aura: 0, bufera: 0, scudo: 0, spine: 0, vampiro: 0, boomerang: 0, mine: 0, meteore: 0, biscotti: 0
     });
@@ -580,7 +581,7 @@ const AV = (() => {
     /* ---------- stato ---------- */
     function nuovoStato() {
       return {
-        t: 0, uccisioni: 0, liv: 1, xp: 0, xpNext: 4, pausa: false, over: false, orb: 0, rilanci: 2, nBoss: 0, tesoro: 0, vampK: 0,
+        t: 0, nItems: 0, pot: 1, uccisioni: 0, liv: 1, xp: 0, xpNext: 4, pausa: false, over: false, orb: 0, rilanci: 2, nBoss: 0, tesoro: 0, vampK: 0,
         p: { x: 0, y: 0, hp: 100, max: 100, inv: 0, lento: 0 },
         oggetti: {}, st: baseStat(), tr: {}, trNote: new Set(),
         nem: [], proj: [], ep: [], gemme: [], cuori: [], eff: [], fx: [], stelle: [], coda: [], onde: [], fam: [], boom: [], mineA: [], met: [],
@@ -601,6 +602,12 @@ const AV = (() => {
       if (tr.tecnologia) { st.homing += 1; st.elettrico += 2; }
       if (tr.famiglio && st.orbitanti > 0) st.orbitanti += 1;
       st.ritardo = Math.max(.1, st.ritardo);
+      S.nItems = Object.values(S.oggetti).reduce((a, b) => a + b, 0);
+      // stima della potenza di fuoco: i nemici si adeguano (vedi creaNemico)
+      const P = (st.danno / 3.6) * (.6 / st.ritardo) * (1 + .5 * (st.multi - 1))
+        * (1 + .08 * (st.fuoco + st.veleno + st.elettrico + st.esplosivo + st.detonazione + st.frammenti + st.perfora / 2)
+          + .12 * (st.orbitanti + st.cani + st.elfi + st.nova + st.aura + st.boomerang + st.mine + st.meteore + st.biscotti));
+      S.pot = 1 + POT_HP * (P - 1);
       S.st = st; S.tr = tr; S.p.max = st.maxHp; S.p.hp = Math.min(S.p.hp, S.p.max);
       S.cadArm = tr.arsenale ? 1.4 : 1;
       if (st.scudo > 0 && !S.scudoOk && S.scudoT <= 0) S.scudoOk = true;
@@ -635,13 +642,15 @@ const AV = (() => {
 
     /* ---------- creazione nemici ---------- */
     function creaNemico(idx, o = {}) {
-      const t = S.t, hpS = 1 + t / 80, vS = Math.min(1.6, 1 + t / 600);
+      // La difficoltà cresce col tempo E con la potenza del giocatore (più potenziamenti hai, più i nemici sono resistenti),
+      // così una build molto potenziata non si limita a spazzare via tutto.
+      const t = S.t, pot = S.pot, hpS = (1 + t / 70 + (t / 220) ** 2) * pot, vS = Math.min(1.6, 1 + t / 600), dS = 1 + t / 360;
       let def;
       if (o.boss) {
         const B = BOSSES[S.nBoss % BOSSES.length];
-        def = { emoji: B.e, px: B.px, hp: B.hp * (1 + S.nBoss * .8 + t / 150), v: B.v, d: 22, xp: 40, boss: true, pat: B.pat, nomeB: B.nome };
-      } else if (o.mini) def = { emoji: NEM[6], px: 22, hp: 3 * hpS, v: 80, d: 5, xp: 1 };
-      else { const T = TIPI[idx]; def = { ...T, emoji: NEM[T.e], hp: T.hp * hpS }; }
+        def = { emoji: B.e, px: B.px, hp: B.hp * (1 + S.nBoss * .8 + t / 150) * pot, v: B.v, d: 22 * dS, xp: 40, boss: true, pat: B.pat, nomeB: B.nome };
+      } else if (o.mini) def = { emoji: NEM[6], px: 22, hp: 3 * hpS, v: 80, d: 5 * dS, xp: 1 };
+      else { const T = TIPI[idx]; def = { ...T, emoji: NEM[T.e], hp: T.hp * hpS, d: T.d * dS }; }
       let x, y;
       if (o.x != null) { x = o.x; y = o.y; }
       else { const ang = o.ang != null ? o.ang : Math.random() * 6.283, dist = Math.hypot(W, H) / 2 + 30; x = S.p.x + Math.cos(ang) * dist; y = S.p.y + Math.sin(ang) * dist; }
@@ -656,7 +665,7 @@ const AV = (() => {
       return 0;
     }
     function spawnOndata() {
-      const n = 1 + Math.floor(Math.random() * (1 + S.t / 40));        // col tempo, ondate sempre più grosse
+      const n = Math.round((1 + Math.floor(Math.random() * (1 + S.t / 50))) * (1 + POT_NUM * S.nItems)); // col tempo (e con la tua potenza) ondate sempre più grosse
       for (let i = 0; i < n && S.nem.length < MAX_NEMICI; i++) {
         const idx = sceglieTipo(), T = TIPI[idx];
         if (T.gruppo) { const a = Math.random() * 6.283; for (let k = 0; k < T.gruppo; k++) creaNemico(idx, { ang: a + (Math.random() - .5) * .5 }); }
@@ -943,7 +952,7 @@ const AV = (() => {
 
       TIPI.forEach((T, i) => { if (T.da > 0 && S.t >= T.da && !S.annunciati.has(i)) { S.annunciati.add(i); avviso(`⚠️ Nuovo nemico: ${NEM[T.e]} ${NOMI[i]}!`); } });
       S.spawnT -= dt;
-      if (S.spawnT <= 0 && S.nem.length < MAX_NEMICI) { spawnOndata(); S.spawnT = Math.max(.07, 1.0 - S.t * .008); }
+      if (S.spawnT <= 0 && S.nem.length < MAX_NEMICI) { spawnOndata(); S.spawnT = Math.max(.08, 1.0 - S.t * .0042); }
       if (S.t >= S.prossimoCerchio) { accerchiamento(); S.prossimoCerchio += 60; }
       if (S.t >= S.prossimoBoss) {
         const B = BOSSES[S.nBoss % BOSSES.length];
@@ -1039,7 +1048,7 @@ const AV = (() => {
       if (p.hp <= 0) { fine(); return; }
       if (S.tesoro > 0 && !S.pausa) { S.tesoro--; mostraScelte(true); }
       if (S.xp >= S.xpNext && !S.pausa) {
-        S.xp -= S.xpNext; S.liv++; S.xpNext = Math.round(5 + S.liv * 4.5);
+        S.xp -= S.xpNext; S.liv++; S.xpNext = Math.round(5 + S.liv * 4.5 + S.liv * S.liv * .35);
         mostraScelte(false);
       }
     }
@@ -1245,7 +1254,7 @@ const AV = (() => {
 
     function ciclo(t) {
       if (!attivo) return;
-      const dt = Math.min(.05, (t - ultimo) / 1000); ultimo = t;
+      const dt = Math.max(0, Math.min(.05, (t - ultimo) / 1000)); ultimo = t;   // mai negativo (il timestamp del frame può precedere "ultimo")
       if (!S.pausa && !S.over) aggiorna(dt);
       if (attivo) { disegna(); raf = requestAnimationFrame(ciclo); }
     }
