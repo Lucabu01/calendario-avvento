@@ -19,12 +19,14 @@ function fileMedia() {
       if (b.tipo === 'video') continue;
       if (b.src) trovati.add(b.src);
       if (b.faccia) trovati.add(b.faccia);
+      if (b.foto) trovati.add(b.foto);
       if (Array.isArray(b.immagini)) b.immagini.forEach(i => trovati.add(i));
     }
   }
   // foto fisse del gioco a orde (se un file non esiste viene semplicemente saltato)
   ['giocatore', 'fantasma', 'pipistrello', 'troll', 'mago', 'sciame', 'bomba', 'blob', 'orco', 'drago', 'krampus', 'pupazzo', 'robot']
     .forEach(n => trovati.add(`media/orda/${n}.jpg`));
+  trovati.add('media/albero.jpg');                              // foto dell'albero in ASCII (se c'è)
   return [...trovati].filter(s => !/^https?:/i.test(s));
 }
 

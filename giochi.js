@@ -1307,7 +1307,7 @@ const AV = (() => {
   /* ----------------------------------------------------------------- ALBERO */
   // Albero di Natale in ASCII art colorata su fondo nero. Tieni premuto: le luci si accendono dal basso
   // verso l'alto, le palline brillano e in cima si accende la stella. Quando lasci tutto si spegne piano piano.
-  function albero(cfg) {
+  function alberoDisegnato(cfg) {
     const COLS = 45, ROWS = 48, CX = 22, SLOPE = 1.2;
     const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
     let seme = 2026;                                           // sempre lo stesso albero: generatore casuale con seme fisso
@@ -1480,6 +1480,150 @@ const AV = (() => {
 
     return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || "Tieni premuto sull'albero ✨" }), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
+
+  /* ------------------------------------------------------- FOTO IN ASCII ART */
+  // Trasforma una FOTO in ASCII art colorata su fondo nero (i caratteri più "pieni" dove la foto è più chiara,
+  // con i colori veri della foto). Tieni premuto: i punti più luminosi e colorati (le luci!) si accendono
+  // dal basso verso l'alto e tutta l'immagine si illumina. Funziona meglio con foto di un albero acceso su sfondo scuro.
+  // Facoltativi: colonne (dettaglio, default 84), soglia (quanto scuro diventa nero, default .09), luci (true/false).
+  function asciiDaFoto(cfg, img) {
+    const COLS = cfg.colonne || 84, ASPETTO = 1.85;            // altezza/larghezza di una cella
+    const ROWS = Math.max(12, Math.round(COLS * img.naturalHeight / img.naturalWidth / ASPETTO));
+    const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
+    const RAMPA = ' .:;irsXA253hMHGS#9B&@';
+    const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+    const mixa = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+    /* ---------- lettura della foto: riduzione a COLS x ROWS ---------- */
+    let sorg = img, sw = img.naturalWidth, sh = img.naturalHeight;
+    while (sw > COLS * 3) {                                     // si dimezza a gradini: la media dei pixel resta fedele
+      const w = Math.max(COLS, Math.round(sw / 2)), h = Math.max(ROWS, Math.round(sh / 2));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(sorg, 0, 0, w, h);
+      sorg = c; sw = w; sh = h;
+    }
+    const pic = document.createElement('canvas'); pic.width = COLS; pic.height = ROWS;
+    const px0 = pic.getContext('2d', { willReadFrequently: true }); px0.imageSmoothingQuality = 'high'; px0.drawImage(sorg, 0, 0, COLS, ROWS);
+    const dati = px0.getImageData(0, 0, COLS, ROWS).data;
+
+    const L = new Float32Array(COLS * ROWS), S = new Float32Array(COLS * ROWS);
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const r = dati[i * 4], g = dati[i * 4 + 1], b = dati[i * 4 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      L[i] = (.299 * r + .587 * g + .114 * b) / 255; S[i] = mx ? (mx - mn) / mx : 0;
+    }
+    const ord = Array.from(L).sort((a, b) => a - b), lo = ord[Math.floor(ord.length * .04)], hi = ord[Math.floor(ord.length * .995)];
+    const soglia = cfg.soglia != null ? cfg.soglia : .09;
+
+    const celle = [], candLuci = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const i = r * COLS + c, l = Math.pow(lim((L[i] - lo) / ((hi - lo) || 1), 0, 1), .85);
+      if (l < soglia) continue;
+      // colore: tinta della foto, saturazione un po' più viva, luminosità legata alla chiarezza
+      const R = dati[i * 4], G = dati[i * 4 + 1], B = dati[i * 4 + 2], mx = Math.max(R, G, B) || 1;
+      const sat = Math.min(1, S[i] * 1.35), v = .32 + .68 * Math.pow(l, .7);
+      const k = [R / mx, G / mx, B / mx].map(t => 1 - sat * (1 - t));   // tinta alla massima luminosità, poi la si scala
+      const col = k.map(t => Math.round(255 * lim(t * v, 0, 1)));
+      const ch = RAMPA[Math.min(RAMPA.length - 1, Math.max(1, Math.floor(l * RAMPA.length)))];
+      const cella = { r, c, ch, col, l, sat: S[i] };
+      celle.push(cella);
+      if (cfg.luci !== false && l > .72 && (S[i] > .3 || l > .9)) candLuci.push(cella);
+    }
+    // le luci: massimi locali tra i punti luminosi (per non accendere intere macchie), al massimo 380
+    const mappa = new Map(celle.map(o => [o.r * COLS + o.c, o]));
+    const luci = [];
+    candLuci.filter(o => { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const v = mappa.get((o.r + dr) * COLS + o.c + dc); if (v && v !== o && v.l + v.sat * .3 > o.l + o.sat * .3 + 1e-6) return false; } return true; })
+      .sort((a, b) => (b.l + b.sat * .3) - (a.l + a.sat * .3)).slice(0, 380)
+      .forEach(o => { o.luce = true; luci.push({ r: o.r, c: o.c, ch: o.l > .9 ? '@' : '*', col: mixa(o.col, [255, 255, 255], .15), ph: Math.random() * 6.283 }); });
+    const statiche = celle.filter(o => !o.luce);
+    // baricentro delle luci (o dell'immagine): lì si forma l'alone
+    let bx = COLS / 2, by = ROWS / 2;
+    if (luci.length) { bx = luci.reduce((s, l) => s + l.c, 0) / luci.length; by = luci.reduce((s, l) => s + l.r, 0) / luci.length; }
+
+    /* ---------- disegno ---------- */
+    const cv = el('canvas', { class: 'albero-canvas' });
+    const ctx = cv.getContext('2d');
+    const box = el('div', { class: 'albero-box' }, cv);
+    let dpr = 1, Wc = 0, Hc = 0, cw = 0, chh = 0, fs = 0, statA = null, statB = null;
+    let g = 0, tiene = false, vivo = true, raf = 0, ultimo = 0, tt = 0, ro = null;
+    const px = c => (c + .5) * cw, py = r => (r + .5) * chh;
+
+    function preparaStatico(acceso) {
+      const c = document.createElement('canvas'); c.width = Math.round(Wc * dpr); c.height = Math.round(Hc * dpr);
+      const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.font = `${fs.toFixed(2)}px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (const o of statiche) {
+        const col = acceso ? o.col.map(t => Math.min(255, Math.round(t * 1.28 + 14 * o.l))) : o.col.map(t => Math.round(t * .46));
+        x.fillStyle = rgb(col); x.fillText(o.ch, px(o.c), py(o.r));
+      }
+      return c;
+    }
+    function layout() {
+      const W = box.clientWidth; if (!W) return false;
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const pr = document.createElement('canvas').getContext('2d'); pr.font = `100px ${MONO}`;
+      const rapporto = (pr.measureText('M').width / 100) || .6;
+      cw = W / COLS; fs = cw / rapporto * 1.02; chh = cw * ASPETTO; Wc = W; Hc = Math.round(chh * ROWS);
+      cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); cv.style.height = Hc + 'px';
+      statA = preparaStatico(false); statB = preparaStatico(true);
+      return true;
+    }
+    function scrivi(ch, c, r, col, alpha, scala, bagliore) {
+      ctx.globalAlpha = alpha; ctx.fillStyle = rgb(col);
+      ctx.font = `bold ${(fs * scala).toFixed(2)}px ${MONO}`;
+      if (bagliore) { ctx.shadowColor = rgb(col); ctx.shadowBlur = bagliore * dpr; }
+      ctx.fillText(ch, px(c), py(r));
+      if (bagliore) ctx.shadowBlur = 0;
+    }
+    function frame(now) {
+      if (!vivo) return;
+      const dt = Math.min(.05, Math.max(0, (now - ultimo) / 1000)); ultimo = now; tt += dt;
+      g += ((tiene ? 1 : 0) - g) * (1 - Math.exp(-dt * (tiene ? 1.8 : 2.4)));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, Wc, Hc);
+      const alone = ctx.createRadialGradient(px(bx), py(by), 0, px(bx), py(by), Wc * .8);
+      alone.addColorStop(0, `rgba(255,190,90,${.03 + .2 * g})`); alone.addColorStop(1, 'rgba(255,190,90,0)');
+      ctx.fillStyle = alone; ctx.fillRect(0, 0, Wc, Hc);
+      ctx.globalAlpha = 1; ctx.drawImage(statA, 0, 0, Wc, Hc);
+      if (g > .01) { ctx.globalAlpha = g; ctx.drawImage(statB, 0, 0, Wc, Hc); ctx.globalAlpha = 1; }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const l of luci) {
+        const Lv = lim((g - (1 - l.r / ROWS) * .55) / .4, 0, 1);          // l'onda di accensione parte dal basso
+        const spenta = .3 + .18 * Math.sin(tt * 1.7 + l.ph), accesa = .85 + .15 * Math.sin(tt * 6 + l.ph * 2);
+        scrivi(l.ch, l.c, l.r, mixa(l.col, [255, 255, 255], .3 * Lv), spenta * (1 - Lv) + accesa * Lv, 1 + .5 * Lv * (.6 + .4 * Math.sin(tt * 5 + l.ph)), 14 * Lv);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+
+    const premi = e => { e.preventDefault(); tiene = true; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ } };
+    const lascia = () => { tiene = false; };
+    cv.addEventListener('pointerdown', premi); cv.addEventListener('pointerup', lascia); cv.addEventListener('pointercancel', lascia);
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    inPulizia(() => { vivo = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); });
+    function avvia() {
+      if (!vivo) return;
+      if (!layout()) { requestAnimationFrame(avvia); return; }
+      if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (box.clientWidth && Math.abs(box.clientWidth - Wc) > 1) layout(); }); ro.observe(box); }
+      ultimo = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(avvia);
+    return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || "Tieni premuto sull'immagine ✨" }), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
+  }
+
+  // Carica la foto e la mostra in ASCII; se manca usa "ripiego" (o un avviso)
+  function conFoto(cfg, percorso, ripiego) {
+    const cont = el('div', {}, el('p', { class: 'gioco-info', testo: "Carico l'immagine…" }));
+    const img = new Image();
+    img.onload = () => { if (cont.isConnected) cont.replaceChildren(asciiDaFoto(cfg, img)); };
+    img.onerror = () => { if (cont.isConnected) cont.replaceChildren(ripiego ? ripiego(cfg) : el('p', { class: 'gioco-info', testo: 'Immagine non trovata: ' + percorso })); };
+    img.src = percorso;
+    return cont;
+  }
+  // Albero: la foto media/albero.jpg in ASCII; finché non c'è la foto si vede l'albero disegnato
+  const albero = cfg => conFoto(cfg, cfg.foto || 'media/albero.jpg', alberoDisegnato);
+  // Qualsiasi foto: gioco: "ascii", foto: "media/qualcosa.jpg"
+  const ascii = cfg => conFoto(cfg, cfg.foto || '', null);
 
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
@@ -1715,5 +1859,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, camino } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino } };
 })();

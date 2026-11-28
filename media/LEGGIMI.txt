@@ -6,3 +6,5 @@ Consigli:
 - Niente spazi, accenti o maiuscole strane nei nomi dei file: usa nomi come  foto-mare.jpg
 - Su GitHub Pages i file sono pubblici per chi conosce l'indirizzo: non mettere nulla di molto privato.
 - Foto del gioco a orde (personaggio, nemici, boss): vedi media/orda/LEGGIMI.txt (nomi dei file fissi).
+- Albero in ASCII art (casella 3): metti una foto di un albero acceso su sfondo scuro come  media/albero.jpg  (verticale, ~1000 px di altezza bastano).
+  Le foto con le lucine funzionano meglio: i punti luminosi e colorati diventano le luci che brillano quando si tiene premuto.
