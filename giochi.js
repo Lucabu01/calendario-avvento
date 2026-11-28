@@ -1481,5 +1481,239 @@ const AV = (() => {
     return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || "Tieni premuto sull'albero ✨" }), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero } };
+  /* ----------------------------------------------------------------- CAMINO */
+  // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
+  // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
+  function camino(cfg) {
+    const COLS = 45, ROWS = 44, CX = 22;
+    const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
+    let seme = 4242;
+    const rnd = () => { seme |= 0; seme = seme + 0x6D2B79F5 | 0; let t = Math.imul(seme ^ seme >>> 15, 1 | seme); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const scegli = a => a[Math.floor(rnd() * a.length)];
+    const scura = (c, k) => c.map(v => Math.min(255, Math.round(v * k)));
+    const mixa = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+    const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    /* ---------- scena statica ---------- */
+    const celle = new Map();
+    const put = (r, c, ch, col) => { if (r < 0 || r >= ROWS || c < 0 || c >= COLS || ch === ' ') return; celle.set(r * COLS + c, { r, c, ch, col }); };
+    // muro di mattoni
+    for (let r = 0; r <= 34; r++) for (let c = 0; c < COLS; c++) put(r, c, (c + (r % 2) * 2) % 4 === 0 ? '|' : '_', scura([118, 76, 62], .55 + rnd() * .5));
+    // mensola (rr. 6-7)
+    for (let c = CX - 20; c <= CX + 20; c++) { put(6, c, '=', scura([170, 114, 62], .85 + rnd() * .3)); put(7, c, scegli(['#', '%', '#']), scura([122, 80, 42], .85 + rnd() * .3)); }
+    // architrave e montanti di pietra
+    for (let c = CX - 15; c <= CX + 15; c++) { put(8, c, '=', scura([122, 120, 130], .9 + rnd() * .2)); put(9, c, scegli(['#', '%', '@', '#']), scura([100, 98, 108], .8 + rnd() * .35)); }
+    for (let r = 10; r <= 31; r++) for (const c of [CX - 14, CX - 13, CX + 13, CX + 14]) put(r, c, Math.abs(c - CX) === 13 ? scegli(['|', '#']) : scegli(['#', '%', '@']), scura([104, 102, 112], .75 + rnd() * .4));
+    // interno del focolare: mattoni refrattari scuri
+    for (let r = 10; r <= 31; r++) for (let c = CX - 12; c <= CX + 12; c++) put(r, c, (c + (r % 2) * 2) % 4 === 0 ? '|' : '_', scura([90, 50, 38], .5 + rnd() * .35));
+    // focolare in pietra e pavimento
+    for (let c = CX - 18; c <= CX + 18; c++) { put(32, c, '_', scura([160, 156, 166], .85 + rnd() * .25)); put(33, c, (c - CX) % 6 === 0 ? '|' : '#', scura([108, 105, 115], .8 + rnd() * .3)); }
+    for (let r = 34; r < ROWS; r++) for (let c = 0; c < COLS; c++) put(r, c, (c * 7 + r * 5) % 23 === 0 ? '|' : r % 2 ? '-' : '=', scura([98, 62, 36], .6 + rnd() * .5));
+    // tappeto
+    for (let r = 36; r <= 42; r++) for (let c = CX - 14; c <= CX + 14; c++) {
+      const bordo = r === 36 || r === 42 || c === CX - 14 || c === CX + 14, k = (r + c) % 4;
+      put(r, c, bordo ? '~' : k === 0 ? '+' : k === 2 ? 'x' : '#', bordo ? [235, 190, 90] : k === 0 ? [240, 200, 100] : scura([176, 36, 48], .8 + rnd() * .3));
+    }
+    // ghirlanda sulla mensola (con luci dinamiche)
+    const LUCI = [[255, 226, 110], [255, 90, 90], [100, 225, 255], [255, 120, 225], [255, 255, 255]];
+    const luci = [];
+    for (let c = CX - 16; c <= CX + 16; c++) {
+      const r = 4 + Math.round(1.3 * Math.abs(Math.sin((c - (CX - 16)) / 32 * Math.PI * 3)));
+      if ((c - CX) % 4 === 0) luci.push({ r, c, ch: '*', col: scegli(LUCI), ph: rnd() * 6.283 });
+      else put(r, c, (c - CX) % 5 === 2 ? 'o' : scegli(['"', '^', '&', '*']), (c - CX) % 5 === 2 ? [225, 40, 55] : scura([34, 128, 54], .65 + rnd() * .5));
+    }
+    // candele sulla mensola
+    const candele = [];
+    for (const c of [CX - 19, CX + 19]) { put(4, c, '|', [240, 230, 200]); put(5, c, '|', [225, 212, 180]); candele.push({ r: 3, c, ph: rnd() * 6.283 }); }
+    // calze appese
+    const calza = (c0, corpo, bordo) => ['|##| ', '|@@| ', '|@@| ', '\\@@@_', ' \\@@)'].forEach((riga, i) => [...riga].forEach((ch, j) => put(8 + i, c0 + j, ch, i === 0 ? bordo : corpo)));
+    calza(CX - 21, [210, 40, 55], [245, 245, 245]);
+    calza(CX + 17, [40, 150, 80], [255, 215, 100]);
+
+    /* ---------- tronchi (dinamici: si scaldano col fuoco) ---------- */
+    const tronchi = [];
+    const tronco = (r, w) => {
+      const c0 = CX - (w - 1) / 2;
+      for (let j = 0; j < w; j++) {
+        const sopra = j === 0 || j === w - 1 ? ' ' : j === 1 || j === w - 2 ? '.' : '=';
+        if (sopra !== ' ') tronchi.push({ r, c: c0 + j, ch: sopra, testa: false });
+        const testa = j < 3 || j >= w - 3, ch = j === 0 || j === w - 3 ? '(' : j === 1 || j === w - 2 ? '@' : j === 2 || j === w - 1 ? ')' : scegli(['#', '%', ':']);
+        tronchi.push({ r: r + 1, c: c0 + j, ch, testa });
+      }
+    };
+    tronco(28, 19); tronco(30, 25);
+
+    /* ---------- fuoco: simulazione del calore ---------- */
+    const FW = 23, FH = 18, FC0 = CX - 11, FR0 = 12;
+    const calore = new Float32Array(FW * FH);
+    const COL_F = h => h < .25 ? mixa([95, 8, 4], [190, 35, 8], h / .25) : h < .5 ? mixa([190, 35, 8], [255, 115, 12], (h - .25) / .25) : h < .75 ? mixa([255, 115, 12], [255, 205, 55], (h - .5) / .25) : mixa([255, 205, 55], [255, 248, 210], (h - .75) / .25);
+    const CH_F = ['.', ',', ':', ';', '*', 'x', '%', '#', '@', '@'];
+
+    /* ---------- disegno ---------- */
+    const cv = el('canvas', { class: 'camino-canvas' });
+    const ctx = cv.getContext('2d');
+    const box = el('div', { class: 'camino-box' }, cv);
+    let dpr = 1, Wc = 0, Hc = 0, cw = 0, chh = 0, fs = 0, statA = null, statB = null;
+    let g = 0, tiene = false, vivo = true, raf = 0, ultimo = 0, tt = 0, ro = null, tFuoco = 0, pop = 0, proxPop = 1.2;
+    const scintille = [];
+    const px = c => (c + .5) * cw, py = r => (r + .5) * chh;
+    const luce = (r, c) => Math.exp(-(Math.pow(c - CX, 2) + Math.pow((r - 25) * 1.87, 2)) / (17 * 17));   // quanto è illuminata una cella dal fuoco
+
+    function preparaStatico(acceso) {
+      const c = document.createElement('canvas'); c.width = Math.round(Wc * dpr); c.height = Math.round(Hc * dpr);
+      const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.font = `bold ${fs}px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (const o of celle.values()) {
+        let col;
+        if (acceso) { const f = luce(o.r, o.c); col = [Math.min(255, o.col[0] * (.4 + 2.1 * f) + 70 * f), Math.min(255, o.col[1] * (.3 + 1.3 * f) + 26 * f), Math.min(255, o.col[2] * (.2 + .7 * f))]; }
+        else col = scura(o.col, .3);
+        x.fillStyle = rgb(col); x.fillText(o.ch, px(o.c), py(o.r));
+      }
+      return c;
+    }
+    function layout() {
+      const W = box.clientWidth; if (!W) return false;
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const pr = document.createElement('canvas').getContext('2d'); pr.font = `100px ${MONO}`;
+      const rapporto = (pr.measureText('M').width / 100) || .6;
+      cw = W / COLS; fs = cw / rapporto; chh = fs * 1.12; Wc = W; Hc = Math.round(chh * ROWS);
+      cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); cv.style.height = Hc + 'px';
+      statA = preparaStatico(false); statB = preparaStatico(true);
+      return true;
+    }
+    function scrivi(ch, x, y, col, alpha, scala, bagliore) {
+      ctx.globalAlpha = alpha; ctx.fillStyle = rgb(col);
+      ctx.font = `bold ${(fs * scala).toFixed(1)}px ${MONO}`;
+      if (bagliore) { ctx.shadowColor = rgb(col); ctx.shadowBlur = bagliore * dpr; }
+      ctx.fillText(ch, x, y);
+      if (bagliore) ctx.shadowBlur = 0;
+    }
+
+    /* ---------- audio (si attiva col bottone: sul telefono serve un tocco) ---------- */
+    let ac = null, suono = false, rumore = null, mast = null, rombo = null;
+    function avviaAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      if (!ac) {
+        ac = new AC(); mast = ac.createGain(); mast.gain.value = .9; mast.connect(ac.destination);
+        const n = ac.sampleRate * 2, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        rumore = buf;
+        const s = ac.createBufferSource(); s.buffer = rumore; s.loop = true;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+        rombo = ac.createGain(); rombo.gain.value = 0;
+        s.connect(lp); lp.connect(rombo); rombo.connect(mast); s.start();
+      }
+      ac.resume(); return true;
+    }
+    function tic(forza, grosso) {
+      if (!suono || !ac) return;
+      const dur = grosso ? .05 + Math.random() * .08 : .008 + Math.random() * .03, t0 = ac.currentTime;
+      const s = ac.createBufferSource(); s.buffer = rumore;
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100 + Math.random() * 4800; f.Q.value = 1.2 + Math.random() * 2;
+      const gn = ac.createGain();
+      gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(forza, t0 + .002); gn.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+      s.connect(f); f.connect(gn); gn.connect(mast); s.start(t0, Math.random() * 1.5, dur + .02);
+    }
+
+    /* ---------- fuoco e scintille ---------- */
+    function passoFuoco() {
+      const c = (FW - 1) / 2;
+      for (let x = 0; x < FW; x++) {
+        const d = (x - c) / c;
+        calore[(FH - 1) * FW + x] = lim((.82 + .18 * g) * (1 - .42 * d * d) * (.78 + .44 * Math.random()) + pop * .25, 0, 1);
+      }
+      for (let y = 0; y < FH - 1; y++) for (let x = 0; x < FW; x++) {
+        const xl = Math.max(0, x - 1), xr = Math.min(FW - 1, x + 1), y2 = Math.min(FH - 1, y + 2);
+        const v = (calore[(y + 1) * FW + xl] + calore[(y + 1) * FW + x] + calore[(y + 1) * FW + xr] + calore[y2 * FW + x]) / 4;
+        const d = (x - c) / c, raffredda = (.112 - .035 * g) * (1 + 1.6 * d * d) * (.55 + .9 * Math.random());
+        calore[y * FW + x] = Math.max(0, v * (1 - raffredda) - .004);
+      }
+    }
+    function scoppio() {
+      pop = 1;
+      const n = Math.round(5 + 6 * g + Math.random() * 4), cx = px(FC0 + FW / 2 + (Math.random() - .5) * 10), cy = py(FR0 + FH - 5 - Math.random() * 4);
+      for (let i = 0; i < n; i++) scintille.push({ x: cx + (Math.random() - .5) * 20, y: cy, vx: (Math.random() - .5) * 70, vy: -(40 + Math.random() * 120) * (1 + .5 * g), vita: .7 + Math.random() * .9, max: 1.6, ch: scegli(['*', '.', '*', '`', '+']), ph: Math.random() * 6.283 });
+      // un colpo di calore dove "scoppia"
+      const fx = Math.floor((cx / cw) - FC0), fy = Math.floor(cy / chh) - FR0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = fy + dy, xx = fx + dx; if (yy >= 0 && yy < FH && xx >= 0 && xx < FW) calore[yy * FW + xx] = 1; }
+      tic(.28 + Math.random() * .2, true); if (Math.random() < .6) setTimeout(() => tic(.12 + Math.random() * .12, true), 40 + Math.random() * 90);
+    }
+
+    function frame(now) {
+      if (!vivo) return;
+      const dt = Math.min(.05, Math.max(0, (now - ultimo) / 1000)); ultimo = now; tt += dt;
+      g += ((tiene ? 1 : 0) - g) * (1 - Math.exp(-dt * (tiene ? 3 : 1.6)));
+      pop *= Math.exp(-dt * 6);
+      tFuoco += dt; while (tFuoco > 1 / 24) { tFuoco -= 1 / 24; passoFuoco(); }
+      proxPop -= dt; if (proxPop <= 0) { scoppio(); proxPop = (.9 + Math.random() * 2.3) * (1 - .8 * g) + .1; }
+      if (suono && ac) {
+        if (Math.random() < (9 + 32 * g) * dt) tic(.03 + Math.random() * .07, false);
+        rombo.gain.setTargetAtTime(.05 + .1 * g + .04 * pop, ac.currentTime, .12);
+      }
+      const f = lim(.5 + .25 * Math.sin(tt * 7.3) + .17 * Math.sin(tt * 12.9 + 1.3) + .1 * Math.sin(tt * 3.1), 0, 1);   // sfarfallio della luce
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, Wc, Hc);
+      ctx.globalAlpha = 1; ctx.drawImage(statA, 0, 0, Wc, Hc);
+      ctx.globalAlpha = lim(.28 + .4 * f + .3 * g + .3 * pop, 0, 1); ctx.drawImage(statB, 0, 0, Wc, Hc);
+      ctx.globalAlpha = 1;
+      const alone = ctx.createRadialGradient(px(CX), py(25), 0, px(CX), py(25), Wc * .85);
+      alone.addColorStop(0, `rgba(255,120,30,${.12 + .14 * f + .18 * g + .2 * pop})`); alone.addColorStop(1, 'rgba(255,120,30,0)');
+      ctx.fillStyle = alone; ctx.fillRect(0, 0, Wc, Hc);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+      // fiamme
+      for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+        const h = calore[y * FW + x]; if (h < .07) continue;
+        scrivi(CH_F[Math.min(9, Math.floor(h * 10))], px(FC0 + x), py(FR0 + y), COL_F(h), 1, 1.04, h > .7 ? 8 : 0);
+      }
+      // tronchi: si scaldano col fuoco
+      const caldo = lim(.25 + .35 * g + .3 * f + .3 * pop, 0, 1);
+      for (const t of tronchi) {
+        const col = t.testa ? mixa([205, 150, 90], [255, 150, 40], caldo) : mixa([112, 70, 36], [210, 95, 20], caldo * .55);
+        scrivi(t.ch, px(t.c), py(t.r), col, 1, 1, t.testa ? 6 * caldo : 0);
+      }
+      // scintille (restano dentro il focolare)
+      ctx.save(); ctx.beginPath(); ctx.rect(px(CX - 12) - cw / 2, py(10) - chh / 2, 25 * cw, 22 * chh); ctx.clip();
+      for (let i = scintille.length - 1; i >= 0; i--) {
+        const s = scintille[i]; s.vita -= dt; if (s.vita <= 0) { scintille.splice(i, 1); continue; }
+        s.x += (s.vx + Math.sin(tt * 5 + s.ph) * 14) * dt; s.y += s.vy * dt; s.vy *= Math.exp(-dt * .7);
+        const k = s.vita / s.max; scrivi(s.ch, s.x, s.y, mixa([255, 90, 20], [255, 230, 120], lim(k, 0, 1)), lim(k * 1.4, 0, 1), .85, 8);
+      }
+      ctx.restore();
+      // candele e luci della ghirlanda
+      for (const c of candele) scrivi(Math.random() < .5 ? '(' : ')', px(c.c), py(c.r), mixa([255, 150, 40], [255, 235, 140], Math.random()), .95, 1.1, 12);
+      for (const l of luci) scrivi(l.ch, px(l.c), py(l.r), l.col, .45 + .4 * Math.sin(tt * 2.3 + l.ph) * Math.sin(tt * 2.3 + l.ph) + .15 * pop, 1, 6);
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+
+    /* ---------- tocco e bottone audio ---------- */
+    const premi = e => { e.preventDefault(); tiene = true; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ } };
+    const lascia = () => { tiene = false; };
+    cv.addEventListener('pointerdown', premi); cv.addEventListener('pointerup', lascia); cv.addEventListener('pointercancel', lascia);
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    const bottone = el('button', { class: 'bottone secondario', type: 'button', testo: '🔊 Attiva il crepitio' });
+    bottone.addEventListener('click', () => {
+      if (!suono) { if (!avviaAudio()) { bottone.textContent = 'Audio non disponibile'; return; } suono = true; bottone.textContent = '🔇 Spegni il crepitio'; tic(.3, true); }
+      else { suono = false; if (rombo) rombo.gain.setTargetAtTime(0, ac.currentTime, .05); bottone.textContent = '🔊 Attiva il crepitio'; }
+    });
+    inPulizia(() => { vivo = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (ac) { try { ac.close(); } catch (e) { /* ignora */ } } });
+
+    for (let i = 0; i < FW * FH; i++) calore[i] = 0;
+    for (let k = 0; k < 40; k++) passoFuoco();                  // parte già acceso
+    function avvia() {
+      if (!vivo) return;
+      if (!layout()) { requestAnimationFrame(avvia); return; }
+      if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (box.clientWidth && Math.abs(box.clientWidth - Wc) > 1) layout(); }); ro.observe(box); }
+      ultimo = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(avvia);
+
+    return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Tieni premuto per ravvivare il fuoco 🔥' }),
+      el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
+  }
+
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, camino } };
 })();

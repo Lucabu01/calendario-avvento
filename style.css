@@ -398,6 +398,6 @@ div.media svg { display: block; width: 100%; height: auto; }
 }
 
 /* ---- gioco "albero" (ASCII art che brilla al tocco) ---- */
-.albero-box { border-radius: 12px; overflow: hidden; border: 2px solid var(--oro); background: #000; }
-.albero-canvas { display: block; width: 100%; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.albero-box, .camino-box { border-radius: 12px; overflow: hidden; border: 2px solid var(--oro); background: #000; }
+.albero-canvas, .camino-canvas { display: block; width: 100%; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .albero-scritta { text-align: center; margin: 8px 0 0; white-space: pre-line; }
