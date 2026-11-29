@@ -1883,12 +1883,32 @@ const AV = (() => {
     requestAnimationFrame(avvia);
     const bottone = el('button', { class: 'bottone secondario', type: 'button', testo: '📱 Salva come sfondo', onclick: salvaSfondo });
     const bVideo = el('button', { class: 'bottone secondario', type: 'button', testo: '🎬 Crea il video per lo sfondo animato', onclick: creaVideo });
+    // Live Photo vero (prova): coppia JPG + MOV già pronta in media/live/. Si condividono insieme i due file: se Foto li riconosce
+    // come coppia, si salvano come Live Photo. Se la coppia non c'è sul sito, il bottoncino non compare.
+    const baseLive = cfg.livePhoto || 'media/live/albero-live';
+    const bLive = el('button', { class: 'bottone secondario piccolo', type: 'button', testo: '🍎 Prova: salva come Live Photo' });
+    bLive.hidden = true;
+    fetch(baseLive + '.mov', { method: 'HEAD' }).then(r => { if (r.ok && vivo) bLive.hidden = false; }).catch(() => { /* niente coppia: nessun bottone */ });
+    bLive.addEventListener('click', async () => {
+      bLive.disabled = true;
+      try {
+        const [foto, filmato] = await Promise.all([fetch(baseLive + '.jpg').then(r => r.blob()), fetch(baseLive + '.mov').then(r => r.blob())]);
+        const files = [new File([foto], 'albero-live.jpg', { type: 'image/jpeg' }), new File([filmato], 'albero-live.mov', { type: 'video/quicktime' })];
+        if (navigator.canShare && navigator.canShare({ files })) {
+          try { await navigator.share({ files, title: 'Albero di Natale (Live Photo)' }); uscita.replaceChildren(el('p', { class: 'gioco-info', testo: 'Scegli «Salva 2 elementi». Se in Foto compaiono una foto e un video separati e non un Live Photo, usa «Crea il video per lo sfondo animato» qui sopra.' })); return; }
+          catch (err) { if (err && err.name === 'AbortError') return; }
+        }
+        const link = (b, nome) => el('a', { href: URL.createObjectURL(b), download: nome, class: 'bottone secondario piccolo', style: 'margin:4px;display:inline-block' }, nome);
+        uscita.replaceChildren(el('p', { class: 'gioco-info', testo: 'Scarica entrambi i file e salvali insieme in Foto:' }), link(files[0], 'albero-live.jpg'), link(files[1], 'albero-live.mov'));
+      } catch (err) { uscita.replaceChildren(el('p', { class: 'gioco-info', testo: 'Non riesco a scaricare il Live Photo: usa «Crea il video per lo sfondo animato».' })); }
+      finally { bLive.disabled = false; }
+    });
     const bNeve = el('button', { class: 'bottone secondario', type: 'button' });
     const testoNeve = () => { bNeve.textContent = neveOn ? '❄️ Togli la neve' : '❄️ Aggiungi la neve'; };
     bNeve.addEventListener('click', () => { neveOn = !neveOn; try { localStorage.setItem(CH_NEVE, neveOn ? '1' : '0'); } catch (e) { /* ignora */ } testoNeve(); });
     testoNeve();
     return el('div', {}, box, el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Tieni premuto: si accende e gira ✨ (trascina per girarlo a mano)' }),
-      el('div', { style: 'text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap' }, bNeve, bottone, bVideo), uscita, cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
+      el('div', { style: 'text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap' }, bNeve, bottone, bVideo), el('div', { style: 'text-align:center;margin-top:6px' }, bLive), uscita, cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
   // Carica la foto e la mostra in ASCII; se manca usa "ripiego" (o un avviso)

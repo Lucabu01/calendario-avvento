@@ -43,6 +43,7 @@
                        e gira; trascinando lo si gira a mano. Il bottone "Salva come sfondo" crea l'immagine per lo schermo dell'iPhone.
                        Se manca il modello usa la foto media/albero.jpg in ASCII, se manca anche quella un albero disegnato.
                        Facoltativi: scritta: "...", suggerimento: "...", angolo: .45 (da che lato lo si vede da fermo),
+                       livePhoto: "media/live/albero-live" (coppia .jpg + .mov per il bottoncino Live Photo; se manca il bottone non compare),
                        neve: true (parte già con la neve; altrimenti c'è il bottone "Aggiungi la neve"), numeroFiocchi: 110.
                        La neve compare e scende solo mentre si tocca l'albero, come le luci: da fermo l'immagine resta pulita.
    gioco: "ascii"    → come "albero" ma con una foto qualsiasi:  foto: "media/xxx.jpg"  (+ gli stessi facoltativi)
