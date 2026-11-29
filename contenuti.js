@@ -71,9 +71,9 @@
                            particolare: ["eventi","musica dal vivo"],   // cose speciali: serate a tema, eventi, ecc.
                            chiuso: ["lunedì"], pasti: ["pranzo","cena"] (se manca: solo cena), tardi: true (cucina aperta fino a tardi),
                            nota: "...", link: "https://..." (senza link si apre Apple Maps cercando "nome + città") }
-                       Facoltativi: citta: "Pisa", invito: "Dove ceniamo...?", categorie: [...] e zone: [...] (suggerimenti nei campi),
-                       suggerimenti: { atmosfera: [...], serata: [...], pratico: [...], particolare: [...] } (chip suggeriti nel modulo),
-                       vuoto: "testo quando la lista è vuota"
+                       LE SCELTE DEI FILTRI SONO FISSE e si decidono qui (non si possono aggiungere dal telefono): categorie (tipo di cucina), zone,
+                       e opzioni: { atmosfera: [...], serata: [...], pratico: [...], particolare: [...] }. Nei posti si usano solo valori di queste liste.
+                       Facoltativi: citta: "Pisa", invito: "Dove ceniamo...?", vuoto: "testo quando la lista è vuota"
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -298,6 +298,12 @@ const GIORNI = [
   { giorno: 7, titolo: "", tipo: "gioco", gioco: "posti", citta: "Pisa", invito: "Dove ceniamo a Pisa?",
     categorie: ["Pizza", "Pesce", "Cucina toscana", "Sushi", "Hamburger", "Vegetariano", "Aperitivo", "Dolce"],
     zone: ["Centro", "Lungarno", "Piazza dei Miracoli", "Stazione", "Fuori città"],
+    opzioni: {
+      atmosfera: ["romantico", "tranquillo", "vivace", "informale", "elegante", "all'aperto", "con vista", "occasione speciale"],
+      serata: ["veloce", "serata lunga", "dopocena", "aperitivo", "tra amici"],
+      pratico: ["serve prenotare", "senza prenotazione", "comodo a piedi", "parcheggio vicino", "accetta carte", "ammette cani"],
+      particolare: ["eventi", "musica dal vivo", "serate a tema", "menu degustazione", "vegetariano", "senza glutine"]
+    },
     posti: [
       // I posti si aggiungono qui con calma, dopo la ricerca. Esempio:
       // { nome: "Nome del locale", tipo: "Cucina toscana", zona: "Centro", budget: 30, atmosfera: ["romantico"], serata: ["serata lunga"],

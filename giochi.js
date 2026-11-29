@@ -2159,7 +2159,7 @@ const AV = (() => {
       serata: ['veloce', 'serata lunga', 'dopocena', 'aperitivo', 'tra amici'],
       pratico: ['serve prenotare', 'senza prenotazione', 'comodo a piedi', 'parcheggio vicino', 'accetta carte', 'ammette cani'],
       particolare: ['eventi', 'musica dal vivo', 'serate a tema', 'menu degustazione', 'vegetariano', 'senza glutine'],
-      ...(cfg.suggerimenti || {})
+      ...(cfg.opzioni || {})
     };
     const FASCE_BUDGET = [['b15', 'fino a 15 €', b => b <= 15], ['b25', '15–25 €', b => b > 15 && b <= 25], ['b40', '25–40 €', b => b > 25 && b <= 40], ['b99', 'oltre 40 €', b => b > 40]];
     const ULTIMA = [['', 'Qualsiasi'], ['mai', 'Mai provato'], ['mese', 'Negli ultimi 30 giorni'], ['oltre30', 'Più di 30 giorni fa'], ['oltre90', 'Più di 90 giorni fa'], ['dimenticato', 'Mai o da più di 90 giorni']];
@@ -2343,19 +2343,18 @@ const AV = (() => {
 
     /* ---------- aggiungere un posto ---------- */
     const id = cfg.id || 'lista';
-    const listaDati = (nome, valori) => el('datalist', { id: `posti-${nome}-${id}` }, [...new Set(valori.filter(Boolean))].map(t => el('option', { value: t })));
     const campo = (ph, extraAttr = {}) => el('input', { class: 'estr-campo', type: 'text', maxlength: '60', placeholder: ph, 'aria-label': ph, ...extraAttr });
-    const fNome = campo('Nome del posto'), fTipo = campo('Tipo di cucina (pizza, pesce…)', { list: `posti-tipi-${id}` }), fZona = campo('Zona (centro, Lungarno…)', { list: `posti-zone-${id}` });
+    const fNome = campo('Nome del posto');
+    const scelta = (titolo, valori) => el('select', { class: 'estr-campo', 'aria-label': titolo }, [['', titolo], ...valori.map(v => [v, v])].map(([v, t]) => el('option', { value: v, testo: t })));
+    const fTipo = scelta('Tipo di cucina', cfg.categorie || []), fZona = scelta('Zona', cfg.zone || []);
     const fPrezzo = el('select', { class: 'estr-campo', 'aria-label': 'Prezzo' }, [['', 'Prezzo (€ € €)'], ['€', '€ (economico)'], ['€€', '€€ (medio)'], ['€€€', '€€€ (caro)']].map(([v, t]) => el('option', { value: v, testo: t })));
     const fBudget = campo('Budget a testa in € (es. 25)', { type: 'number', inputmode: 'numeric', min: '0', max: '500' });
     const fNota = campo('Nota (facoltativa)', { maxlength: '120' });
-    const selettore = suggeriti => {                           // chip da toccare + un campo per aggiungerne di nuovi
+    const selettore = opzioni => {                             // solo chip da toccare: le opzioni sono quelle decise in contenuti.js (o quelle di base)
       const sel = new Set(), riga = el('div', { class: 'posti-chip-riga', style: 'justify-content:flex-start' });
-      const nuovo = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: '+ altro (poi Invio)' });
-      const ridisegna = () => riga.replaceChildren(...[...new Set([...suggeriti, ...sel])].map(v => chip(v, sel.has(v), () => { if (sel.has(v)) sel.delete(v); else sel.add(v); ridisegna(); })));
-      nuovo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = nuovo.value.trim().toLowerCase(); if (v) { sel.add(v); nuovo.value = ''; ridisegna(); } } });
+      const ridisegna = () => riga.replaceChildren(...opzioni.map(v => chip(v, sel.has(v), () => { if (sel.has(v)) sel.delete(v); else sel.add(v); ridisegna(); })));
       ridisegna();
-      return { el: el('div', {}, riga, nuovo), valori: () => { const v = nuovo.value.trim().toLowerCase(); if (v) sel.add(v); return [...sel]; }, azzera: () => { sel.clear(); nuovo.value = ''; ridisegna(); } };
+      return { el: riga, valori: () => [...sel], azzera: () => { sel.clear(); ridisegna(); } };
     };
     const sTag = Object.fromEntries(GRUPPI.map(([g]) => [g, selettore(SUGG[g] || [])]));
     const giorniChiuso = new Set(), pastiOk = new Set(['cena']); let tardiOk = false;
@@ -2366,8 +2365,6 @@ const AV = (() => {
       chip('cena', pastiOk.has('cena'), () => { if (pastiOk.has('cena')) pastiOk.delete('cena'); else pastiOk.add('cena'); ridisegnaOrari(); }),
       chip('fino a tardi', tardiOk, () => { tardiOk = !tardiOk; ridisegnaOrari(); }));
     ridisegnaOrari();
-    const dati = el('span', {});
-    const aggiornaDati = () => dati.replaceChildren(listaDati('tipi', [...(cfg.categorie || []), ...tutti().map(p => p.tipo)]), listaDati('zone', [...(cfg.zone || []), ...tutti().map(p => p.zona)]));
     const bAgg = el('button', { class: 'bottone', type: 'button', testo: '+ Aggiungi alla lista' });
     function aggiungi() {
       const nome = fNome.value.trim(); if (!nome) { fNome.focus(); return; }
@@ -2375,10 +2372,10 @@ const AV = (() => {
         chiuso: [...giorniChiuso], pasti: [...pastiOk], tardi: tardiOk };
       for (const [g] of GRUPPI) nuovo[g] = sTag[g].valori();
       extra.push(norm(nuovo)); salva(':extra', extra);
-      fNome.value = fTipo.value = fZona.value = fBudget.value = fNota.value = ''; fPrezzo.value = '';
+      fNome.value = fBudget.value = fNota.value = ''; fTipo.value = fZona.value = fPrezzo.value = '';
       for (const [g] of GRUPPI) sTag[g].azzera();
       giorniChiuso.clear(); pastiOk.clear(); pastiOk.add('cena'); tardiOk = false; ridisegnaOrari();
-      aggiornaDati(); disegna();
+      disegna();
     }
     bAgg.addEventListener('click', aggiungi);
     fNome.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungi(); } });
@@ -2386,9 +2383,8 @@ const AV = (() => {
       riga('Atmosfera', sTag.atmosfera.el), riga('Tipo di serata', sTag.serata.el), riga('Pratico', sTag.pratico.el), riga('Particolarità ✨ (eventi, serate speciali…)', sTag.particolare.el),
       riga('Giorni di chiusura, pasti e orari', rigaGiorni));
     const modulo = el('details', { class: 'estr-dettagli posti-modulo' }, el('summary', { testo: '+ Aggiungi un posto' }),
-      el('div', { class: 'posti-campi' }, fNome, fTipo, fZona, fPrezzo, fBudget, fNota, dettagliExtra, dati, bAgg));
+      el('div', { class: 'posti-campi' }, fNome, fTipo, fZona, fPrezzo, fBudget, fNota, dettagliExtra, bAgg));
 
-    aggiornaDati();
     // contatore e bottone restano in alto (sticky) mentre si scorrono e si toccano i filtri, così si vede sempre quanti sono i "match"
     radice.append(el('p', { class: 'gioco-info', testo: cfg.invito || 'Dove andiamo?' }), el('div', { class: 'posti-barra' }, match, bSorte), sorte, pannello, lista, modulo);
     disegna();
