@@ -59,11 +59,15 @@
                        caramelle codette cucchiaino ciotola mattarello formine forno sac casetta biscotto pentola tazza versare candela decorata biglietto
                        collage orologio frigo stella pezzi rametto argilla cartavetrata grattugia panna lattina frusta contenitore freezer gelato
                        maglietta elastico guanti flacone spirale sacchetto lavanda martello nastroadesivo ferro
-   gioco: "posti"    → lista interattiva di posti (es. dove cenare a Pisa): si filtra (da provare / provati / preferiti / tipo), si segna "provato"
-                       con voto a cuori e nota, si apre la mappa e "Scegli per stasera" ne estrae uno a caso tra quelli da provare. Si possono
-                       aggiungere altri posti dal telefono. Posti fissi: posti: [{ nome, tipo: "Pizza", prezzo: "€€", nota: "...", link: "https://..." }]
-                       (il link è facoltativo: senza, si apre Apple Maps cercando "nome + città"). Facoltativi: citta: "Pisa", invito: "Dove cena...?",
-                       categorie: ["Pizza","Pesce"] (suggerimenti per il campo "tipo"), vuoto: "testo quando la lista è vuota"
+   gioco: "posti"    → lista interattiva di posti (es. dove cenare a Pisa) con FILTRI: stato (da provare / provati / preferiti), prezzo, tipo di cucina,
+                       zona, caratteristiche e voto. Mentre si scelgono i filtri il contatore dei posti che corrispondono si aggiorna subito, e
+                       "Scegli a caso tra questi N" ne estrae uno tra quelli. Fra i valori di uno stesso filtro basta uno (pizza O pesce); le
+                       caratteristiche scelte devono esserci tutte (romantico E all'aperto). Si segna "provato" con voto a cuori e nota, si apre la
+                       mappa; si possono aggiungere altri posti dal telefono.
+                       Posti fissi: posti: [{ nome, tipo: "Pizza", prezzo: "€€", zona: "Centro", tag: ["romantico","all'aperto"], nota: "...", link: "https://..." }]
+                       (tutto facoltativo tranne nome; senza link si apre Apple Maps cercando "nome + città"; le opzioni dei filtri compaiono da sole).
+                       Facoltativi: citta: "Pisa", invito: "Dove ceniamo...?", categorie: ["Pizza",...] e zone: ["Centro",...] (suggerimenti nei campi),
+                       vuoto: "testo quando la lista è vuota"
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -287,9 +291,10 @@ const GIORNI = [
   ] },
   { giorno: 7, titolo: "", tipo: "gioco", gioco: "posti", citta: "Pisa", invito: "Dove ceniamo a Pisa?",
     categorie: ["Pizza", "Pesce", "Cucina toscana", "Sushi", "Hamburger", "Vegetariano", "Aperitivo", "Dolce"],
+    zone: ["Centro", "Lungarno", "Piazza dei Miracoli", "Stazione", "Fuori città"],
     posti: [
       // I posti si aggiungono qui con calma, dopo la ricerca. Esempio:
-      // { nome: "Nome del locale", tipo: "Cucina toscana", prezzo: "€€", nota: "cosa vogliamo provare" },
+      // { nome: "Nome del locale", tipo: "Cucina toscana", prezzo: "€€", zona: "Centro", tag: ["romantico", "all'aperto"], nota: "cosa vogliamo provare" },
     ] },
   { giorno: 8, titolo: "" },
   { giorno: 9, titolo: "" },

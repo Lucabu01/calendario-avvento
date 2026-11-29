@@ -478,3 +478,21 @@ div.media svg { display: block; width: 100%; height: auto; }
 .posti-campi { display: grid; gap: 8px; margin-top: 10px; }
 .posti-campi .estr-campo { width: 100%; box-sizing: border-box; }
 .scuote-dado { animation: estr-scuoti .45s ease-in-out infinite; }
+
+/* ---- filtri dei posti e contatore dei "match" ---- */
+.posti-filtri { text-align: left; background: #fffaf0; border: 2px solid rgba(212, 169, 74, .55); border-radius: 14px; padding: 8px 12px; margin-bottom: 10px; }
+.posti-filtri > summary { cursor: pointer; font-weight: 700; color: var(--rosso-scuro); }
+.posti-gruppo { margin-top: 10px; }
+.posti-gruppo-t { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #7a6a5a; margin-bottom: 4px; }
+.posti-gruppo .posti-chip-riga { justify-content: flex-start; margin: 0; }
+.posti-chip-n { display: inline-block; margin-left: 6px; font-size: .75rem; opacity: .65; }
+.posti-match { text-align: center; font-size: 1.05rem; color: var(--rosso-scuro); margin: 6px 0 10px; }
+.posti-match-n { display: inline-block; min-width: 2ch; font-family: var(--serif, Georgia, serif); font-size: 2.2rem; font-weight: 700; line-height: 1; vertical-align: middle; }
+.posti-match.zero { color: #9a4a4a; }
+.posti-etichette { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.posti-etichette .posti-tipo { margin-top: 0; }
+.bottone:disabled { opacity: .45; cursor: default; }
+
+.posti-barra { position: sticky; top: -1px; z-index: 5; background: #fbf3e1; padding: 6px 0 8px; margin: 0 -4px 8px; border-bottom: 1px solid rgba(0, 0, 0, .08); text-align: center; }
+.posti-barra .posti-match { margin: 0 0 6px; }
+.posti-barra .posti-match-n { font-size: 1.9rem; }

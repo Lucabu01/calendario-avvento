@@ -2135,17 +2135,21 @@ const AV = (() => {
   }
 
   /* --------------------------------------------------------------- POSTI (lista interattiva) */
-  // Lista di posti dove andare (es. a cena): si filtra, si segna "provato" con un voto a cuori e una nota, si mette tra i preferiti,
-  // si apre la mappa e si può far scegliere a caso uno di quelli ancora da provare. Si possono aggiungere nuovi posti
-  // (restano sul telefono). Quelli "fissi" si scrivono in contenuti.js: posti: [{ nome, tipo, prezzo, nota, link }].
+  // Lista di posti dove andare (es. a cena) con FILTRI: tipo, prezzo, zona, caratteristiche, stato e voto. Mentre si scelgono i filtri
+  // il contatore dei posti che corrispondono si aggiorna subito; poi "Scegli a caso" ne estrae uno tra quelli. Si segna "provato" con
+  // un voto a cuori e una nota, si mettono i preferiti, si apre la mappa. Si possono aggiungere nuovi posti (restano sul telefono).
+  // I posti "fissi" si scrivono in contenuti.js: posti: [{ nome, tipo, prezzo, zona, tag: [..], nota, link }].
   function posti(cfg) {
-    const base = (Array.isArray(cfg.posti) ? cfg.posti : []).map((p, i) => ({ ...p, id: p.id || 'b' + i }));
+    const maiusc = t => (t || '').trim().replace(/^./, c => c.toUpperCase());
+    const norm = p => ({ ...p, tipo: maiusc(p.tipo), zona: maiusc(p.zona), tag: (Array.isArray(p.tag) ? p.tag : []).map(t => t.trim().toLowerCase()).filter(Boolean) });
+    const base = (Array.isArray(cfg.posti) ? cfg.posti : []).map((p, i) => norm({ ...p, id: p.id || 'b' + i }));
     const CH = 'calendario-avvento:posti:' + (cfg.id || 'lista');
     const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(CH + k) || 'null') || def; } catch (e) { return def; } };
     const salva = (k, v) => { try { localStorage.setItem(CH + k, JSON.stringify(v)); } catch (e) { /* ignora */ } };
     let stato = leggi(':stato', {});                          // id -> { p: provato, v: voto 1-5, f: preferito, n: nota }
-    let extra = leggi(':extra', []);
-    let filtroStato = 'tutti', filtroTipo = '', timer = 0, gira = false;
+    let extra = leggi(':extra', []).map(norm);
+    const F = { stato: 'tutti', voto: 0, prezzi: new Set(), tipi: new Set(), zone: new Set(), tag: new Set() };
+    let timer = 0, gira = false;
     inPulizia(() => clearTimeout(timer));
     const tutti = () => [...base, ...extra];
     const st = id => stato[id] || (stato[id] = {});
@@ -2153,42 +2157,75 @@ const AV = (() => {
 
     const radice = el('div', { class: 'posti' });
     const sorte = el('div', { class: 'posti-sorte' }); sorte.hidden = true;
-    const conta = el('p', { class: 'gioco-info' });
-    const chipStato = el('div', { class: 'posti-chip-riga' });
-    const chipTipo = el('div', { class: 'posti-chip-riga' });
+    const match = el('div', { class: 'posti-match' });
+    const bSorte = el('button', { class: 'bottone', type: 'button' });
+    const pannello = el('details', { class: 'posti-filtri' }); pannello.open = true;
     const lista = el('div', { class: 'posti-lista' });
-    const bSorte = el('button', { class: 'bottone', type: 'button', testo: cfg.bottoneSorte || '🎲 Scegli per stasera' });
-
-    const chip = (testo, attivo, onclick) => el('button', { class: 'posti-chip' + (attivo ? ' attivo' : ''), type: 'button', testo, onclick });
     const mappa = p => p.link || `https://maps.apple.com/?q=${encodeURIComponent((p.nome + ' ' + citta).trim())}`;
-    const visibili = () => tutti().filter(p => {
+
+    // Un posto corrisponde se: (fra i valori di uno stesso gruppo basta UNO) e (tutti i gruppi scelti sono soddisfatti);
+    // per le caratteristiche invece devono esserci TUTTE quelle scelte.
+    const corrisponde = p => {
       const s = stato[p.id] || {};
-      if (filtroStato === 'daprovare' && s.p) return false;
-      if (filtroStato === 'provati' && !s.p) return false;
-      if (filtroStato === 'preferiti' && !s.f) return false;
-      if (filtroTipo && (p.tipo || '') !== filtroTipo) return false;
+      if (F.stato === 'daprovare' && s.p) return false;
+      if (F.stato === 'provati' && !s.p) return false;
+      if (F.stato === 'preferiti' && !s.f) return false;
+      if (F.voto && (s.v || 0) < F.voto) return false;
+      if (F.prezzi.size && !F.prezzi.has(p.prezzo || '')) return false;
+      if (F.tipi.size && !F.tipi.has(p.tipo || '')) return false;
+      if (F.zone.size && !F.zone.has(p.zona || '')) return false;
+      for (const t of F.tag) if (!p.tag.includes(t)) return false;
       return true;
-    });
+    };
+    const visibili = () => tutti().filter(corrisponde);
+    const filtriAttivi = () => (F.stato !== 'tutti') + (F.voto > 0) + F.prezzi.size + F.tipi.size + F.zone.size + F.tag.size;
+
+    const chip = (testo, attivo, onclick, conteggio) => el('button', { class: 'posti-chip' + (attivo ? ' attivo' : ''), type: 'button', onclick },
+      testo, conteggio != null ? el('span', { class: 'posti-chip-n', testo: String(conteggio) }) : null);
+    const gruppo = (titolo, ...chips) => el('div', { class: 'posti-gruppo' }, el('div', { class: 'posti-gruppo-t', testo: titolo }), el('div', { class: 'posti-chip-riga' }, chips));
+    const multi = (insieme, valore) => () => { if (insieme.has(valore)) insieme.delete(valore); else insieme.add(valore); disegna(); };
+    const opzioni = (campo, estrai) => {                      // valori presenti nei posti, con quanti posti li hanno
+      const m = new Map();
+      for (const p of tutti()) for (const v of estrai(p)) if (v) m.set(v, (m.get(v) || 0) + 1);
+      return [...m.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'it'));
+    };
 
     function disegna() {
-      const T = tutti(), provati = T.filter(p => (stato[p.id] || {}).p).length;
-      conta.textContent = T.length ? `Provati ${provati} su ${T.length}` : '';
-      chipStato.replaceChildren(...[['tutti', 'Tutti'], ['daprovare', 'Da provare'], ['provati', 'Provati'], ['preferiti', '❤️ Preferiti']].map(([k, t]) => chip(t, filtroStato === k, () => { filtroStato = k; disegna(); })));
-      const tipi = [...new Set(T.map(p => p.tipo).filter(Boolean))];
-      chipTipo.hidden = tipi.length < 2;
-      chipTipo.replaceChildren(...[['', 'Ogni tipo'], ...tipi.map(t => [t, t])].map(([k, t]) => chip(t, filtroTipo === k, () => { filtroTipo = k; disegna(); })));
-      const V = visibili();
+      const T = tutti(), V = visibili(), n = V.length;
+      // --- il contatore dei "match" e il bottone per tirare a sorte ---
+      match.replaceChildren(el('span', { class: 'posti-match-n', testo: String(n) }),
+        el('span', { testo: T.length ? (n === 1 ? ' posto corrisponde' : ' posti corrispondono') + (filtriAttivi() ? '' : ' (nessun filtro)') : ' posti nella lista' }));
+      match.classList.toggle('zero', T.length > 0 && n === 0);
+      bSorte.textContent = n > 1 ? `🎲 Scegli a caso tra questi ${n}` : (n === 1 ? '🎲 Scegli (ce n\'è uno solo!)' : '🎲 Scegli a caso');
+      bSorte.disabled = n === 0 || gira;
+      // --- filtri ---
+      const gr = [];
+      gr.push(gruppo('Stato', ...[['tutti', 'Tutti'], ['daprovare', 'Da provare'], ['provati', 'Provati'], ['preferiti', '❤️ Preferiti']].map(([k, t]) => chip(t, F.stato === k, () => { F.stato = k; disegna(); }))));
+      const prezzi = opzioni('prezzo', p => [p.prezzo]).sort((a, b) => a[0].length - b[0].length);
+      if (prezzi.length) gr.push(gruppo('Prezzo', ...prezzi.map(([v, k]) => chip(v, F.prezzi.has(v), multi(F.prezzi, v), k))));
+      const tipi = opzioni('tipo', p => [p.tipo]);
+      if (tipi.length) gr.push(gruppo('Tipo di cucina', ...tipi.map(([v, k]) => chip(v, F.tipi.has(v), multi(F.tipi, v), k))));
+      const zone = opzioni('zona', p => [p.zona]);
+      if (zone.length) gr.push(gruppo('Zona', ...zone.map(([v, k]) => chip(v, F.zone.has(v), multi(F.zone, v), k))));
+      const tag = opzioni('tag', p => p.tag);
+      if (tag.length) gr.push(gruppo('Caratteristiche (devono esserci tutte)', ...tag.map(([v, k]) => chip(v, F.tag.has(v), multi(F.tag, v), k))));
+      if (T.some(p => (stato[p.id] || {}).p)) gr.push(gruppo('Voto', ...[[0, 'Qualsiasi'], [3, '3+ ❤️'], [4, '4+ ❤️'], [5, '5 ❤️']].map(([k, t]) => chip(t, F.voto === k, () => { F.voto = k; disegna(); }))));
+      const reset = el('button', { class: 'posti-togli', type: 'button', testo: 'Azzera i filtri' });
+      reset.hidden = !filtriAttivi();
+      reset.addEventListener('click', () => { F.stato = 'tutti'; F.voto = 0; F.prezzi.clear(); F.tipi.clear(); F.zone.clear(); F.tag.clear(); disegna(); });
+      pannello.replaceChildren(el('summary', { testo: filtriAttivi() ? `Filtri (${filtriAttivi()} attivi)` : 'Filtri' }), ...gr, el('div', { style: 'text-align:right' }, reset));
+      // --- elenco dei posti che corrispondono ---
       if (!T.length) { lista.replaceChildren(el('p', { class: 'posti-vuoto', testo: cfg.vuoto || 'La lista è ancora vuota: aggiungete il primo posto con il modulo qui sotto. 🍽️' })); return; }
-      if (!V.length) { lista.replaceChildren(el('p', { class: 'posti-vuoto', testo: 'Nessun posto con questi filtri.' })); return; }
+      if (!n) { lista.replaceChildren(el('p', { class: 'posti-vuoto', testo: 'Nessun posto con questi filtri: provate a toglierne qualcuno.' })); return; }
       lista.replaceChildren(...V.map(scheda));
     }
 
     function scheda(p) {
       const s = stato[p.id] || {};
       const aggiorna = () => { salva(':stato', stato); disegna(); };
-      const cuori = el('div', { class: 'posti-voti', 'aria-label': 'Voto' }, [1, 2, 3, 4, 5].map(n => {
-        const b = el('button', { class: 'posti-cuore', type: 'button', 'aria-label': n + ' su 5', testo: n <= (s.v || 0) ? '❤️' : '🤍' });
-        b.addEventListener('click', () => { st(p.id).v = (s.v === n ? 0 : n); aggiorna(); });
+      const cuori = el('div', { class: 'posti-voti', 'aria-label': 'Voto' }, [1, 2, 3, 4, 5].map(k => {
+        const b = el('button', { class: 'posti-cuore', type: 'button', 'aria-label': k + ' su 5', testo: k <= (s.v || 0) ? '❤️' : '🤍' });
+        b.addEventListener('click', () => { st(p.id).v = (s.v === k ? 0 : k); aggiorna(); });
         return b;
       }));
       const nota = el('input', { class: 'estr-campo posti-nota-campo', type: 'text', maxlength: '120', placeholder: 'Com\'era? (una nota per voi)', value: s.n || '' });
@@ -2206,7 +2243,7 @@ const AV = (() => {
       }
       return el('article', { class: 'posti-scheda' + (s.p ? ' provato' : ''), 'data-id': p.id },
         el('div', { class: 'posti-testa' }, el('h3', { testo: p.nome }), p.prezzo ? el('span', { class: 'posti-prezzo', testo: p.prezzo }) : null),
-        p.tipo ? el('span', { class: 'posti-tipo', testo: p.tipo }) : null,
+        el('div', { class: 'posti-etichette' }, [p.tipo, p.zona ? '📍 ' + p.zona : '', ...p.tag].filter(Boolean).map(t => el('span', { class: 'posti-tipo', testo: t }))),
         p.nota ? el('p', { class: 'posti-nota', testo: p.nota }) : null,
         azioni,
         s.p ? el('div', { class: 'posti-diario' }, cuori, nota) : null);
@@ -2214,47 +2251,53 @@ const AV = (() => {
 
     function scegli() {
       if (gira) return;
-      const pool = visibili().filter(p => !(stato[p.id] || {}).p);
-      if (!pool.length) { sorte.hidden = false; sorte.replaceChildren(el('p', { testo: tutti().length ? 'Non c\'è nessun posto da provare con questi filtri.' : 'Prima aggiungete qualche posto alla lista.' })); return; }
+      const pool = visibili();
+      if (!pool.length) return;
       const scelto = pool[Math.floor(Math.random() * pool.length)];
       gira = true; bSorte.disabled = true; sorte.hidden = false;
-      const dado = el('div', { class: 'estr-icona scuote-dado', testo: '🎲' });
       const tit = el('div', { class: 'estr-titolo', testo: 'Scelgo' });
-      sorte.className = 'posti-sorte estr-carta scuote'; sorte.replaceChildren(dado, tit);
-      let n = 0; const punti = setInterval(() => { n = (n + 1) % 4; tit.textContent = 'Scelgo' + '.'.repeat(n); }, 280);
+      sorte.className = 'posti-sorte estr-carta scuote'; sorte.replaceChildren(el('div', { class: 'estr-icona scuote-dado', testo: '🎲' }), tit);
+      let k = 0; const punti = setInterval(() => { k = (k + 1) % 4; tit.textContent = 'Scelgo' + '.'.repeat(k); }, 280);
       timer = setTimeout(() => {
         clearInterval(punti); gira = false; bSorte.disabled = false;
         sorte.className = 'posti-sorte estr-carta estratta';
         sorte.replaceChildren(el('div', { class: 'estr-icona', testo: '🍽️' }), el('div', { class: 'estr-titolo', testo: scelto.nome }),
-          el('div', { class: 'estr-nota', testo: [scelto.tipo, scelto.prezzo].filter(Boolean).join(' · ') }),
+          el('div', { class: 'estr-nota', testo: [scelto.tipo, scelto.prezzo, scelto.zona].filter(Boolean).join(' · ') }),
           el('a', { class: 'bottone secondario piccolo', href: mappa(scelto), target: '_blank', rel: 'noopener', testo: '📍 Mappa' }));
         festa();
         const sc = lista.querySelector(`[data-id="${scelto.id}"]`); if (sc) { sc.classList.add('evidenza'); setTimeout(() => sc.classList.remove('evidenza'), 2500); }
+        sorte.scrollIntoView({ block: 'nearest', behavior: riduciMovimento ? 'auto' : 'smooth' });
       }, 1700 + Math.random() * 500);
       inPulizia(() => clearInterval(punti));
     }
     bSorte.addEventListener('click', scegli);
 
     /* ---------- aggiungere un posto ---------- */
+    const id = cfg.id || 'lista';
+    const listaDati = (nome, valori) => el('datalist', { id: `posti-${nome}-${id}` }, [...new Set(valori.filter(Boolean))].map(t => el('option', { value: t })));
     const fNome = el('input', { class: 'estr-campo', type: 'text', maxlength: '60', placeholder: 'Nome del posto', 'aria-label': 'Nome del posto' });
-    const tipiNoti = [...new Set([...(cfg.categorie || []), ...tutti().map(p => p.tipo).filter(Boolean)])];
-    const dl = el('datalist', { id: 'posti-tipi-' + (cfg.id || 'lista') }, tipiNoti.map(t => el('option', { value: t })));
-    const fTipo = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: 'Tipo (pizza, pesce…)', list: dl.id, 'aria-label': 'Tipo' });
-    const fPrezzo = el('select', { class: 'estr-campo', 'aria-label': 'Prezzo' }, [['', 'Prezzo'], ['€', '€'], ['€€', '€€'], ['€€€', '€€€']].map(([v, t]) => el('option', { value: v, testo: t })));
+    const fTipo = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: 'Tipo di cucina (pizza, pesce…)', list: `posti-tipi-${id}`, 'aria-label': 'Tipo' });
+    const fZona = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: 'Zona (centro, Lungarno…)', list: `posti-zone-${id}`, 'aria-label': 'Zona' });
+    const fPrezzo = el('select', { class: 'estr-campo', 'aria-label': 'Prezzo' }, [['', 'Prezzo'], ['€', '€ (economico)'], ['€€', '€€ (medio)'], ['€€€', '€€€ (caro)']].map(([v, t]) => el('option', { value: v, testo: t })));
+    const fTag = el('input', { class: 'estr-campo', type: 'text', maxlength: '80', placeholder: 'Caratteristiche, separate da virgola (romantico, veloce, all\'aperto…)', 'aria-label': 'Caratteristiche' });
     const fNota = el('input', { class: 'estr-campo', type: 'text', maxlength: '120', placeholder: 'Nota (facoltativa)', 'aria-label': 'Nota' });
+    const dati = el('span', {});
+    const aggiornaDati = () => dati.replaceChildren(listaDati('tipi', [...(cfg.categorie || []), ...tutti().map(p => p.tipo)]), listaDati('zone', [...(cfg.zone || []), ...tutti().map(p => p.zona)]));
     const bAgg = el('button', { class: 'bottone', type: 'button', testo: '+ Aggiungi alla lista' });
     function aggiungi() {
       const nome = fNome.value.trim(); if (!nome) { fNome.focus(); return; }
-      extra.push({ id: 'u' + Date.now(), nome, tipo: fTipo.value.trim(), prezzo: fPrezzo.value, nota: fNota.value.trim() });
-      salva(':extra', extra); fNome.value = fTipo.value = fNota.value = ''; fPrezzo.value = ''; dl.replaceChildren(...[...new Set([...(cfg.categorie || []), ...tutti().map(p => p.tipo).filter(Boolean)])].map(t => el('option', { value: t })));
-      disegna();
+      extra.push(norm({ id: 'u' + Date.now(), nome, tipo: fTipo.value, zona: fZona.value, prezzo: fPrezzo.value, tag: fTag.value.split(','), nota: fNota.value.trim() }));
+      salva(':extra', extra); fNome.value = fTipo.value = fZona.value = fTag.value = fNota.value = ''; fPrezzo.value = '';
+      aggiornaDati(); disegna();
     }
     bAgg.addEventListener('click', aggiungi);
     fNome.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungi(); } });
     const modulo = el('details', { class: 'estr-dettagli posti-modulo' }, el('summary', { testo: '+ Aggiungi un posto' }),
-      el('div', { class: 'posti-campi' }, fNome, fTipo, dl, fPrezzo, fNota, bAgg));
+      el('div', { class: 'posti-campi' }, fNome, fTipo, fZona, fPrezzo, fTag, fNota, dati, bAgg));
 
-    radice.append(el('p', { class: 'gioco-info', testo: cfg.invito || 'Dove andiamo?' }), el('div', { style: 'text-align:center' }, bSorte), sorte, conta, chipStato, chipTipo, lista, modulo);
+    aggiornaDati();
+    // contatore e bottone restano in alto (sticky) mentre si scorrono e si toccano i filtri, così si vede sempre quanti sono i "match"
+    radice.append(el('p', { class: 'gioco-info', testo: cfg.invito || 'Dove andiamo?' }), el('div', { class: 'posti-barra' }, match, bSorte), sorte, pannello, lista, modulo);
     disegna();
     return radice;
   }
