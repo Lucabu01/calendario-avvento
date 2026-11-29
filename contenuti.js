@@ -1072,7 +1072,7 @@ const GIORNI = [
   { giorno: 9, titolo: "", tipo: "gioco", gioco: "tavolata",
     // Le 8 palline (i 7 fratelli + l'ottava), in ordine di fusione (la prima è la più piccola, l'ottava la più grande). Nomi e foto da mettere insieme.
     // Foto: media/fratelli/1.jpg ... 8.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
-    fratelli: [ { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" } ] },
+    fratelli: [ { nome: "Igor" }, { nome: "Babi" }, { nome: "Checco" }, { nome: "Thomas" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
   { giorno: 10, titolo: "" },
   { giorno: 11, titolo: "" },
   { giorno: 12, titolo: "" },
