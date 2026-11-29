@@ -26,6 +26,8 @@ function fileMedia() {
   // foto fisse del gioco a orde (se un file non esiste viene semplicemente saltato)
   ['giocatore', 'fantasma', 'pipistrello', 'troll', 'mago', 'sciame', 'bomba', 'blob', 'orco', 'drago', 'krampus', 'pupazzo', 'robot']
     .forEach(n => trovati.add(`media/orda/${n}.jpg`));
+  for (let i = 1; i <= 7; i++) trovati.add(`media/fratelli/${i}.jpg`);                            // foto dei fratelli (gioco della tavolata)
+  for (const g of GIORNI) for (const b of (g.blocchi || [g])) if (Array.isArray(b.fratelli)) b.fratelli.forEach(f => { if (f && f.foto) trovati.add(f.foto); else if (typeof f === 'string') trovati.add(f); });
   trovati.add('media/albero3d.bin'); trovati.add('media/albero.jpg');                              // foto dell'albero in ASCII (se c'è)
   return [...trovati].filter(s => !/^https?:/i.test(s));
 }

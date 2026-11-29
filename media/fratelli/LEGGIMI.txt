@@ -1,0 +1,15 @@
+Foto dei 7 fratelli per il gioco della tavolata (casella 9).
+Metti qui dei JPG QUADRATI (il viso al centro: viene ritagliato a cerchio) con ESATTAMENTE questi nomi:
+
+  1.jpg   la pallina piu' piccola (compare per prima)
+  2.jpg
+  3.jpg
+  4.jpg
+  5.jpg
+  6.jpg
+  7.jpg   la pallina piu' grande (quella che completa la tavolata)
+
+L'ordine e' quello di fusione: due "1" si fondono in un "2", due "2" in un "3", e cosi' via.
+I nomi (facoltativi) si scrivono in contenuti.js, nella casella 9.
+Se un file non c'e', al suo posto si vede un segnaposto natalizio: puoi metterne anche solo alcuni.
+Meglio pesi piccoli (20-60 KB l'uno, ~200x200 px): il telefono li scarica al primo avvio.

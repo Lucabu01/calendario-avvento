@@ -74,6 +74,14 @@
                        LE SCELTE DEI FILTRI SONO FISSE e si decidono qui (non si possono aggiungere dal telefono): categorie (tipo di cucina), zone,
                        e opzioni: { atmosfera: [...], serata: [...], pratico: [...], particolare: [...] }. Nei posti si usano solo valori di queste liste.
                        Facoltativi: citta: "Pisa", invito: "Dove ceniamo...?", vuoto: "testo quando la lista è vuota"
+   gioco: "tavolata" → Suika Game con le FOTO dei 7 fratelli al posto della frutta. Si trascina il dito e si lascia andare: due palline
+                       uguali che si toccano si fondono in quella dopo (dal primo al settimo fratello). La prima volta che ne compare uno nuovo
+                       si siede a un posto della tavolata di Natale (in alto); con tutti e 7 seduti c'è la festa. I posti occupati restano salvati
+                       sul telefono. Se la pila supera la linea tratteggiata per troppo tempo la partita finisce (si riprova, i posti restano).
+                       fratelli: [ { nome: "Marco", foto: "media/fratelli/1.jpg" }, ... ]  (7 voci, in ORDINE DI FUSIONE: il primo è la pallina più
+                       piccola, il settimo la più grande). "foto" è facoltativa: se manca si usa media/fratelli/N.jpg (N = 1..7) e, se anche
+                       quello non c'è, un segnaposto natalizio. Foto QUADRATE (il viso al centro), ~200x200 px e leggere. Facoltativi: nome,
+                       emoji (segnaposto), suggerimento: "testo sotto la tavolata", id (se ci fossero due tavolate)
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -965,7 +973,10 @@ const GIORNI = [
     posti: [
       // I posti si aggiungono qui dopo la ricerca su Maps, con lo stesso formato della casella 7.
     ] },
-  { giorno: 9, titolo: "" },
+  { giorno: 9, titolo: "", tipo: "gioco", gioco: "tavolata",
+    // I 7 fratelli, in ordine di fusione (il primo è la pallina più piccola, il settimo la più grande). Nomi e foto da mettere insieme.
+    // Foto: media/fratelli/1.jpg ... 7.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
+    fratelli: [ { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" }, { nome: "" } ] },
   { giorno: 10, titolo: "" },
   { giorno: 11, titolo: "" },
   { giorno: 12, titolo: "" },

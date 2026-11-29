@@ -2393,6 +2393,259 @@ const AV = (() => {
     return radice;
   }
 
+  /* ------------------------------------------------------- TAVOLATA (stile Suika Game) */
+  // Come il Suika Game: si lasciano cadere delle "palline" in una vasca; due uguali che si toccano si fondono in quella
+  // successiva. Qui le palline sono le FOTO dei 7 fratelli (la catena va dal primo al settimo, in contenuti.js). La prima volta
+  // che ne compare uno nuovo si siede a un posto della tavolata di Natale; quando sono tutti seduti, festa! I posti occupati
+  // restano salvati sul telefono. La fisica è fatta a mano (cerchi con integrazione di Verlet, nessuna libreria).
+  function tavolata(cfg) {
+    const N = 7, MW = 320, MH = 440, LINEA = 68, G = 1700, H = 1 / 120;      // dimensioni del "mondo", linea del pericolo, gravità, passo di simulazione
+    const R = [16, 23, 31, 40, 51, 63, 77];                                    // raggio di ogni fratello (dal più piccolo)
+    const COLORI = ['#e8745a', '#e8a43a', '#d8c23a', '#6cbf5a', '#3fb3b0', '#5a8fe0', '#b469d8'];
+    const SEGNAPOSTO = ['🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑'];            // finché non ci sono le foto
+    const DAMP = .9995, MU = .2, ITER = 4, MAXV = 12;
+
+    let sprites = null, s = 1, dpr = 1;
+    const fr = Array.from({ length: N }, (_, i) => {
+      const f = (cfg.fratelli || [])[i];
+      const o = typeof f === 'string' ? { foto: f } : (f || {});
+      const it = { nome: String(o.nome || '').trim(), foto: o.foto || `media/fratelli/${i + 1}.jpg`, emoji: o.emoji || SEGNAPOSTO[i], img: new Image(), ok: false };
+      it.img.onload = () => { it.ok = true; if (sprites) sprites[i] = faiSprite(i); mostraPosto(i); };
+      it.img.src = it.foto;                                                    // se il file non c'è: nessun problema, resta il segnaposto
+      return it;
+    });
+
+    /* ---------- progressi salvati ---------- */
+    const CH = 'calendario-avvento:tavolata:' + (cfg.id || 'tavolata');
+    const leggi = () => {
+      try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r && Array.isArray(r.seduti)) return { seduti: Array.from({ length: N }, (_, i) => !!r.seduti[i]), record: Number(r.record) || 0 }; } catch (e) { /* ignora */ }
+      return { seduti: Array(N).fill(false), record: 0 };
+    };
+    const st = leggi();
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(st)); } catch (e) { /* ignora */ } };
+
+    /* ---------- la tavolata (sopra il gioco) ---------- */
+    const postiEl = fr.map(() => el('div', { class: 'tav-posto' }, el('div', { class: 'tav-faccia' }), el('div', { class: 'tav-nome' })));
+    function mostraPosto(i, nuovo) {
+      const p = postiEl[i], fa = p.children[0], no = p.children[1], f = fr[i];
+      p.classList.toggle('occupato', st.seduti[i]);
+      fa.replaceChildren();
+      if (st.seduti[i]) {
+        if (f.ok) fa.append(el('img', { src: f.foto, alt: f.nome, draggable: 'false' })); else fa.textContent = f.emoji;
+        no.textContent = f.nome || ('n° ' + (i + 1));
+      } else { fa.textContent = String(i + 1); no.textContent = ''; }
+      if (nuovo && !riduciMovimento) { p.classList.remove('nuovo'); void p.offsetWidth; p.classList.add('nuovo'); }
+    }
+    postiEl.forEach((_, i) => mostraPosto(i));
+    const tavola = el('div', { class: 'tav-tavola' }, el('div', { class: 'tav-posti' }, postiEl), el('div', { class: 'tav-piano', testo: '🕯️ 🍗 🎄 🍷 🕯️' }));
+
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Trascina e lascia andare: due uguali si fondono nel successivo!' });
+    const righe = el('p', { class: 'cuori-record' });
+    const cv = el('canvas', { class: 'tav-canvas' });
+    const ctx = cv.getContext('2d');
+    const overlay = el('div', { class: 'tav-ov' }); overlay.hidden = true;
+    const box = el('div', { class: 'tav-box' }, cv, overlay);
+
+    /* ---------- stato di gioco ---------- */
+    let palle = [], particelle = [], prossima = 0, dopo = 0, aimX = MW / 2, attesa = 0, punti = 0, sopra = 0, finito = false, acc = 0, ultimo = 0, vivo = true, raf = 0, ro = null;
+    const scegli = () => { const r = Math.random(); return r < .5 ? 0 : r < .88 ? 1 : 2; };      // cadono solo i tre più piccoli
+    const aggiornaRighe = () => { righe.textContent = `Punti: ${punti}  ·  Record: ${st.record}  ·  Seduti: ${st.seduti.filter(Boolean).length}/${N}`; };
+
+    function scopri(t) {
+      if (st.seduti[t]) return;
+      st.seduti[t] = true; salva(); mostraPosto(t, true);
+      const k = st.seduti.filter(Boolean).length, f = fr[t];
+      if (k === N) { info.textContent = '🎄 La tavolata è al completo: buon Natale a tutti!'; festa(); }
+      else info.textContent = `🪑 ${f.nome || 'Un nuovo ospite'} si è seduto a tavola! (${k}/${N})`;
+      aggiornaRighe();
+    }
+
+    function nuovaPalla(t, x, y, vx, vy) { return { t, r: R[t], x, y, px: x - vx, py: y - vy, eta: 0, pop: 0, morta: false }; }
+    function lascia() {
+      if (finito || attesa > 0) return;
+      const t = prossima, r = R[t], x = Math.min(MW - r, Math.max(r, aimX));
+      palle.push(nuovaPalla(t, x, 30, 0, 0));
+      scopri(t);
+      prossima = dopo; dopo = scegli(); attesa = .55;
+    }
+
+    function scintille(x, y, col) {
+      if (riduciMovimento) return;
+      for (let i = 0; i < 9; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 90; particelle.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, vita: .5, col }); }
+    }
+    function unisci(a, b, nuove) {
+      a.morta = b.morta = true;
+      const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+      if (a.t === N - 1) { punti += 100; scintille(x, y, '#ffe9a0'); return; }          // due "settimi": spariscono e regalano punti
+      const n = nuovaPalla(a.t + 1, x, y, ((a.x - a.px) + (b.x - b.px)) / 2, ((a.y - a.py) + (b.y - b.py)) / 2);
+      n.pop = 1; n.eta = Math.max(a.eta, b.eta);
+      nuove.push(n); punti += (a.t + 2) * (a.t + 2);
+      scintille(x, y, COLORI[a.t + 1]);
+      scopri(a.t + 1); aggiornaRighe();
+    }
+
+    /* ---------- fisica: un passo di simulazione ---------- */
+    function passo() {
+      const L = palle.length;
+      for (let i = 0; i < L; i++) {
+        const b = palle[i];
+        let vx = (b.x - b.px) * DAMP, vy = (b.y - b.py) * DAMP;
+        const v = Math.hypot(vx, vy); if (v > MAXV) { vx *= MAXV / v; vy *= MAXV / v; }
+        b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + G * H * H;
+      }
+      for (let it = 0; it < ITER; it++) {
+        for (let i = 0; i < L; i++) {
+          const a = palle[i];
+          for (let j = i + 1; j < L; j++) {
+            const b = palle[j], dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
+            if (d2 >= rr * rr) continue;
+            const d = Math.sqrt(d2) || .0001, ov = rr - d, nx = dx / d, ny = dy / d, ma = a.r * a.r, mb = b.r * b.r, wa = mb / (ma + mb), wb = ma / (ma + mb);
+            a.x -= nx * ov * wa; a.y -= ny * ov * wa; b.x += nx * ov * wb; b.y += ny * ov * wb;
+            const rvx = (b.x - b.px) - (a.x - a.px), rvy = (b.y - b.py) - (a.y - a.py), rn = rvx * nx + rvy * ny, tx = rvx - rn * nx, ty = rvy - rn * ny;
+            a.px -= tx * MU * wa; a.py -= ty * MU * wa; b.px += tx * MU * wb; b.py += ty * MU * wb;     // attrito tra le palline
+          }
+        }
+        for (let i = 0; i < L; i++) {                                                       // pareti e pavimento per ultimi: non si può mai uscire dalla vasca
+          const b = palle[i];
+          if (b.x < b.r) b.x = b.r; else if (b.x > MW - b.r) b.x = MW - b.r;
+          if (b.y > MH - b.r) { b.y = MH - b.r; b.px += (b.x - b.px) * .08; }            // il pavimento frena lo scivolamento
+        }
+      }
+      // fusioni: due uguali che si toccano diventano quella dopo
+      const nuove = [];
+      for (let i = 0; i < L; i++) {
+        const a = palle[i]; if (a.morta) continue;
+        for (let j = i + 1; j < L; j++) {
+          const b = palle[j]; if (b.morta || b.t !== a.t) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r + .8;
+          if (dx * dx + dy * dy <= rr * rr) { unisci(a, b, nuove); break; }
+        }
+      }
+      if (nuove.length || palle.some(b => b.morta)) palle = palle.filter(b => !b.morta).concat(nuove);
+    }
+
+    /* ---------- disegno ---------- */
+    function faiSprite(i) {
+      const D = Math.max(4, Math.ceil(2 * R[i] * s * dpr)), c = document.createElement('canvas'); c.width = c.height = D;
+      const x = c.getContext('2d'), r = D / 2, anello = Math.max(2, D * .075), f = fr[i];
+      x.fillStyle = COLORI[i]; x.beginPath(); x.arc(r, r, r, 0, 7); x.fill();
+      x.save(); x.beginPath(); x.arc(r, r, r - anello, 0, 7); x.clip();
+      if (f.ok) {
+        const w = f.img.naturalWidth, h = f.img.naturalHeight, l = Math.min(w, h);
+        x.drawImage(f.img, (w - l) / 2, (h - l) * .25, l, l, anello, anello, D - 2 * anello, D - 2 * anello);        // ritaglio quadrato, un po' più in alto (i visi)
+      } else {
+        x.fillStyle = '#fff6e0'; x.fillRect(0, 0, D, D);
+        x.font = `${Math.round(D * .5)}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(f.emoji, r, r + D * .04);
+      }
+      x.restore();
+      return c;
+    }
+    const spr = (t, cx, cy, k, alfa) => {
+      const r = R[t] * k; ctx.globalAlpha = alfa; ctx.drawImage(sprites[t], cx - r, cy - r, 2 * r, 2 * r); ctx.globalAlpha = 1;
+    };
+    function disegna(tt) {
+      ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
+      const fondo = ctx.createLinearGradient(0, 0, 0, MH); fondo.addColorStop(0, '#1d4631'); fondo.addColorStop(1, '#10261b');
+      ctx.fillStyle = fondo; ctx.fillRect(0, 0, MW, MH);
+      // linea del pericolo
+      ctx.setLineDash([7, 6]); ctx.lineWidth = 2;
+      ctx.strokeStyle = sopra > 0 ? `rgba(255,90,90,${.55 + .4 * Math.sin(tt * 9)})` : 'rgba(255,255,255,.22)';
+      ctx.beginPath(); ctx.moveTo(0, LINEA); ctx.lineTo(MW, LINEA); ctx.stroke();
+      // la palla in mano + la guida
+      if (!finito) {
+        const r = R[prossima], x = Math.min(MW - r, Math.max(r, aimX));
+        ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(x, 30 + r); ctx.lineTo(x, MH); ctx.stroke();
+        spr(prossima, x, 30, 1, attesa > 0 ? .35 : .95);
+      }
+      ctx.setLineDash([]);
+      for (const b of palle) spr(b.t, b.x, b.y, 1 + .3 * b.pop, 1);
+      for (const p of particelle) { ctx.globalAlpha = Math.max(0, p.vita * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      // quello che cadrà dopo
+      if (!finito) {
+        ctx.fillStyle = 'rgba(255,246,224,.75)'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right'; ctx.fillText('Poi:', MW - 40, 22);
+        spr(dopo, MW - 22, 18, 13 / R[dopo], .9);
+      }
+    }
+    function aggiorna(dt) {                                                      // un pezzo di partita: fisica, fusioni, linea del pericolo
+      if (!finito) {
+        acc += dt; let n = 0;
+        while (acc >= H && n < 8) { passo(); acc -= H; n++; }
+        if (n >= 8) acc = 0;
+        attesa = Math.max(0, attesa - dt);
+        let alto = false;
+        for (const b of palle) { b.eta += dt; if (b.pop > 0) b.pop = Math.max(0, b.pop - dt * 4); if (b.eta > 1.3 && b.y - b.r < LINEA) alto = true; }
+        sopra = alto ? sopra + dt : Math.max(0, sopra - dt * 1.5);
+        if (sopra > 2.2) finisci();
+      }
+      for (const p of particelle) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.vita -= dt; }
+      if (particelle.length) particelle = particelle.filter(p => p.vita > 0);
+    }
+    function frame(now) {
+      if (!vivo) return;
+      const dt = Math.min(.05, Math.max(0, (now - ultimo) / 1000)); ultimo = now;
+      aggiorna(dt);
+      disegna(now / 1000);
+      raf = requestAnimationFrame(frame);
+    }
+
+    function finisci() {
+      finito = true;
+      if (punti > st.record) { st.record = punti; salva(); }
+      aggiornaRighe();
+      const completa = st.seduti.every(Boolean);
+      const b = el('button', { class: 'bottone', type: 'button', testo: '🔁 Riprova' });
+      b.addEventListener('click', ricomincia);
+      overlay.replaceChildren(
+        el('p', { class: 'orda-tit', testo: '🍽️ La vasca è piena!' }),
+        el('p', { testo: `Punti: ${punti}  ·  Record: ${st.record}` }),
+        el('p', { testo: completa ? 'La tavolata è al completo 🎄' : `A tavola ci sono ${st.seduti.filter(Boolean).length} su ${N}: i posti restano tuoi, riprova!` }), b);
+      overlay.hidden = false;
+    }
+    function ricomincia() {
+      palle = []; particelle = []; punti = 0; sopra = 0; finito = false; acc = 0; prossima = scegli(); dopo = scegli(); attesa = .3;
+      overlay.hidden = true; aggiornaRighe();
+      if (!st.seduti.every(Boolean)) info.textContent = cfg.suggerimento || 'Trascina e lascia andare: due uguali si fondono nel successivo!';
+    }
+
+    /* ---------- comandi ---------- */
+    const mondoX = e => { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) / (r.width || 1) * MW; };
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); aimX = mondoX(e); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignora */ } });
+    cv.addEventListener('pointermove', e => { aimX = mondoX(e); });
+    cv.addEventListener('pointerup', e => { aimX = mondoX(e); lascia(); });
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    const tasto = e => {
+      if (e.key === 'ArrowLeft') { aimX -= 10; e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { aimX += 10; e.preventDefault(); }
+      else if (e.key === ' ' || e.key === 'ArrowDown') { lascia(); e.preventDefault(); }
+    };
+    window.addEventListener('keydown', tasto);
+    inPulizia(() => { vivo = false; cancelAnimationFrame(raf); window.removeEventListener('keydown', tasto); if (ro) ro.disconnect(); });
+
+    function layout() {
+      const W = box.clientWidth; if (!W) return false;
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5); s = W / MW;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(MH * s * dpr); cv.style.height = (MH * s) + 'px';
+      sprites = R.map((_, i) => faiSprite(i));
+      return true;
+    }
+    function avvia() {
+      if (!vivo) return;
+      if (!layout()) { requestAnimationFrame(avvia); return; }
+      if (window.ResizeObserver) { let w0 = box.clientWidth; ro = new ResizeObserver(() => { if (box.clientWidth && Math.abs(box.clientWidth - w0) > 1) { w0 = box.clientWidth; layout(); } }); ro.observe(box); }
+      prossima = scegli(); dopo = scegli(); attesa = .3; aggiornaRighe();
+      ultimo = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(avvia);
+
+    const bAzzera = el('button', { class: 'posti-togli', type: 'button', testo: 'Rimetti tutti in piedi' });
+    bAzzera.addEventListener('click', () => {
+      if (!confirm('Far alzare tutti dalla tavolata e ricominciare da capo?')) return;
+      st.seduti.fill(false); st.record = 0; salva(); postiEl.forEach((_, i) => mostraPosto(i)); ricomincia();
+    });
+    return el('div', { class: 'tav' }, tavola, info, righe, box, el('div', { style: 'text-align:center;margin-top:8px' }, bAzzera));
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -2627,5 +2880,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata } };
 })();
