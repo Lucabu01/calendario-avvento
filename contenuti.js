@@ -52,7 +52,12 @@
                        Facoltativi: scritta: "...", suggerimento: "..."
    gioco: "estrazione" → lista di cose da fare insieme: "Tira a sorte" ne estrae una a caso (con animazione); quelle fatte si segnano e non
                        vengono più estratte. Voci: voci: [{ icona: "🏠", testo: "Casetta di pan di zenzero", nota: "(facoltativa)" }, ...]
-                       Facoltativo: invito: "Cosa facciamo?" (testo prima di tirare a sorte)
+                       Facoltativo: invito: "Cosa facciamo?" (testo prima di tirare a sorte). Chi usa il calendario può aggiungere altre idee alla lista.
+                       pagina (facoltativa, per le voci che servono): { tempo, per, ingredienti: [["farina","500 g"],...], passi: [["ciotola","..."],...], consiglio }
+                       disegnetti disponibili: farina burro zucchero miele uovo zenzero cannella chiodi anice limone arancia vino succo cera stoppino
+                       barattolo profumo colore termometro pallina pennello tavolozza spugna nastro pennarello cartoncino forbici colla busta penna carta
+                       caramelle codette cucchiaino ciotola mattarello formine forno sac casetta biscotto pentola tazza versare candela decorata biglietto
+                       collage orologio frigo stella pezzi
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -118,13 +123,88 @@ const GIORNI = [
   { giorno: 4, titolo: "", tipo: "gioco", gioco: "camino" },
   { giorno: 5, titolo: "" },
   { giorno: 6, titolo: "", tipo: "gioco", gioco: "estrazione", invito: "Ci annoiamo? Tira a sorte!", voci: [
-    { icona: "🏠", testo: "Casetta di pan di zenzero" },
-    { icona: "🍪", testo: "Biscotti di Natale da decorare" },
-    { icona: "🍷", testo: "Vin brulé o punch analcolico" },
-    { icona: "🕯️", testo: "Candele da fare in casa" },
-    { icona: "🎨", testo: "Palline di Natale da dipingere" },
-    { icona: "💌", testo: "Biglietti di auguri fatti a mano" },
-    { icona: "✂️", testo: "Collage di cartoncini tagliati", nota: "forme irregolari di carta colorata, sovrapposte" },
+    // BOZZA delle pagine "Come si fa": ricette e passaggi scritti da Claude, da rileggere e correggere (quantità, tempi, gusti).
+    // pagina: { tempo, per, ingredienti: [[disegnetto, "testo"], ...], passi: [[disegnetto, "testo"], ...], consiglio }
+    { icona: "🏠", testo: "Casetta di pan di zenzero", pagina: {
+      tempo: "circa 3 ore (+ 1 ora di riposo)", per: "1 casetta", titoloIngredienti: "Ti serve",
+      ingredienti: [["farina", "500 g di farina 00"], ["burro", "150 g di burro morbido"], ["zucchero", "150 g di zucchero di canna"], ["miele", "100 g di miele"], ["uovo", "1 uovo"], ["zenzero", "2 cucchiaini di zenzero in polvere"], ["cannella", "1 cucchiaino di cannella in polvere"], ["chiodi", "½ cucchiaino di chiodi di garofano in polvere"], ["cucchiaino", "1 cucchiaino di bicarbonato e un pizzico di sale"], ["cartoncino", "cartoncino per fare i cartamodelli"], ["uovo", "Per la ghiaccia: 1 albume (meglio pastorizzato)"], ["zucchero", "Per la ghiaccia: 250 g di zucchero a velo"], ["limone", "Per la ghiaccia: qualche goccia di limone"], ["caramelle", "caramelle, gocce di cioccolato, codette"]],
+      passi: [
+        ["ciotola", "Lavora il burro morbido con lo zucchero e il miele, poi aggiungi l'uovo."],
+        ["ciotola", "Unisci la farina con le spezie, il bicarbonato e il sale. Impasta fino a un panetto liscio."],
+        ["frigo", "Avvolgi il panetto nella pellicola e lascialo riposare in frigo almeno 1 ora."],
+        ["pezzi", "Disegna i cartamodelli su cartoncino: 2 pareti lunghe 16×9 cm, 2 pareti corte 12×9 cm con una punta a triangolo alta 5 cm sopra, e 2 falde del tetto 17×9 cm."],
+        ["mattarello", "Stendi l'impasto a 5 mm di spessore, appoggia i cartamodelli e ritaglia i pezzi con un coltellino."],
+        ["forno", "Cuoci a 180 °C per 10–12 minuti, finché i bordi sono dorati. Lascia raffreddare del tutto: da caldi i pezzi si deformano."],
+        ["sac", "Prepara la ghiaccia: monta l'albume con lo zucchero a velo e il limone fino a una crema densa e mettila in un sac à poche (o in un sacchetto con la punta tagliata)."],
+        ["casetta", "Incolla le pareti una alla volta con la ghiaccia e aspetta 15 minuti prima di mettere il tetto."],
+        ["caramelle", "Decora come vuoi con caramelle, codette e un po' di ghiaccia come neve."]],
+      consiglio: "La ghiaccia è la colla: più è densa e meglio tiene. Se la casetta pencola, sostieni le pareti con delle lattine finché asciuga." } },
+    { icona: "🍪", testo: "Biscotti di Natale da decorare", pagina: {
+      tempo: "circa 1 ora e mezza", per: "circa 25 biscotti",
+      ingredienti: [["farina", "300 g di farina 00"], ["burro", "150 g di burro freddo"], ["zucchero", "100 g di zucchero a velo"], ["uovo", "1 uovo"], ["limone", "scorza di mezzo limone"], ["cucchiaino", "1 pizzico di sale"], ["zucchero", "Per la glassa: 200 g di zucchero a velo"], ["colore", "Per la glassa: 2–3 cucchiai di acqua o succo di limone e coloranti alimentari"], ["codette", "codette e granelli colorati"]],
+      passi: [
+        ["ciotola", "Lavora la farina con il burro a pezzetti e il sale con la punta delle dita, fino a ottenere delle briciole."],
+        ["uovo", "Aggiungi lo zucchero a velo, l'uovo e la scorza di limone e impasta in fretta: la frolla non va lavorata troppo."],
+        ["frigo", "Avvolgi nella pellicola e lascia riposare in frigo per 30 minuti."],
+        ["mattarello", "Stendi la frolla a 4–5 mm di spessore."],
+        ["formine", "Taglia con le formine: stelle, alberi, omini di pan di zenzero."],
+        ["forno", "Cuoci a 180 °C per 10–12 minuti, finché i bordi sono dorati. Lascia raffreddare su una griglia."],
+        ["sac", "Prepara la glassa: mescola lo zucchero a velo con l'acqua o il limone fino a una crema densa. Dividila in ciotoline e colorala."],
+        ["biscotto", "Decora con la glassa e le codette, poi aspetta 1 ora che asciughi."]],
+      consiglio: "Se la frolla si ammorbidisce mentre lavori, rimettila 10 minuti in frigo." } },
+    { icona: "🍷", testo: "Vin brulé o punch analcolico", pagina: {
+      tempo: "circa 20 minuti", per: "4 persone",
+      ingredienti: [["vino", "1 bottiglia (750 ml) di vino rosso corposo"], ["zucchero", "3 cucchiai di zucchero o di miele"], ["arancia", "1 arancia: scorza a strisce e qualche fetta"], ["cannella", "1 stecca di cannella"], ["chiodi", "3–4 chiodi di garofano"], ["anice", "1 anice stellato"], ["succo", "Versione analcolica: 750 ml di succo d'uva rossa o di melograno al posto del vino"]],
+      passi: [
+        ["pentola", "Versa il vino (o il succo) in una pentola con lo zucchero, la scorza d'arancia e le spezie."],
+        ["pentola", "Scalda a fuoco basso per 10–15 minuti, mescolando ogni tanto. Non deve bollire: l'alcol evapora e il gusto diventa amaro."],
+        ["versare", "Filtra con un colino e versa nelle tazze."],
+        ["tazza", "Servi caldo con una fettina d'arancia."]],
+      consiglio: "Per il punch analcolico aggiungi il succo di mezzo limone, così non risulta troppo dolce." } },
+    { icona: "🕯️", testo: "Candele da fare in casa", pagina: {
+      tempo: "circa 1 ora (+ 1 giorno di riposo)", per: "1 candela in barattolo da 200 ml", titoloIngredienti: "Materiali",
+      ingredienti: [["cera", "180–200 g di cera di soia in scaglie"], ["stoppino", "1 stoppino con base metallica"], ["barattolo", "1 barattolo di vetro resistente al calore"], ["profumo", "10–15 g di olio profumato per candele (facoltativo)"], ["colore", "colorante per candele (facoltativo)"], ["termometro", "termometro da cucina (facoltativo)"], ["pennarello", "2 matite o stuzzicadenti per tenere dritto lo stoppino"]],
+      passi: [
+        ["barattolo", "Fissa lo stoppino sul fondo del barattolo con una goccia di colla a caldo o un pezzetto di biadesivo. Tienilo dritto appoggiando due matite sul bordo."],
+        ["pentola", "Sciogli la cera a bagnomaria, mai sul fuoco diretto, mescolando finché è tutta liquida (circa 75–80 °C)."],
+        ["profumo", "Togli dal fuoco, aspetta che scenda a circa 60 °C e aggiungi profumo e colore. Mescola per 2 minuti."],
+        ["versare", "Versa piano nel barattolo, lasciando 1 cm dal bordo."],
+        ["orologio", "Lascia solidificare 24 ore senza spostarla. Poi taglia lo stoppino a circa 5 mm."],
+        ["candela", "Aspetta qualche giorno prima di accenderla: brucia meglio."]],
+      consiglio: "La cera calda scotta: non lasciarla mai incustodita, e usa una pentola che non userai più per cucinare." } },
+    { icona: "🎨", testo: "Palline di Natale da dipingere", pagina: {
+      tempo: "circa 1 ora (+ una notte per asciugare)", per: "quante ne volete", titoloIngredienti: "Materiali",
+      ingredienti: [["pallina", "palline di Natale lisce, bianche o trasparenti"], ["tavolozza", "colori acrilici (se le palline sono di vetro, adatti al vetro)"], ["pennello", "pennelli sottili e medi"], ["spugna", "una spugnetta per gli sfondi sfumati"], ["pennarello", "un pennarello oro o argento"], ["nastro", "nastro per appenderle"]],
+      passi: [
+        ["spugna", "Sgrassa la pallina con un panno e un po' d'alcol, così il colore tiene."],
+        ["tavolozza", "Dipingi lo sfondo: stendi il colore con la spugnetta, oppure versane un po' dentro la pallina e ruotala per sfumarlo."],
+        ["orologio", "Aspetta 30 minuti che asciughi."],
+        ["pennello", "Con il pennello sottile disegna fiocchi di neve, stelle, pupazzi o i vostri nomi."],
+        ["pennarello", "Aggiungi i dettagli con il pennarello oro."],
+        ["decorata", "Lascia asciugare una notte, poi attacca il nastro e appendila."]],
+      consiglio: "Scrivi la data sul retro: negli anni diventerà un ricordo da ritrovare ogni Natale." } },
+    { icona: "💌", testo: "Biglietti di auguri fatti a mano", pagina: {
+      tempo: "circa 30 minuti", per: "1 biglietto a testa", titoloIngredienti: "Materiali",
+      ingredienti: [["cartoncino", "1 cartoncino da piegare a metà (un A4 va bene)"], ["carta", "ritagli di carta colorata"], ["forbici", "forbici"], ["colla", "colla stick"], ["pennarello", "pennarelli"], ["penna", "una penna bella per il messaggio"], ["busta", "una busta"]],
+      passi: [
+        ["cartoncino", "Piega il cartoncino a metà e passa l'unghia sulla piega per renderla netta."],
+        ["forbici", "Ritaglia dalla carta colorata un albero, una stella o quello che ti viene in mente."],
+        ["colla", "Incolla le forme sulla copertina."],
+        ["pennarello", "Aggiungi i dettagli con i pennarelli: neve, lucine, una scritta."],
+        ["penna", "Apri il biglietto e scrivi dentro il messaggio."],
+        ["busta", "Firma, chiudi nella busta e scrivi il nome fuori."]],
+      consiglio: "Fatevi i biglietti di nascosto e scambiateli solo alla fine." } },
+    { icona: "✂️", testo: "Collage di cartoncini tagliati", nota: "forme irregolari di carta colorata, sovrapposte", pagina: {
+      tempo: "circa 1 ora", per: "in due", titoloIngredienti: "Materiali",
+      ingredienti: [["carta", "cartoncini di 5–8 colori"], ["cartoncino", "un foglio grande e scuro come base (A3 o A4)"], ["forbici", "forbici"], ["colla", "colla stick o vinilica"], ["penna", "una matita, solo per segnare dove mettere i pezzi"]],
+      passi: [
+        ["stella", "Scegliete il soggetto: un paesaggio invernale, un albero, una notte stellata, i vostri due profili."],
+        ["forbici", "Ritagliate a mano libera forme irregolari, senza righello e senza disegnare prima: si taglia direttamente nel colore."],
+        ["collage", "Provate a sovrapporle sul foglio senza incollare, dallo sfondo al primo piano, finché vi piace."],
+        ["colla", "Incollate partendo dal fondo."],
+        ["stella", "Aggiungete i dettagli piccoli (stelle, puntini, neve) con i ritagli avanzati."],
+        ["collage", "Firmate il collage e appendetelo."]],
+      consiglio: "Uno scarto non si butta: i ritagli avanzati diventano nuove forme." } },
     { icona: "✨", testo: "Passeggiata a vedere le luminarie" },
     { icona: "🧩", testo: "Puzzle guardando un film" },
     { icona: "🎲", testo: "Gioco da tavolo o carte" },

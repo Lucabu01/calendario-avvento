@@ -1931,48 +1931,131 @@ const AV = (() => {
   // Qualsiasi foto: gioco: "ascii", foto: "media/qualcosa.jpg"
   const ascii = cfg => conFoto(cfg, cfg.foto || '', null);
 
+  /* ----------------------------------------------------------------- DISEGNETTI */
+  // Piccole illustrazioni a tratto (64x64) per ingredienti e passaggi delle pagine "Come si fa".
+  // Si usano per nome: disegnetto('farina'). Il colore del tratto è dato dal CSS (.dis).
+  const ICONE = {
+    farina: '<path d="M18 22h28l4 34H14z" fill="#f7efe0"/><path d="M18 22q14-8 28 0" fill="#f7efe0"/><path d="M24 22l-2-8M40 22l2-8M22 14q10-5 20 0"/><path d="M26 40q6-6 12 0M26 47q6-6 12 0"/>',
+    burro: '<path d="M10 30l30 0 14 8-30 0z" fill="#ffe9a8"/><path d="M10 30v14l14 8V38z" fill="#ffd24a"/><path d="M24 38h30v12l-30 2z" fill="#ffe28a"/><path d="M30 44h18" />',
+    zucchero: '<rect x="16" y="24" width="32" height="32" rx="6" fill="#fff"/><rect x="20" y="14" width="24" height="10" rx="3" fill="#e9d5b0"/><path d="M24 40l5-3 5 3-5 3zM34 47l5-3 5 3-5 3z"/>',
+    miele: '<path d="M16 26h32v24a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z" fill="#f4b73f"/><rect x="14" y="18" width="36" height="8" rx="3" fill="#e7d3a5"/><path d="M26 38q6 5 12 0"/><path d="M46 8l8 14" stroke-width="3"/>',
+    uovo: '<path d="M32 8c11 0 17 17 17 30a17 17 0 0 1-34 0C15 25 21 8 32 8z" fill="#fff6e5"/><path d="M24 38c1 6 5 9 8 9"/>',
+    zenzero: '<path d="M10 42c0-7 6-9 10-7l6-9c2-3 7-2 8 2l2 6 8-2c4-1 7 4 4 7l-6 6c3 3 1 8-3 9l-12 3c-6 2-12-2-13-7z" fill="#e2b872"/><path d="M19 40l6 2M34 34l-4 6M43 46l-6-2"/>',
+    cannella: '<g transform="rotate(-22 32 28)"><rect x="8" y="22" width="48" height="11" rx="5.5" fill="#b86a3b"/><circle cx="55" cy="27.5" r="3.5" fill="#e0a070"/></g><g transform="rotate(16 32 44)"><rect x="8" y="39" width="48" height="11" rx="5.5" fill="#a85d30"/><circle cx="9" cy="44.5" r="3.5" fill="#e0a070"/></g>',
+    chiodi: '<g><circle cx="16" cy="14" r="5" fill="#7a4224"/><path d="M13 19l3 36 3-36z" fill="#9b5a30"/></g><g><circle cx="32" cy="10" r="5" fill="#7a4224"/><path d="M29 15l3 42 3-42z" fill="#9b5a30"/></g><g><circle cx="48" cy="14" r="5" fill="#7a4224"/><path d="M45 19l3 36 3-36z" fill="#9b5a30"/></g>',
+    anice: '<polygon points="32.0,6.0 36.6,20.9 50.4,13.6 43.1,27.4 58.0,32.0 43.1,36.6 50.4,50.4 36.6,43.1 32.0,58.0 27.4,43.1 13.6,50.4 20.9,36.6 6.0,32.0 20.9,27.4 13.6,13.6 27.4,20.9" fill="#8b4a2b"/><circle cx="32" cy="32" r="5" fill="#d6a56b"/>',
+    limone: '<ellipse cx="32" cy="36" rx="22" ry="16" fill="#ffe14d"/><path d="M10 36l-4-2M54 36l4-2"/><path d="M36 21c3-7 10-8 15-5-3 6-10 8-15 5z" fill="#7cc66b"/><path d="M24 32q3-4 8-4"/>',
+    arancia: '<circle cx="32" cy="36" r="21" fill="#ffa63d"/><path d="M32 16c2-7 9-9 14-6-2 6-8 9-14 6z" fill="#6cc04a"/><path d="M22 30q3-6 9-6"/><circle cx="40" cy="42" r="1.5"/><circle cx="30" cy="46" r="1.5"/><circle cx="44" cy="32" r="1.5"/>',
+    vino: '<path d="M28 8h8v12c0 5 7 8 7 17v18a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4V37c0-9 7-12 7-17z" fill="#6b1a2e"/><rect x="27" y="6" width="10" height="7" rx="1" fill="#c9a24a"/><rect x="23" y="38" width="18" height="14" fill="#f8ecd0"/><path d="M28 45h8"/>',
+    succo: '<path d="M16 14h32l-4 42H20z" fill="#c2405a"/><path d="M18 24h28" /><path d="M38 6l6 16" stroke-width="3"/><circle cx="30" cy="38" r="3" fill="#e9798f"/><circle cx="37" cy="46" r="2.5" fill="#e9798f"/>',
+    cera: '<path d="M8 54c4-18 16-26 24-26s20 8 24 26z" fill="#fff3d6"/><path d="M22 42l5 3M34 36l3 6M42 46l5 2M18 50l6 0"/><path d="M30 34l2-6 3 5"/>',
+    stoppino: '<path d="M32 8v40" stroke-width="3.5"/><path d="M26 14q6 4 12 0M26 22q6 4 12 0M26 30q6 4 12 0" /><circle cx="32" cy="52" r="8" fill="#bfc6cf"/><circle cx="32" cy="52" r="2.5" fill="#fff"/>',
+    barattolo: '<rect x="12" y="22" width="40" height="34" rx="7" fill="#e8f4f7"/><rect x="12" y="14" width="40" height="9" rx="3" fill="#c9a24a"/><path d="M19 30v18"/>',
+    profumo: '<rect x="20" y="26" width="24" height="30" rx="6" fill="#f0d9ff"/><rect x="27" y="12" width="10" height="14" rx="2" fill="#a77bd1"/><path d="M26 38h12M26 46h12"/><path d="M44 12l6-4M46 18l8 0"/>',
+    colore: '<path d="M32 8c11 15 17 24 17 32a17 17 0 0 1-34 0c0-8 6-17 17-32z" fill="#e8517a"/><path d="M23 42c0 5 4 8 8 9"/>',
+    termometro: '<rect x="27" y="6" width="10" height="38" rx="5" fill="#fff"/><circle cx="32" cy="50" r="9" fill="#e5484d"/><path d="M32 46V20" stroke="#e5484d" stroke-width="3"/><path d="M40 14h6M40 22h6M40 30h6"/>',
+    pallina: '<rect x="26" y="4" width="12" height="8" rx="2" fill="#d4a94a"/><path d="M32 12v4"/><circle cx="32" cy="38" r="22" fill="#e5484d"/><path d="M17 32q4-11 15-12" stroke="#fff"/>',
+    pennello: '<path d="M52 6l6 6-26 26-6-6z" fill="#b9854a"/><path d="M26 32l6 6c-2 9-9 15-20 15 0-11 6-17 14-21z" fill="#e5484d"/>',
+    tavolozza: '<path d="M32 8C16 8 6 20 6 33c0 13 11 22 22 22 7 0 7-6 3-9-4-4 0-8 6-8h9c8 0 12-6 12-11 0-10-10-19-26-19z" fill="#f7e4c4"/><circle cx="18" cy="28" r="4" fill="#e5484d"/><circle cx="29" cy="20" r="4" fill="#f2c94c"/><circle cx="42" cy="22" r="4" fill="#4aa3df"/><circle cx="17" cy="41" r="4" fill="#5bbf6b"/>',
+    spugna: '<rect x="10" y="22" width="44" height="26" rx="7" fill="#ffd54a"/><circle cx="21" cy="31" r="2.2"/><circle cx="34" cy="40" r="2.2"/><circle cx="45" cy="29" r="2.2"/><circle cx="25" cy="42" r="1.8"/>',
+    nastro: '<path d="M32 28c-9-14-24-9-22 2s15 7 22-2zM32 28c9-14 24-9 22 2s-15 7-22-2z" fill="#e5484d"/><circle cx="32" cy="29" r="5" fill="#c7343a"/><path d="M28 34l-7 20M36 34l7 20"/>',
+    pennarello: '<g transform="rotate(32 32 32)"><rect x="25" y="4" width="14" height="40" rx="3" fill="#f2c94c"/><path d="M25 44h14l-7 14z" fill="#f7e4c4"/><path d="M30 53h4l-2 5z" fill="#333"/></g>',
+    cartoncino: '<path d="M6 18l26 7v32l-26-7z" fill="#f4c6c6"/><path d="M58 18l-26 7v32l26-7z" fill="#fff"/><path d="M40 34l10-3M40 40l10-3"/>',
+    forbici: '<circle cx="20" cy="50" r="7" fill="#f4c6c6"/><circle cx="44" cy="50" r="7" fill="#f4c6c6"/><path d="M24 44L44 8M40 44L20 8"/><circle cx="32" cy="29.6" r="2" fill="#5b1a20"/>',
+    colla: '<rect x="22" y="20" width="20" height="36" rx="4" fill="#4aa3df"/><rect x="25" y="8" width="14" height="13" rx="3" fill="#f7f7f7"/><path d="M27 34h10M27 42h10"/>',
+    busta: '<rect x="6" y="14" width="52" height="36" rx="4" fill="#fff"/><path d="M6 18l26 20 26-20"/><path d="M6 48l19-17M58 48L39 31"/><path d="M32 46c-2-3-7 0-4 3l4 4 4-4c3-3-2-6-4-3z" fill="#e5484d"/>',
+    penna: '<g transform="rotate(35 32 32)"><rect x="26" y="4" width="12" height="42" rx="3" fill="#3a4a7a"/><path d="M26 46h12l-6 14z" fill="#e7d3a5"/><path d="M30 55h4l-2 5z" fill="#222"/></g>',
+    carta: '<path d="M8 28c0-13 15-19 26-14s15 15 6 24-31 10-32-10z" fill="#4aa3df"/><path d="M26 42c0-11 13-15 24-8s6 24-9 26-15-9-15-18z" fill="#f2c94c"/><path d="M16 12c9-7 22-2 24 7s-15 9-22 7-7-9-2-14z" fill="#e5484d"/>',
+    caramelle: '<circle cx="32" cy="32" r="13" fill="#e5484d"/><path d="M19 32L7 23v18zM45 32l12-9v18z" fill="#fff"/><path d="M25 28q7 7 14 0M25 36q7-7 14 0" stroke="#fff"/>',
+    codette: '<path d="M12 18l8 4" stroke="#e5484d" stroke-width="4.5"/><path d="M30 12l-2 9" stroke="#4aa3df" stroke-width="4.5"/><path d="M46 20l-8 4" stroke="#f2c94c" stroke-width="4.5"/><path d="M14 40l9-3" stroke="#5bbf6b" stroke-width="4.5"/><path d="M34 38l6 7" stroke="#e8517a" stroke-width="4.5"/><path d="M50 42l-2 9" stroke="#4aa3df" stroke-width="4.5"/><path d="M22 52l8-2" stroke="#f2c94c" stroke-width="4.5"/>',
+    cucchiaino: '<ellipse cx="22" cy="20" rx="11" ry="9" fill="#e6e9ee" transform="rotate(-30 22 20)"/><path d="M30 26l22 26" stroke-width="3.5"/><path d="M13 22q9 6 17-2" />',
+    ciotola: '<path d="M6 28h52c0 17-11 28-26 28S6 45 6 28z" fill="#e8f0f7"/><path d="M42 6L28 30" stroke-width="3.5"/><path d="M14 36q10 8 24 0" />',
+    mattarello: '<rect x="14" y="24" width="36" height="16" rx="5" fill="#d9a066"/><path d="M4 32h10M50 32h10" stroke-width="4.5"/><path d="M22 28v8M32 28v8M42 28v8"/>',
+    formine: '<polygon points="32.0,10.0 37.9,25.9 54.8,26.6 41.5,37.1 46.1,53.4 32.0,44.0 17.9,53.4 22.5,37.1 9.2,26.6 26.1,25.9" fill="#e9eef4"/><polygon points="32.0,20.0 35.0,28.0 43.4,28.3 36.8,33.5 39.1,41.7 32.0,37.0 24.9,41.7 27.2,33.5 20.6,28.3 29.1,28.0" fill="none"/>',
+    forno: '<rect x="6" y="10" width="52" height="46" rx="6" fill="#dfe3e8"/><rect x="13" y="24" width="38" height="26" rx="3" fill="#3a2f34"/><circle cx="17" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/><path d="M24 44q8-14 16 0z" fill="#ff9a3a" stroke="#ff9a3a"/>',
+    sac: '<path d="M10 10h44L37 42l-5 14-5-14z" fill="#fff"/><path d="M10 10q6 5 11 0t11 0 11 0 11 0" /><path d="M32 56l-3 5h6z" fill="#fff"/>',
+    casetta: '<path d="M12 30L32 14l20 16v22H12z" fill="#b8733d"/><path d="M8 33L32 10l24 23" stroke-width="3.5" fill="#fff"/><rect x="26" y="38" width="12" height="14" rx="2" fill="#6b3d1f"/><rect x="15" y="34" width="8" height="8" rx="1" fill="#ffe28a"/><rect x="41" y="34" width="8" height="8" rx="1" fill="#ffe28a"/><circle cx="20" cy="22" r="2" fill="#e5484d" stroke="none"/><circle cx="44" cy="22" r="2" fill="#3fae5f" stroke="none"/>',
+    biscotto: '<polygon points="32.0,8.0 38.4,25.4 56.9,26.1 42.4,37.6 47.5,55.4 32.0,45.0 16.5,55.4 21.6,37.6 7.1,26.1 25.6,25.4" fill="#d9a066"/><circle cx="32" cy="32" r="3.5" fill="#e5484d" stroke="none"/><circle cx="24" cy="26" r="2" fill="#fff" stroke="none"/><circle cx="41" cy="27" r="2" fill="#fff" stroke="none"/><circle cx="32" cy="42" r="2" fill="#4aa3df" stroke="none"/><path d="M16 36q16 10 32 0" stroke="#fff"/>',
+    pentola: '<path d="M10 30h44v16a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10z" fill="#c9ccd1"/><path d="M4 32h6M54 32h6"/><path d="M22 22q-5-6 0-12M32 22q-5-6 0-12M42 22q-5-6 0-12"/><path d="M14 40h36" stroke="#9b1d2a"/>',
+    tazza: '<path d="M10 26h32v22a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8z" fill="#e5484d"/><path d="M42 32h6a7 7 0 0 1 0 15h-6"/><path d="M18 20q-4-6 0-11M28 20q-4-6 0-11"/><path d="M14 34h24" stroke="#fff"/>',
+    versare: '<g transform="rotate(28 24 28)"><path d="M10 12h26l-3 30H13z" fill="#e8f0f7"/></g><path d="M43 22q5 14 3 30" stroke="#f2c94c" stroke-width="4.5"/><path d="M36 56h20"/>',
+    candela: '<rect x="22" y="28" width="20" height="30" rx="4" fill="#fff3d6"/><path d="M32 28v-5"/><path d="M32 6c7 7 7 12 0 17-7-5-7-10 0-17z" fill="#ffb02e"/><path d="M28 36v14" />',
+    decorata: '<rect x="26" y="4" width="12" height="8" rx="2" fill="#d4a94a"/><circle cx="32" cy="38" r="22" fill="#4aa3df"/><path d="M12 40q20 10 40 0" stroke="#fff"/><path d="M18 30l4 4M22 30l-4 4M40 26l4 4M44 26l-4 4M30 48l3 3M33 48l-3 3" stroke="#fff"/><circle cx="32" cy="38" r="3" fill="#f2c94c" stroke="none"/>',
+    biglietto: '<rect x="12" y="8" width="40" height="48" rx="4" fill="#fff"/><path d="M32 16l-11 15h6l-9 13h28l-9-13h6z" fill="#3fae5f"/><rect x="29" y="44" width="6" height="7" fill="#8a5a2a"/><polygon points="32.0,6.0 33.8,10.8 38.9,11.0 34.9,14.2 36.3,19.2 32.0,16.3 27.7,19.2 29.1,14.2 25.1,11.0 30.2,10.8" fill="#f2c94c"/>',
+    collage: '<rect x="6" y="6" width="52" height="52" rx="4" fill="#233a5e"/><circle cx="46" cy="18" r="7" fill="#f2c94c" stroke="none"/><path d="M6 46c10-12 20-8 26-2s16 0 26-8v22H6z" fill="#f4f0e6" stroke="none"/><path d="M26 44c1-10 4-16 8-22 4 6 7 12 8 22z" fill="#3fae5f" stroke="none"/><path d="M12 34c5-4 8-2 9 2" fill="#e5484d" stroke="none"/>',
+    orologio: '<circle cx="32" cy="36" r="21" fill="#fff"/><path d="M32 36V22M32 36l10 5"/><path d="M26 8h12M32 8v7"/>',
+    frigo: '<rect x="16" y="6" width="32" height="54" rx="5" fill="#e6f1f6"/><path d="M16 28h32"/><path d="M22 14v8M22 34v12"/>',
+    stella: '<polygon points="32.0,8.0 38.1,24.6 55.8,25.4 41.9,36.4 46.7,53.4 32.0,43.6 17.3,53.4 22.1,36.4 8.2,25.4 25.9,24.6" fill="#f2c94c"/>',
+    pezzi: '<path d="M6 44V26l12-9 12 9v18z" fill="#f1d6a8"/><rect x="36" y="14" width="22" height="16" rx="1" fill="#f1d6a8"/><rect x="36" y="36" width="22" height="16" rx="1" fill="#f1d6a8"/><path d="M42 20h10M42 42h10" stroke-dasharray="2 3"/>'
+  };
+  const disegnetto = nome => {
+    const s = document.createElement('span'); s.className = 'dis-w';
+    s.innerHTML = `<svg class="dis" viewBox="0 0 64 64" aria-hidden="true">${ICONE[nome] || ICONE.stella}</svg>`;
+    return s;
+  };
+
   /* ------------------------------------------------------------- ESTRAZIONE */
   // Lista di cose da fare insieme: "Tira a sorte" ne estrae una a caso (con una piccola animazione). Quelle fatte si segnano
-  // e non vengono più estratte (la scelta resta salvata sul telefono). Le voci si scrivono in contenuti.js: voci: [{ icona, testo, nota }].
+  // e non vengono più estratte. Si possono aggiungere altre idee alla lista (restano sul telefono). Le voci si scrivono in
+  // contenuti.js: voci: [{ icona, testo, nota, pagina }]. Se c'è "pagina" compare «Come si fa» con ingredienti e istruzioni illustrate.
   function estrazione(cfg) {
-    const voci = Array.isArray(cfg.voci) ? cfg.voci : [];
+    const base = (Array.isArray(cfg.voci) ? cfg.voci : []).map((v, i) => ({ ...v, id: v.id || 'b' + i }));
     const CH = 'calendario-avvento:estrazione:' + (cfg.id || 'lista');
-    let fatte = new Set();
-    try { fatte = new Set(JSON.parse(localStorage.getItem(CH) || '[]')); } catch (e) { fatte = new Set(); }
-    const salva = () => { try { localStorage.setItem(CH, JSON.stringify([...fatte])); } catch (e) { /* ignora */ } };
-    let corrente = -1, gira = false, timer = 0;
+    const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(CH + k) || 'null') || def; } catch (e) { return def; } };
+    const scrivi = (k, v) => { try { localStorage.setItem(CH + k, JSON.stringify(v)); } catch (e) { /* ignora */ } };
+    let fatte = new Set(leggi('', []));
+    let extra = leggi(':extra', []);                          // idee aggiunte da chi usa il calendario
+    const tutte = () => [...base, ...extra];
+    let corrente = null, gira = false, timer = 0;
     inPulizia(() => { clearTimeout(timer); });
 
+    const radice = el('div', { class: 'estr' });
     const icona = el('div', { class: 'estr-icona', testo: '🎲' });
     const titolo = el('div', { class: 'estr-titolo', testo: cfg.invito || 'Cosa facciamo?' });
     const nota = el('div', { class: 'estr-nota' });
-    const carta = el('div', { class: 'estr-carta' }, icona, titolo, nota);
+    const bPagina = el('button', { class: 'bottone secondario piccolo', type: 'button', testo: '📖 Come si fa' });
+    bPagina.hidden = true;
+    const carta = el('div', { class: 'estr-carta' }, icona, titolo, nota, bPagina);
     const resto = el('p', { class: 'gioco-info' });
     const bTira = el('button', { class: 'bottone', type: 'button', testo: '🎲 Tira a sorte' });
     const bFatta = el('button', { class: 'bottone secondario', type: 'button', testo: '✅ Fatta!' });
     bFatta.hidden = true;
     const bReset = el('button', { class: 'bottone secondario piccolo', type: 'button', testo: 'Ricomincia da capo' });
     const elenco = el('ul', { class: 'estr-lista' });
-    const dettagli = el('details', { class: 'estr-dettagli' }, el('summary', { testo: 'Vedi tutta la lista' }), elenco);
+    const campo = el('input', { type: 'text', class: 'estr-campo', maxlength: '60', placeholder: 'Aggiungi un\'idea alla lista…', 'aria-label': 'Nuova idea' });
+    const bAggiungi = el('button', { class: 'bottone piccolo', type: 'button', testo: '+ Aggiungi' });
+    const dettagli = el('details', { class: 'estr-dettagli' }, el('summary', { testo: 'Vedi tutta la lista' }), elenco, el('div', { class: 'estr-aggiungi' }, campo, bAggiungi));
 
-    const disponibili = () => voci.map((v, i) => i).filter(i => !fatte.has(i));
-    function mostraVoce(i) {
-      const v = voci[i]; icona.textContent = v.icona || '⭐'; titolo.textContent = v.testo; nota.textContent = v.nota || '';
+    const disponibili = () => tutte().filter(v => !fatte.has(v.id));
+    function mostraVoce(v) {
+      icona.textContent = v.icona || '⭐'; titolo.textContent = v.testo; nota.textContent = v.nota || '';
+      bPagina.hidden = !v.pagina;
     }
     function aggiorna() {
-      const n = disponibili().length;
-      resto.textContent = voci.length ? (n ? `Ne restano ${n} su ${voci.length}` : 'Le avete fatte tutte! 🎉') : 'La lista è ancora vuota.';
+      const T = tutte(), n = disponibili().length;
+      resto.textContent = T.length ? (n ? `Ne restano ${n} su ${T.length}` : 'Le avete fatte tutte! 🎉') : 'La lista è ancora vuota.';
       bTira.hidden = !n || gira; bReset.hidden = !fatte.size;
-      elenco.replaceChildren(...voci.map((v, i) => {
-        const li = el('li', { class: fatte.has(i) ? 'fatta' : '' }, el('span', { testo: (fatte.has(i) ? '✅ ' : (v.icona || '⭐') + ' ') + v.testo }));
-        li.addEventListener('click', () => { if (fatte.has(i)) fatte.delete(i); else fatte.add(i); salva(); if (corrente === i && fatte.has(i)) bFatta.hidden = true; aggiorna(); });
+      elenco.replaceChildren(...T.map(v => {
+        const fatta = fatte.has(v.id);
+        const li = el('li', { class: fatta ? 'fatta' : '' }, el('span', { class: 'estr-voce', testo: (fatta ? '✅ ' : (v.icona || '⭐') + ' ') + v.testo }));
+        li.addEventListener('click', () => { if (fatte.has(v.id)) fatte.delete(v.id); else fatte.add(v.id); scrivi('', [...fatte]); if (corrente && corrente.id === v.id && fatte.has(v.id)) bFatta.hidden = true; aggiorna(); });
+        if (v.pagina) {
+          const p = el('button', { class: 'estr-vai', type: 'button', 'aria-label': 'Come si fa: ' + v.testo, testo: '📖' });
+          p.addEventListener('click', e => { e.stopPropagation(); apriPagina(v); });
+          li.append(p);
+        }
+        if (extra.includes(v)) {                              // le idee aggiunte da te si possono togliere
+          const x = el('button', { class: 'estr-vai', type: 'button', 'aria-label': 'Togli: ' + v.testo, testo: '✕' });
+          x.addEventListener('click', e => { e.stopPropagation(); extra = extra.filter(q => q !== v); fatte.delete(v.id); scrivi(':extra', extra); scrivi('', [...fatte]); if (corrente === v) { corrente = null; bFatta.hidden = true; } aggiorna(); });
+          li.append(x);
+        }
         return li;
       }));
     }
     function tira() {
       const pool = disponibili(); if (!pool.length || gira) return;
       const scelta = pool[Math.floor(Math.random() * pool.length)];
-      gira = true; bTira.hidden = true; bFatta.hidden = true; nota.textContent = ''; carta.classList.add('gira');
+      gira = true; bTira.hidden = true; bFatta.hidden = true; bPagina.hidden = true; nota.textContent = ''; carta.classList.add('gira');
       const passi = 16 + Math.floor(Math.random() * 5);              // il cambio di scritta è un effetto breve e voluto: resta anche con "riduci movimento"
       let k = 0;
       const prossimo = () => {
@@ -1981,16 +2064,56 @@ const AV = (() => {
           setTimeout(() => carta.classList.remove('estratta'), 700);
           bFatta.hidden = false; aggiorna(); festa(); return;
         }
-        mostraVoce(pool[Math.floor(Math.random() * pool.length)]);
+        const casuale = pool[Math.floor(Math.random() * pool.length)];
+        icona.textContent = casuale.icona || '⭐'; titolo.textContent = casuale.testo;
         k++; timer = setTimeout(prossimo, 55 + Math.pow(k / passi, 2.2) * 330);   // rallenta man mano
       };
       prossimo();
     }
+    function aggiungiIdea() {
+      let t = campo.value.trim(); if (!t) return;
+      let ic = '⭐';
+      const m = t.match(/^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*(.*)$/u);   // se inizia con un'emoji, diventa l'icona
+      if (m && m[2]) { ic = m[1]; t = m[2]; }
+      extra.push({ id: 'u' + Date.now(), icona: ic, testo: t });
+      scrivi(':extra', extra); campo.value = ''; aggiorna();
+    }
     bTira.addEventListener('click', tira);
-    bFatta.addEventListener('click', () => { if (corrente >= 0) { fatte.add(corrente); salva(); } bFatta.hidden = true; aggiorna(); });
-    bReset.addEventListener('click', () => { fatte = new Set(); salva(); corrente = -1; icona.textContent = '🎲'; titolo.textContent = cfg.invito || 'Cosa facciamo?'; nota.textContent = ''; bFatta.hidden = true; aggiorna(); });
+    bPagina.addEventListener('click', () => { if (corrente && corrente.pagina) apriPagina(corrente); });
+    bFatta.addEventListener('click', () => { if (corrente) { fatte.add(corrente.id); scrivi('', [...fatte]); } bFatta.hidden = true; aggiorna(); });
+    bReset.addEventListener('click', () => { fatte = new Set(); scrivi('', []); corrente = null; icona.textContent = '🎲'; titolo.textContent = cfg.invito || 'Cosa facciamo?'; nota.textContent = ''; bFatta.hidden = true; bPagina.hidden = true; aggiorna(); });
+    bAggiungi.addEventListener('click', aggiungiIdea);
+    campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungiIdea(); } });
+
+    /* ---------- pagina "Come si fa": ingredienti e istruzioni con disegnetti ---------- */
+    function apriPagina(v) {
+      const p = v.pagina;
+      const indietro = () => { radice.replaceChildren(...vistaLista); radice.scrollIntoView({ block: 'start' }); };
+      const tasto = () => el('button', { class: 'bottone secondario piccolo', type: 'button', testo: '← Torna alla lista', onclick: indietro });
+      const sezione = (t, ...figli) => el('section', { class: 'pag-sez' }, el('h3', { testo: t }), ...figli);
+      const voceIng = ([dis, testo]) => {
+        const r = el('li', { class: 'pag-ing' }, disegnetto(dis), el('span', { testo }));
+        r.addEventListener('click', () => r.classList.toggle('preso'));   // si spunta quello che hai già
+        return r;
+      };
+      const passo = ([dis, testo], i) => el('li', { class: 'pag-passo' }, el('span', { class: 'pag-num', testo: String(i + 1) }), disegnetto(dis), el('p', { testo }));
+      const meta = [p.tempo ? '⏱ ' + p.tempo : '', p.per ? '👥 ' + p.per : ''].filter(Boolean).join('   ·   ');
+      radice.replaceChildren(
+        el('div', { class: 'pag' },
+          tasto(),
+          el('h2', { class: 'pag-titolo', testo: (v.icona || '') + ' ' + v.testo }),
+          meta ? el('p', { class: 'pag-meta', testo: meta }) : null,
+          p.ingredienti && p.ingredienti.length ? sezione(p.titoloIngredienti || 'Ti serve', el('p', { class: 'pag-suggerimento', testo: 'Tocca per spuntare quello che hai già' }), el('ul', { class: 'pag-ings' }, p.ingredienti.map(voceIng))) : null,
+          p.passi && p.passi.length ? sezione('Come si fa', el('ol', { class: 'pag-passi' }, p.passi.map(passo))) : null,
+          p.consiglio ? el('p', { class: 'pag-consiglio', testo: '💡 ' + p.consiglio }) : null,
+          el('div', { style: 'text-align:center;margin-top:14px' }, tasto())));
+      radice.scrollIntoView({ block: 'start' });
+    }
+
+    const vistaLista = [carta, resto, el('div', { class: 'estr-bottoni' }, bTira, bFatta), dettagli, el('div', { style: 'text-align:center;margin-top:8px' }, bReset)];
+    radice.append(...vistaLista);
     aggiorna();
-    return el('div', { class: 'estr' }, carta, resto, el('div', { class: 'estr-bottoni' }, bTira, bFatta), dettagli, el('div', { style: 'text-align:center;margin-top:8px' }, bReset));
+    return radice;
   }
 
   /* ----------------------------------------------------------------- CAMINO */
