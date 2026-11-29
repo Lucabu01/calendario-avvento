@@ -2405,7 +2405,7 @@ const AV = (() => {
     const SEGNAPOSTO = ['🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑', '🎅'];            // finché non ci sono le foto
     const DAMP = .9998, MU = .01, ITER = 4, MAXV = 6;
 
-    let sprites = null, s = 1, dpr = 1;
+    let sprites = null, misteri = null, s = 1, dpr = 1;
     const fr = Array.from({ length: N }, (_, i) => {
       const f = (cfg.fratelli || [])[i];
       const o = typeof f === 'string' ? { foto: f } : (f || {});
@@ -2440,7 +2440,7 @@ const AV = (() => {
     postiEl.forEach((_, i) => mostraPosto(i));
     const tavola = el('div', { class: 'tav-tavola' }, el('div', { class: 'tav-posti' }, postiEl), el('div', { class: 'tav-piano', testo: '🕯️ 🍗 🎄 🍷 🕯️' }));
 
-    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Trascina e lascia andare: due uguali si fondono nel successivo!' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Fondi due palline uguali per scoprire chi si siede a tavola!' });
     const righe = el('p', { class: 'cuori-record' });
     const cv = el('canvas', { class: 'tav-canvas' });
     const ctx = cv.getContext('2d');
@@ -2466,7 +2466,6 @@ const AV = (() => {
       if (finito || attesa > 0) return;
       const t = prossima, r = R[t], x = Math.min(MW - r, Math.max(r, aimX));
       palle.push(nuovaPalla(t, x, 30, 0, 0));
-      scopri(t);
       prossima = dopo; dopo = scegli(); attesa = .55;
     }
 
@@ -2482,7 +2481,7 @@ const AV = (() => {
       n.r = Math.max(a.r, b.r); n.pop = 1; n.eta = Math.max(a.eta, b.eta);
       nuove.push(n); punti += (a.t + 2) * (a.t + 2);
       scintille(x, y, COLORI[a.t + 1]);
-      scopri(a.t + 1); aggiornaRighe();
+      scopri(a.t); scopri(a.t + 1); aggiornaRighe();
     }
 
     /* ---------- fisica: un passo di simulazione ---------- */
@@ -2548,8 +2547,16 @@ const AV = (() => {
       x.restore();
       return c;
     }
+    function faiMistero(i) {                                                     // pallina non ancora scoperta: solo colore e un punto interrogativo
+      const D = Math.max(4, Math.ceil(2 * R[i] * s * dpr)), c = document.createElement('canvas'); c.width = c.height = D;
+      const x = c.getContext('2d'), r = D / 2, anello = Math.max(2, D * .075);
+      x.fillStyle = COLORI[i]; x.beginPath(); x.arc(r, r, r, 0, 7); x.fill();
+      x.fillStyle = '#26382f'; x.beginPath(); x.arc(r, r, r - anello, 0, 7); x.fill();
+      x.fillStyle = 'rgba(255,246,224,.85)'; x.font = `bold ${Math.round(D * .55)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', r, r + D * .04);
+      return c;
+    }
     const spr = (t, cx, cy, k, alfa) => {
-      const r = R[t] * k; ctx.globalAlpha = alfa; ctx.drawImage(sprites[t], cx - r, cy - r, 2 * r, 2 * r); ctx.globalAlpha = 1;
+      const r = R[t] * k; ctx.globalAlpha = alfa; ctx.drawImage(st.seduti[t] ? sprites[t] : misteri[t], cx - r, cy - r, 2 * r, 2 * r); ctx.globalAlpha = 1;
     };
     function disegna(tt) {
       ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
@@ -2612,7 +2619,7 @@ const AV = (() => {
     function ricomincia() {
       palle = []; particelle = []; punti = 0; sopra = 0; finito = false; acc = 0; prossima = scegli(); dopo = scegli(); attesa = .3;
       overlay.hidden = true; aggiornaRighe();
-      if (!st.seduti.every(Boolean)) info.textContent = cfg.suggerimento || 'Trascina e lascia andare: due uguali si fondono nel successivo!';
+      if (!st.seduti.every(Boolean)) info.textContent = cfg.suggerimento || 'Fondi due palline uguali per scoprire chi si siede a tavola!';
     }
 
     /* ---------- comandi ---------- */
@@ -2633,7 +2640,7 @@ const AV = (() => {
       const W = box.clientWidth; if (!W) return false;
       dpr = Math.min(window.devicePixelRatio || 1, 2.5); s = W / MW;
       cv.width = Math.round(W * dpr); cv.height = Math.round(MH * s * dpr); cv.style.height = (MH * s) + 'px';
-      sprites = R.map((_, i) => faiSprite(i));
+      sprites = R.map((_, i) => faiSprite(i)); misteri = R.map((_, i) => faiMistero(i));
       return true;
     }
     function avvia() {

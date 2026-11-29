@@ -75,8 +75,8 @@
                        e opzioni: { atmosfera: [...], serata: [...], pratico: [...], particolare: [...] }. Nei posti si usano solo valori di queste liste.
                        Facoltativi: citta: "Pisa", invito: "Dove ceniamo...?", vuoto: "testo quando la lista è vuota"
    gioco: "tavolata" → Suika Game con le FOTO di 8 palline (i 7 fratelli + una) al posto della frutta. Si trascina il dito e si lascia andare: due palline
-                       uguali che si toccano si fondono in quella dopo (dalla prima all'ottava). La prima volta che ne compare uno nuovo
-                       si siede a un posto della tavolata di Natale (in alto); con tutti e 8 seduti c'è la festa. I posti occupati restano salvati
+                       uguali che si toccano si fondono in quella dopo (dalla prima all'ottava). Una pallina non ancora scoperta si vede come "?"; la prima volta che prende parte a una fusione
+                       (o nasce da una fusione) si rivela e si siede a un posto della tavolata di Natale (in alto); con tutti e 8 seduti c'è la festa. I posti occupati restano salvati
                        sul telefono. Se la pila supera la linea tratteggiata per troppo tempo la partita finisce (si riprova, i posti restano).
                        fratelli: [ { nome: "Marco", foto: "media/fratelli/1.jpg" }, ... ]  (8 voci, in ORDINE DI FUSIONE: il primo è la pallina più
                        piccola, l'ottavo la più grande). "foto" è facoltativa: se manca si usa media/fratelli/N.jpg (N = 1..8) e, se anche
