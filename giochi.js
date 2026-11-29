@@ -2399,10 +2399,10 @@ const AV = (() => {
   // che ne compare uno nuovo si siede a un posto della tavolata di Natale; quando sono tutti seduti, festa! I posti occupati
   // restano salvati sul telefono. La fisica è fatta a mano (cerchi con integrazione di Verlet, nessuna libreria).
   function tavolata(cfg) {
-    const N = 7, MW = 320, MH = 440, LINEA = 68, G = 1700, H = 1 / 120;      // dimensioni del "mondo", linea del pericolo, gravità, passo di simulazione
-    const R = [16, 23, 31, 40, 51, 63, 77];                                    // raggio di ogni fratello (dal più piccolo)
-    const COLORI = ['#e8745a', '#e8a43a', '#d8c23a', '#6cbf5a', '#3fb3b0', '#5a8fe0', '#b469d8'];
-    const SEGNAPOSTO = ['🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑'];            // finché non ci sono le foto
+    const N = 8, MW = 320, MH = 440, LINEA = 68, G = 1700, H = 1 / 120;      // dimensioni del "mondo", linea del pericolo, gravità, passo di simulazione
+    const R = [14, 20, 27, 35, 44, 55, 67, 80];                                    // raggio di ogni fratello (dal più piccolo)
+    const COLORI = ['#e8745a', '#e8a43a', '#d8c23a', '#6cbf5a', '#3fb3b0', '#5a8fe0', '#b469d8', '#e0568a'];
+    const SEGNAPOSTO = ['🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑', '🎅'];            // finché non ci sono le foto
     const DAMP = .9998, MU = .01, ITER = 4, MAXV = 6;
 
     let sprites = null, s = 1, dpr = 1;

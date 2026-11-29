@@ -506,11 +506,11 @@ div.media svg { display: block; width: 100%; height: auto; }
 
 /* ---- gioco "tavolata" (stile Suika con le foto dei fratelli) ---- */
 .tav-tavola { margin: 0 0 12px; padding: 8px 6px 6px; border-radius: 14px; background: radial-gradient(ellipse at 50% 100%, #fbe7b5, #f1d08a 70%); border: 2px solid var(--oro-scuro); }
-.tav-posti { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.tav-posti { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
 .tav-posto { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .tav-faccia {
-  width: min(100%, 46px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
-  font-size: 1.2rem; font-weight: 700; border: 3px solid rgba(125, 18, 25, .25); background: rgba(125, 18, 25, .08); color: rgba(125, 18, 25, .35);
+  width: min(100%, 42px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  font-size: 1.05rem; font-weight: 700; border: 3px solid rgba(125, 18, 25, .25); background: rgba(125, 18, 25, .08); color: rgba(125, 18, 25, .35);
 }
 .tav-faccia img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tav-posto.occupato .tav-faccia { border-color: var(--rosso); background: #fffaf0; color: inherit; }
