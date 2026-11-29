@@ -57,7 +57,8 @@
                        disegnetti disponibili: farina burro zucchero miele uovo zenzero cannella chiodi anice limone arancia vino succo cera stoppino
                        barattolo profumo colore termometro pallina pennello tavolozza spugna nastro pennarello cartoncino forbici colla busta penna carta
                        caramelle codette cucchiaino ciotola mattarello formine forno sac casetta biscotto pentola tazza versare candela decorata biglietto
-                       collage orologio frigo stella pezzi
+                       collage orologio frigo stella pezzi rametto argilla cartavetrata grattugia panna lattina frusta contenitore freezer gelato
+                       maglietta elastico guanti flacone spirale sacchetto lavanda martello nastroadesivo ferro
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -209,7 +210,75 @@ const GIORNI = [
     { icona: "🧩", testo: "Puzzle guardando un film" },
     { icona: "🎲", testo: "Gioco da tavolo o carte" },
     { icona: "🎶", testo: "Playlist di Natale fatta in due", nota: "una canzone a testa, a turno" },
-    { icona: "📸", testo: "Fotografie finte da cartolina" }
+    { icona: "📸", testo: "Fotografie finte da cartolina" },
+    // --- altre idee da fare con le mani (bozza delle pagine: da rileggere) ---
+    { icona: "🏺", testo: "Piattini per gli anelli e portacandele in argilla", pagina: {
+      tempo: "circa 1 ora (+ 2 giorni di asciugatura)", per: "2–3 pezzi", titoloIngredienti: "Materiali",
+      ingredienti: [["argilla", "200 g di argilla che asciuga all'aria (bianca o terracotta)"], ["mattarello", "un mattarello"], ["ciotola", "una ciotolina da usare come forma e una tazzina per tagliare i cerchi"], ["versare", "un po' d'acqua per lisciare"], ["cartavetrata", "carta vetrata fine"], ["tavolozza", "colori acrilici"], ["pennello", "un pennello"], ["candela", "una candelina (meglio a LED) per il portacandele"]],
+      passi: [
+        ["argilla", "Lavora un pezzo di argilla tra le mani finché è morbido."],
+        ["mattarello", "Stendilo a 5–6 mm di spessore."],
+        ["ciotola", "Piattino: ritaglia un cerchio con la tazzina e adagialo dentro una ciotolina per dargli la forma incavata. Portacandele: modella una pallina, schiacciala e premi al centro la candelina per fare l'incavo."],
+        ["versare", "Liscia i bordi con le dita bagnate d'acqua."],
+        ["orologio", "Lascia asciugare 24–48 ore in un posto asciutto, girando il pezzo dopo 12 ore."],
+        ["cartavetrata", "Carteggia i bordi con la carta vetrata fine."],
+        ["tavolozza", "Dipingi con gli acrilici e aspetta che asciughino."]],
+      consiglio: "Quest'argilla non resiste all'acqua: il piattino è per gli anelli, non per lavarli. Per il portacandele è più sicura una candelina a LED." } },
+    { icona: "🍊", testo: "Zucchero profumato all'arancia o alla cannella", pagina: {
+      tempo: "circa 20 minuti (+ 2 giorni di riposo)", per: "1 barattolo", titoloIngredienti: "Ti serve",
+      ingredienti: [["zucchero", "200 g di zucchero semolato"], ["arancia", "la scorza di 1 arancia non trattata (versione all'arancia)"], ["cannella", "2 cucchiaini di cannella in polvere (versione alla cannella)"], ["grattugia", "una grattugia"], ["barattolo", "1 barattolo di vetro con il tappo"], ["nastro", "nastro e un'etichetta"]],
+      passi: [
+        ["grattugia", "Grattugia la scorza dell'arancia senza prendere la parte bianca, che è amara."],
+        ["ciotola", "Mescola la scorza (o la cannella) con lo zucchero, strofinandola tra le dita."],
+        ["orologio", "Stendi lo zucchero su un foglio e lascialo asciugare 1–2 ore, così non fa muffa."],
+        ["barattolo", "Versalo nel barattolo e chiudi."],
+        ["nastro", "Aggiungi il nastro e scrivi l'etichetta."]],
+      consiglio: "Aspetta 2–3 giorni: il profumo si diffonde in tutto lo zucchero. Ottimo nel tè e sui biscotti." } },
+    { icona: "🌿", testo: "Pot-pourri di bucce d'arancia e chiodi di garofano", pagina: {
+      tempo: "circa 20 minuti (+ 2 ore di forno)", per: "1 ciotola", titoloIngredienti: "Ti serve",
+      ingredienti: [["arancia", "2 arance non trattate (si usano le bucce)"], ["chiodi", "10–15 chiodi di garofano"], ["cannella", "2–3 stecche di cannella"], ["anice", "1 anice stellato"], ["rametto", "rametti di rosmarino o di pino"], ["profumo", "qualche goccia di olio essenziale (facoltativo)"], ["ciotola", "una ciotola o un sacchetto di tela"]],
+      passi: [
+        ["arancia", "Taglia le bucce delle arance a strisce larghe."],
+        ["forno", "Asciugale in forno a 80 °C per circa 2 ore, finché sono dure."],
+        ["ciotola", "Mescola le bucce con i chiodi di garofano, la cannella e l'anice."],
+        ["rametto", "Aggiungi i rametti."],
+        ["profumo", "Se vuoi, versa qualche goccia di olio essenziale."],
+        ["ciotola", "Metti tutto in una ciotola o in un sacchetto e appoggialo dove vuoi il profumo."]],
+      consiglio: "Quando il profumo si spegne, mescola e aggiungi qualche goccia di olio essenziale." } },
+    { icona: "🍦", testo: "Gelato fatto in casa, senza gelatiera", pagina: {
+      tempo: "circa 15 minuti (+ 6 ore di freezer)", per: "4–6 coppette", titoloIngredienti: "Ti serve",
+      ingredienti: [["panna", "500 ml di panna fresca da montare, ben fredda"], ["lattina", "400 g di latte condensato zuccherato"], ["cucchiaino", "1 cucchiaino di estratto di vaniglia"], ["gelato", "il gusto: cacao amaro, frutta frullata, nocciole, biscotti sbriciolati…"], ["frusta", "uno sbattitore o una frusta"], ["contenitore", "un contenitore da freezer"]],
+      passi: [
+        ["frusta", "Monta la panna ben fredda fino a farla diventare soda."],
+        ["lattina", "Mescola il latte condensato con la vaniglia e il gusto che vuoi."],
+        ["ciotola", "Incorpora piano la panna montata con una spatola, dal basso verso l'alto, per non smontarla."],
+        ["contenitore", "Versa nel contenitore e livella."],
+        ["freezer", "Metti in freezer per almeno 6 ore."],
+        ["gelato", "Tiralo fuori 5 minuti prima di servirlo."]],
+      consiglio: "Per la frutta frulla 200 g di frutta e mescolala al latte condensato; per il cioccolato aggiungi 3 cucchiai di cacao amaro." } },
+    { icona: "🌈", testo: "Tie-dye su una maglietta", pagina: {
+      tempo: "circa 1 ora (+ 6–8 ore di posa)", per: "1 maglietta", titoloIngredienti: "Materiali",
+      ingredienti: [["maglietta", "1 maglietta bianca di cotone, lavata"], ["flacone", "un kit per tie-dye con tinture e bottigliette"], ["elastico", "elastici"], ["guanti", "guanti di gomma"], ["sacchetto", "sacchetti di plastica o pellicola"], ["carta", "un telo o dei giornali per proteggere il tavolo"]],
+      passi: [
+        ["versare", "Bagna la maglietta e strizzala bene: deve essere umida, non gocciolante."],
+        ["spirale", "Pizzica il centro e ruota a spirale fino a fare un disco."],
+        ["elastico", "Fermalo con 3–4 elastici, in modo da dividerlo in spicchi."],
+        ["flacone", "Metti i guanti e colora gli spicchi con le tinture, su entrambi i lati."],
+        ["sacchetto", "Avvolgi in un sacchetto e lascia in posa 6–8 ore."],
+        ["versare", "Sciacqua con acqua fredda finché l'acqua esce chiara, poi togli gli elastici."],
+        ["maglietta", "Lava a parte in lavatrice la prima volta e lascia asciugare."]],
+      consiglio: "Scegli colori vicini sulla ruota (blu, viola, rosa) per evitare il marrone fangoso dove si mescolano. Le tinture sporcano: usa vestiti vecchi e proteggi il tavolo." } },
+    { icona: "🌸", testo: "Stampa con la lavanda su una maglietta", nota: "i fiori battuti col martello lasciano forma e colore", pagina: {
+      tempo: "circa 1 ora", per: "1 maglietta", titoloIngredienti: "Materiali",
+      ingredienti: [["maglietta", "1 maglietta o borsa di cotone bianco"], ["lavanda", "lavanda fresca, con fiori e foglie"], ["martello", "un martello (meglio di gomma)"], ["carta", "carta da forno o un panno sottile"], ["nastroadesivo", "nastro di carta"], ["cartoncino", "un cartone da mettere dentro la maglietta"], ["ferro", "un ferro da stiro"]],
+      passi: [
+        ["ferro", "Lava e stira la maglietta, poi infila il cartone all'interno."],
+        ["lavanda", "Disponi la lavanda sul tessuto come un disegno: fiori, foglie, cuoricini."],
+        ["carta", "Copri con la carta da forno e fissala con il nastro."],
+        ["martello", "Batti con il martello su tutta la superficie, con colpi decisi, finché il colore passa."],
+        ["lavanda", "Togli la carta e stacca i fiori: resta la loro impronta."],
+        ["ferro", "Fissa il colore stirando il rovescio a temperatura media."]],
+      consiglio: "I colori vegetali sbiadiscono: lava a mano in acqua fredda e non esporre al sole. Prova prima su un pezzo di stoffa." } }
   ] },
   { giorno: 7, titolo: "" },
   { giorno: 8, titolo: "" },
