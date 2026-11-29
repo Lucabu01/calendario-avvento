@@ -2187,7 +2187,7 @@ const AV = (() => {
     const bSorte = el('button', { class: 'bottone', type: 'button' });
     const pannello = el('details', { class: 'posti-filtri' }); pannello.open = true;
     const lista = el('div', { class: 'posti-lista' });
-    const mappa = p => p.link || `https://maps.apple.com/?q=${encodeURIComponent((p.nome + ' ' + citta).trim())}`;
+    const mappa = p => p.link || `https://maps.apple.com/?q=${encodeURIComponent((p.nome + ' ' + (p.indirizzo || citta)).trim())}`;   // con l'indirizzo la ricerca sulla mappa è più precisa
 
     // Un posto corrisponde se tutti i gruppi di filtri scelti sono soddisfatti. Dentro un gruppo "a scelta" (prezzo, tipo, zona, budget)
     // basta UNO dei valori; dentro i gruppi di caratteristiche (atmosfera, serata, pratico, particolarità, giorni, pasti) devono esserci TUTTI.
@@ -2312,6 +2312,7 @@ const AV = (() => {
       const orari = [p.chiuso.length ? 'chiuso: ' + p.chiuso.map(g => g.slice(0, 3)).join(', ') : '', p.pasti.length ? p.pasti.join(' e ') : '', p.tardi ? 'fino a tardi' : ''].filter(Boolean).join(' · ');
       return el('article', { class: 'posti-scheda' + (s.p ? ' provato' : ''), 'data-id': p.id },
         el('div', { class: 'posti-testa' }, el('h3', { testo: p.nome }), p.prezzo ? el('span', { class: 'posti-prezzo', testo: p.prezzo }) : null),
+        p.indirizzo ? el('p', { class: 'posti-orari', testo: '🏠 ' + p.indirizzo }) : null,
         el('div', { class: 'posti-etichette' }, etichette),
         orari ? el('p', { class: 'posti-orari', testo: '🕐 ' + orari }) : null,
         p.nota ? el('p', { class: 'posti-nota', testo: p.nota }) : null,

@@ -66,7 +66,7 @@
                        (pizza O pesce); atmosfera, serata, pratico, particolarità, giorni e pasti devono esserci tutti (romantico E all'aperto).
                        Si segna "provato" (con data, quante volte, voto a cuori e nota), si apre la mappa; dal telefono si aggiungono altri posti.
                        Posti fissi (tutto facoltativo tranne nome; le opzioni dei filtri compaiono da sole dai valori che scrivi):
-                         { nome: "...", tipo: "Pizza", zona: "Centro", prezzo: "€€", budget: 25 (euro a testa: se manca il prezzo lo ricava),
+                         { nome: "...", indirizzo: "Via ..., 12" (rende precisa la ricerca sulla mappa), tipo: "Pizza", zona: "Centro", prezzo: "€€", budget: 25 (euro a testa: se manca il prezzo lo ricava),
                            atmosfera: ["romantico","all'aperto"], serata: ["veloce","aperitivo"], pratico: ["serve prenotare","comodo a piedi"],
                            particolare: ["eventi","musica dal vivo"],   // cose speciali: serate a tema, eventi, ecc.
                            chiuso: ["lunedì"], pasti: ["pranzo","cena"] (se manca: solo cena), tardi: true (cucina aperta fino a tardi),
