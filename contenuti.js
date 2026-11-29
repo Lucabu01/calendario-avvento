@@ -135,7 +135,7 @@ const GIORNI = [
         ["frigo", "Avvolgi il panetto nella pellicola e lascialo riposare in frigo almeno 1 ora."],
         ["pezzi", "Disegna i cartamodelli su cartoncino: 2 pareti lunghe 16×9 cm, 2 pareti corte 12×9 cm con una punta a triangolo alta 5 cm sopra, e 2 falde del tetto 17×9 cm."],
         ["mattarello", "Stendi l'impasto a 5 mm di spessore, appoggia i cartamodelli e ritaglia i pezzi con un coltellino."],
-        ["forno", "Cuoci a 180 °C per 10–12 minuti, finché i bordi sono dorati. Lascia raffreddare del tutto: da caldi i pezzi si deformano."],
+        ["forno", "Cuoci a 180 °C per 10–15 minuti (i pezzi grandi ci mettono di più), finché i bordi sono dorati. Lascia raffreddare del tutto: da caldi i pezzi si deformano."],
         ["sac", "Prepara la ghiaccia: monta l'albume con lo zucchero a velo e il limone fino a una crema densa e mettila in un sac à poche (o in un sacchetto con la punta tagliata)."],
         ["casetta", "Incolla le pareti una alla volta con la ghiaccia e aspetta 15 minuti prima di mettere il tetto."],
         ["caramelle", "Decora come vuoi con caramelle, codette e un po' di ghiaccia come neve."]],
@@ -158,20 +158,20 @@ const GIORNI = [
       ingredienti: [["vino", "1 bottiglia (750 ml) di vino rosso corposo"], ["zucchero", "3 cucchiai di zucchero o di miele"], ["arancia", "1 arancia: scorza a strisce e qualche fetta"], ["cannella", "1 stecca di cannella"], ["chiodi", "3–4 chiodi di garofano"], ["anice", "1 anice stellato"], ["succo", "Versione analcolica: 750 ml di succo d'uva rossa o di melograno al posto del vino"]],
       passi: [
         ["pentola", "Versa il vino (o il succo) in una pentola con lo zucchero, la scorza d'arancia e le spezie."],
-        ["pentola", "Scalda a fuoco basso per 10–15 minuti, mescolando ogni tanto. Non deve bollire: l'alcol evapora e il gusto diventa amaro."],
+        ["pentola", "Scalda a fuoco basso per 10–15 minuti, mescolando ogni tanto. Non deve bollire: l'alcol evapora e le bucce rendono il gusto amaro."],
         ["versare", "Filtra con un colino e versa nelle tazze."],
         ["tazza", "Servi caldo con una fettina d'arancia."]],
       consiglio: "Per il punch analcolico aggiungi il succo di mezzo limone, così non risulta troppo dolce." } },
     { icona: "🕯️", testo: "Candele da fare in casa", pagina: {
       tempo: "circa 1 ora (+ 1 giorno di riposo)", per: "1 candela in barattolo da 200 ml", titoloIngredienti: "Materiali",
-      ingredienti: [["cera", "180–200 g di cera di soia in scaglie"], ["stoppino", "1 stoppino con base metallica"], ["barattolo", "1 barattolo di vetro resistente al calore"], ["profumo", "10–15 g di olio profumato per candele (facoltativo)"], ["colore", "colorante per candele (facoltativo)"], ["termometro", "termometro da cucina (facoltativo)"], ["pennarello", "2 matite o stuzzicadenti per tenere dritto lo stoppino"]],
+      ingredienti: [["cera", "circa 180 g di cera di soia in scaglie"], ["pentola", "una pentola e una brocca di metallo (o un barattolo vuoto) per il bagnomaria"], ["stoppino", "1 stoppino con base metallica"], ["barattolo", "1 barattolo di vetro resistente al calore"], ["profumo", "10–15 g di olio profumato per candele (facoltativo)"], ["colore", "colorante per candele (facoltativo)"], ["termometro", "termometro da cucina (facoltativo)"], ["pennarello", "2 matite o stuzzicadenti per tenere dritto lo stoppino"]],
       passi: [
         ["barattolo", "Fissa lo stoppino sul fondo del barattolo con una goccia di colla a caldo o un pezzetto di biadesivo. Tienilo dritto appoggiando due matite sul bordo."],
-        ["pentola", "Sciogli la cera a bagnomaria, mai sul fuoco diretto, mescolando finché è tutta liquida (circa 75–80 °C)."],
-        ["profumo", "Togli dal fuoco, aspetta che scenda a circa 60 °C e aggiungi profumo e colore. Mescola per 2 minuti."],
-        ["versare", "Versa piano nel barattolo, lasciando 1 cm dal bordo."],
+        ["pentola", "Sciogli la cera a bagnomaria (la brocca dentro la pentola con acqua calda), mai sul fuoco diretto, mescolando finché è tutta liquida e arriva a circa 80–85 °C."],
+        ["profumo", "Togli dal fuoco, aggiungi subito profumo e colore e mescola per 2 minuti. Poi lascia scendere la temperatura a circa 55–60 °C."],
+        ["versare", "Versa piano nel barattolo, lasciando 1 cm dal bordo e tenendo dritto lo stoppino."],
         ["orologio", "Lascia solidificare 24 ore senza spostarla. Poi taglia lo stoppino a circa 5 mm."],
-        ["candela", "Aspetta qualche giorno prima di accenderla: brucia meglio."]],
+        ["candela", "Aspetta almeno 2–3 giorni prima di accenderla (meglio una settimana): brucia meglio e profuma di più."]],
       consiglio: "La cera calda scotta: non lasciarla mai incustodita, e usa una pentola che non userai più per cucinare." } },
     { icona: "🎨", testo: "Palline di Natale da dipingere", pagina: {
       tempo: "circa 1 ora (+ una notte per asciugare)", per: "quante ne volete", titoloIngredienti: "Materiali",
@@ -218,7 +218,7 @@ const GIORNI = [
       passi: [
         ["argilla", "Lavora un pezzo di argilla tra le mani finché è morbido."],
         ["mattarello", "Stendilo a 5–6 mm di spessore."],
-        ["ciotola", "Piattino: ritaglia un cerchio con la tazzina e adagialo dentro una ciotolina per dargli la forma incavata. Portacandele: modella una pallina, schiacciala e premi al centro la candelina per fare l'incavo."],
+        ["ciotola", "Piattino: ricopri la ciotolina con la pellicola (così l'argilla non si attacca), ritaglia un cerchio con la tazzina e adagialo dentro per dargli la forma incavata. Portacandele: modella una pallina, schiacciala e premi al centro la candelina per fare l'incavo."],
         ["versare", "Liscia i bordi con le dita bagnate d'acqua."],
         ["orologio", "Lascia asciugare 24–48 ore in un posto asciutto, girando il pezzo dopo 12 ore."],
         ["cartavetrata", "Carteggia i bordi con la carta vetrata fine."],
@@ -239,12 +239,12 @@ const GIORNI = [
       ingredienti: [["arancia", "2 arance non trattate (si usano le bucce)"], ["chiodi", "10–15 chiodi di garofano"], ["cannella", "2–3 stecche di cannella"], ["anice", "1 anice stellato"], ["rametto", "rametti di rosmarino o di pino"], ["profumo", "qualche goccia di olio essenziale (facoltativo)"], ["ciotola", "una ciotola o un sacchetto di tela"]],
       passi: [
         ["arancia", "Taglia le bucce delle arance a strisce larghe."],
-        ["forno", "Asciugale in forno a 80 °C per circa 2 ore, finché sono dure."],
+        ["forno", "Asciugale in forno a 80 °C per circa 2 ore, con lo sportello socchiuso, finché sono dure."],
         ["ciotola", "Mescola le bucce con i chiodi di garofano, la cannella e l'anice."],
         ["rametto", "Aggiungi i rametti."],
         ["profumo", "Se vuoi, versa qualche goccia di olio essenziale."],
         ["ciotola", "Metti tutto in una ciotola o in un sacchetto e appoggialo dove vuoi il profumo."]],
-      consiglio: "Quando il profumo si spegne, mescola e aggiungi qualche goccia di olio essenziale." } },
+      consiglio: "Non è commestibile: tienilo lontano da animali e bambini piccoli. Quando il profumo si spegne, mescola e aggiungi qualche goccia di olio essenziale." } },
     { icona: "🍦", testo: "Gelato fatto in casa, senza gelatiera", pagina: {
       tempo: "circa 15 minuti (+ 6 ore di freezer)", per: "4–6 coppette", titoloIngredienti: "Ti serve",
       ingredienti: [["panna", "500 ml di panna fresca da montare, ben fredda"], ["lattina", "400 g di latte condensato zuccherato"], ["cucchiaino", "1 cucchiaino di estratto di vaniglia"], ["gelato", "il gusto: cacao amaro, frutta frullata, nocciole, biscotti sbriciolati…"], ["frusta", "uno sbattitore o una frusta"], ["contenitore", "un contenitore da freezer"]],
@@ -267,18 +267,18 @@ const GIORNI = [
         ["sacchetto", "Avvolgi in un sacchetto e lascia in posa 6–8 ore."],
         ["versare", "Sciacqua con acqua fredda finché l'acqua esce chiara, poi togli gli elastici."],
         ["maglietta", "Lava a parte in lavatrice la prima volta e lascia asciugare."]],
-      consiglio: "Scegli colori vicini sulla ruota (blu, viola, rosa) per evitare il marrone fangoso dove si mescolano. Le tinture sporcano: usa vestiti vecchi e proteggi il tavolo." } },
+      consiglio: "Scegli colori vicini sulla ruota (blu, viola, rosa) per evitare il marrone fangoso dove si mescolano. Le tinture sporcano: usa vestiti vecchi e proteggi il tavolo. Segui sempre le istruzioni del kit: alcune tinture vogliono prima un bagno di soda." } },
     { icona: "🌸", testo: "Stampa con la lavanda su una maglietta", nota: "i fiori battuti col martello lasciano forma e colore", pagina: {
       tempo: "circa 1 ora", per: "1 maglietta", titoloIngredienti: "Materiali",
-      ingredienti: [["maglietta", "1 maglietta o borsa di cotone bianco"], ["lavanda", "lavanda fresca, con fiori e foglie"], ["martello", "un martello (meglio di gomma)"], ["carta", "carta da forno o un panno sottile"], ["nastroadesivo", "nastro di carta"], ["cartoncino", "un cartone da mettere dentro la maglietta"], ["ferro", "un ferro da stiro"]],
+      ingredienti: [["maglietta", "1 maglietta o borsa di cotone bianco"], ["lavanda", "lavanda fresca, con fiori e foglie"], ["martello", "un martello (meglio di gomma)"], ["carta", "carta da forno o un panno sottile"], ["nastroadesivo", "nastro di carta"], ["cartoncino", "un cartone da mettere dentro la maglietta"], ["ferro", "un ferro da stiro"], ["cucchiaino", "facoltativo: 1 cucchiaio di allume per un bagno che fissa meglio il colore"]],
       passi: [
-        ["ferro", "Lava e stira la maglietta, poi infila il cartone all'interno."],
+        ["ferro", "Lava e stira la maglietta (facoltativo: prima fai un bagno di 30 minuti in 1 litro d'acqua con 1 cucchiaio di allume e falla asciugare), poi infila il cartone all'interno."],
         ["lavanda", "Disponi la lavanda sul tessuto come un disegno: fiori, foglie, cuoricini."],
         ["carta", "Copri con la carta da forno e fissala con il nastro."],
         ["martello", "Batti con il martello su tutta la superficie, con colpi decisi, finché il colore passa."],
         ["lavanda", "Togli la carta e stacca i fiori: resta la loro impronta."],
         ["ferro", "Fissa il colore stirando il rovescio a temperatura media."]],
-      consiglio: "I colori vegetali sbiadiscono: lava a mano in acqua fredda e non esporre al sole. Prova prima su un pezzo di stoffa." } }
+      consiglio: "Il colore resta tenue, è un disegno delicato. I colori vegetali sbiadiscono: lava a mano in acqua fredda e non esporre al sole. Prova prima su un pezzo di stoffa." } }
   ] },
   { giorno: 7, titolo: "" },
   { giorno: 8, titolo: "" },
