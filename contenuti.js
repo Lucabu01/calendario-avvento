@@ -59,6 +59,11 @@
                        caramelle codette cucchiaino ciotola mattarello formine forno sac casetta biscotto pentola tazza versare candela decorata biglietto
                        collage orologio frigo stella pezzi rametto argilla cartavetrata grattugia panna lattina frusta contenitore freezer gelato
                        maglietta elastico guanti flacone spirale sacchetto lavanda martello nastroadesivo ferro
+   gioco: "posti"    → lista interattiva di posti (es. dove cenare a Pisa): si filtra (da provare / provati / preferiti / tipo), si segna "provato"
+                       con voto a cuori e nota, si apre la mappa e "Scegli per stasera" ne estrae uno a caso tra quelli da provare. Si possono
+                       aggiungere altri posti dal telefono. Posti fissi: posti: [{ nome, tipo: "Pizza", prezzo: "€€", nota: "...", link: "https://..." }]
+                       (il link è facoltativo: senza, si apre Apple Maps cercando "nome + città"). Facoltativi: citta: "Pisa", invito: "Dove cena...?",
+                       categorie: ["Pizza","Pesce"] (suggerimenti per il campo "tipo"), vuoto: "testo quando la lista è vuota"
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -280,7 +285,12 @@ const GIORNI = [
         ["ferro", "Fissa il colore stirando il rovescio a temperatura media."]],
       consiglio: "Il colore resta tenue, è un disegno delicato. I colori vegetali sbiadiscono: lava a mano in acqua fredda e non esporre al sole. Prova prima su un pezzo di stoffa." } }
   ] },
-  { giorno: 7, titolo: "" },
+  { giorno: 7, titolo: "", tipo: "gioco", gioco: "posti", citta: "Pisa", invito: "Dove ceniamo a Pisa?",
+    categorie: ["Pizza", "Pesce", "Cucina toscana", "Sushi", "Hamburger", "Vegetariano", "Aperitivo", "Dolce"],
+    posti: [
+      // I posti si aggiungono qui con calma, dopo la ricerca. Esempio:
+      // { nome: "Nome del locale", tipo: "Cucina toscana", prezzo: "€€", nota: "cosa vogliamo provare" },
+    ] },
   { giorno: 8, titolo: "" },
   { giorno: 9, titolo: "" },
   { giorno: 10, titolo: "" },

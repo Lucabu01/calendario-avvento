@@ -2134,6 +2134,131 @@ const AV = (() => {
     return radice;
   }
 
+  /* --------------------------------------------------------------- POSTI (lista interattiva) */
+  // Lista di posti dove andare (es. a cena): si filtra, si segna "provato" con un voto a cuori e una nota, si mette tra i preferiti,
+  // si apre la mappa e si può far scegliere a caso uno di quelli ancora da provare. Si possono aggiungere nuovi posti
+  // (restano sul telefono). Quelli "fissi" si scrivono in contenuti.js: posti: [{ nome, tipo, prezzo, nota, link }].
+  function posti(cfg) {
+    const base = (Array.isArray(cfg.posti) ? cfg.posti : []).map((p, i) => ({ ...p, id: p.id || 'b' + i }));
+    const CH = 'calendario-avvento:posti:' + (cfg.id || 'lista');
+    const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(CH + k) || 'null') || def; } catch (e) { return def; } };
+    const salva = (k, v) => { try { localStorage.setItem(CH + k, JSON.stringify(v)); } catch (e) { /* ignora */ } };
+    let stato = leggi(':stato', {});                          // id -> { p: provato, v: voto 1-5, f: preferito, n: nota }
+    let extra = leggi(':extra', []);
+    let filtroStato = 'tutti', filtroTipo = '', timer = 0, gira = false;
+    inPulizia(() => clearTimeout(timer));
+    const tutti = () => [...base, ...extra];
+    const st = id => stato[id] || (stato[id] = {});
+    const citta = cfg.citta || '';
+
+    const radice = el('div', { class: 'posti' });
+    const sorte = el('div', { class: 'posti-sorte' }); sorte.hidden = true;
+    const conta = el('p', { class: 'gioco-info' });
+    const chipStato = el('div', { class: 'posti-chip-riga' });
+    const chipTipo = el('div', { class: 'posti-chip-riga' });
+    const lista = el('div', { class: 'posti-lista' });
+    const bSorte = el('button', { class: 'bottone', type: 'button', testo: cfg.bottoneSorte || '🎲 Scegli per stasera' });
+
+    const chip = (testo, attivo, onclick) => el('button', { class: 'posti-chip' + (attivo ? ' attivo' : ''), type: 'button', testo, onclick });
+    const mappa = p => p.link || `https://maps.apple.com/?q=${encodeURIComponent((p.nome + ' ' + citta).trim())}`;
+    const visibili = () => tutti().filter(p => {
+      const s = stato[p.id] || {};
+      if (filtroStato === 'daprovare' && s.p) return false;
+      if (filtroStato === 'provati' && !s.p) return false;
+      if (filtroStato === 'preferiti' && !s.f) return false;
+      if (filtroTipo && (p.tipo || '') !== filtroTipo) return false;
+      return true;
+    });
+
+    function disegna() {
+      const T = tutti(), provati = T.filter(p => (stato[p.id] || {}).p).length;
+      conta.textContent = T.length ? `Provati ${provati} su ${T.length}` : '';
+      chipStato.replaceChildren(...[['tutti', 'Tutti'], ['daprovare', 'Da provare'], ['provati', 'Provati'], ['preferiti', '❤️ Preferiti']].map(([k, t]) => chip(t, filtroStato === k, () => { filtroStato = k; disegna(); })));
+      const tipi = [...new Set(T.map(p => p.tipo).filter(Boolean))];
+      chipTipo.hidden = tipi.length < 2;
+      chipTipo.replaceChildren(...[['', 'Ogni tipo'], ...tipi.map(t => [t, t])].map(([k, t]) => chip(t, filtroTipo === k, () => { filtroTipo = k; disegna(); })));
+      const V = visibili();
+      if (!T.length) { lista.replaceChildren(el('p', { class: 'posti-vuoto', testo: cfg.vuoto || 'La lista è ancora vuota: aggiungete il primo posto con il modulo qui sotto. 🍽️' })); return; }
+      if (!V.length) { lista.replaceChildren(el('p', { class: 'posti-vuoto', testo: 'Nessun posto con questi filtri.' })); return; }
+      lista.replaceChildren(...V.map(scheda));
+    }
+
+    function scheda(p) {
+      const s = stato[p.id] || {};
+      const aggiorna = () => { salva(':stato', stato); disegna(); };
+      const cuori = el('div', { class: 'posti-voti', 'aria-label': 'Voto' }, [1, 2, 3, 4, 5].map(n => {
+        const b = el('button', { class: 'posti-cuore', type: 'button', 'aria-label': n + ' su 5', testo: n <= (s.v || 0) ? '❤️' : '🤍' });
+        b.addEventListener('click', () => { st(p.id).v = (s.v === n ? 0 : n); aggiorna(); });
+        return b;
+      }));
+      const nota = el('input', { class: 'estr-campo posti-nota-campo', type: 'text', maxlength: '120', placeholder: 'Com\'era? (una nota per voi)', value: s.n || '' });
+      nota.addEventListener('change', () => { st(p.id).n = nota.value.trim(); salva(':stato', stato); });
+      const bProvato = el('button', { class: 'bottone secondario piccolo', type: 'button', testo: s.p ? '↩︎ Da provare' : '✅ Provato' });
+      bProvato.addEventListener('click', () => { st(p.id).p = !s.p; if (st(p.id).p) festa(); aggiorna(); });
+      const bPref = el('button', { class: 'posti-pref', type: 'button', 'aria-label': 'Preferito', testo: s.f ? '❤️' : '🤍' });
+      bPref.addEventListener('click', () => { st(p.id).f = !s.f; aggiorna(); });
+      const azioni = el('div', { class: 'posti-azioni' },
+        el('a', { class: 'bottone secondario piccolo', href: mappa(p), target: '_blank', rel: 'noopener', testo: '📍 Mappa' }), bProvato, bPref);
+      if (extra.includes(p)) {
+        const x = el('button', { class: 'posti-togli', type: 'button', testo: 'Togli' });
+        x.addEventListener('click', () => { if (!confirm('Togliere "' + p.nome + '" dalla lista?')) return; extra = extra.filter(q => q !== p); delete stato[p.id]; salva(':extra', extra); salva(':stato', stato); disegna(); });
+        azioni.append(x);
+      }
+      return el('article', { class: 'posti-scheda' + (s.p ? ' provato' : ''), 'data-id': p.id },
+        el('div', { class: 'posti-testa' }, el('h3', { testo: p.nome }), p.prezzo ? el('span', { class: 'posti-prezzo', testo: p.prezzo }) : null),
+        p.tipo ? el('span', { class: 'posti-tipo', testo: p.tipo }) : null,
+        p.nota ? el('p', { class: 'posti-nota', testo: p.nota }) : null,
+        azioni,
+        s.p ? el('div', { class: 'posti-diario' }, cuori, nota) : null);
+    }
+
+    function scegli() {
+      if (gira) return;
+      const pool = visibili().filter(p => !(stato[p.id] || {}).p);
+      if (!pool.length) { sorte.hidden = false; sorte.replaceChildren(el('p', { testo: tutti().length ? 'Non c\'è nessun posto da provare con questi filtri.' : 'Prima aggiungete qualche posto alla lista.' })); return; }
+      const scelto = pool[Math.floor(Math.random() * pool.length)];
+      gira = true; bSorte.disabled = true; sorte.hidden = false;
+      const dado = el('div', { class: 'estr-icona scuote-dado', testo: '🎲' });
+      const tit = el('div', { class: 'estr-titolo', testo: 'Scelgo' });
+      sorte.className = 'posti-sorte estr-carta scuote'; sorte.replaceChildren(dado, tit);
+      let n = 0; const punti = setInterval(() => { n = (n + 1) % 4; tit.textContent = 'Scelgo' + '.'.repeat(n); }, 280);
+      timer = setTimeout(() => {
+        clearInterval(punti); gira = false; bSorte.disabled = false;
+        sorte.className = 'posti-sorte estr-carta estratta';
+        sorte.replaceChildren(el('div', { class: 'estr-icona', testo: '🍽️' }), el('div', { class: 'estr-titolo', testo: scelto.nome }),
+          el('div', { class: 'estr-nota', testo: [scelto.tipo, scelto.prezzo].filter(Boolean).join(' · ') }),
+          el('a', { class: 'bottone secondario piccolo', href: mappa(scelto), target: '_blank', rel: 'noopener', testo: '📍 Mappa' }));
+        festa();
+        const sc = lista.querySelector(`[data-id="${scelto.id}"]`); if (sc) { sc.classList.add('evidenza'); setTimeout(() => sc.classList.remove('evidenza'), 2500); }
+      }, 1700 + Math.random() * 500);
+      inPulizia(() => clearInterval(punti));
+    }
+    bSorte.addEventListener('click', scegli);
+
+    /* ---------- aggiungere un posto ---------- */
+    const fNome = el('input', { class: 'estr-campo', type: 'text', maxlength: '60', placeholder: 'Nome del posto', 'aria-label': 'Nome del posto' });
+    const tipiNoti = [...new Set([...(cfg.categorie || []), ...tutti().map(p => p.tipo).filter(Boolean)])];
+    const dl = el('datalist', { id: 'posti-tipi-' + (cfg.id || 'lista') }, tipiNoti.map(t => el('option', { value: t })));
+    const fTipo = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: 'Tipo (pizza, pesce…)', list: dl.id, 'aria-label': 'Tipo' });
+    const fPrezzo = el('select', { class: 'estr-campo', 'aria-label': 'Prezzo' }, [['', 'Prezzo'], ['€', '€'], ['€€', '€€'], ['€€€', '€€€']].map(([v, t]) => el('option', { value: v, testo: t })));
+    const fNota = el('input', { class: 'estr-campo', type: 'text', maxlength: '120', placeholder: 'Nota (facoltativa)', 'aria-label': 'Nota' });
+    const bAgg = el('button', { class: 'bottone', type: 'button', testo: '+ Aggiungi alla lista' });
+    function aggiungi() {
+      const nome = fNome.value.trim(); if (!nome) { fNome.focus(); return; }
+      extra.push({ id: 'u' + Date.now(), nome, tipo: fTipo.value.trim(), prezzo: fPrezzo.value, nota: fNota.value.trim() });
+      salva(':extra', extra); fNome.value = fTipo.value = fNota.value = ''; fPrezzo.value = ''; dl.replaceChildren(...[...new Set([...(cfg.categorie || []), ...tutti().map(p => p.tipo).filter(Boolean)])].map(t => el('option', { value: t })));
+      disegna();
+    }
+    bAgg.addEventListener('click', aggiungi);
+    fNome.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungi(); } });
+    const modulo = el('details', { class: 'estr-dettagli posti-modulo' }, el('summary', { testo: '+ Aggiungi un posto' }),
+      el('div', { class: 'posti-campi' }, fNome, fTipo, dl, fPrezzo, fNota, bAgg));
+
+    radice.append(el('p', { class: 'gioco-info', testo: cfg.invito || 'Dove andiamo?' }), el('div', { style: 'text-align:center' }, bSorte), sorte, conta, chipStato, chipTipo, lista, modulo);
+    disegna();
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -2368,5 +2493,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti } };
 })();

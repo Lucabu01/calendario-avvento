@@ -450,3 +450,31 @@ div.media svg { display: block; width: 100%; height: auto; }
 .estr-carta.scuote .estr-icona { animation: estr-scuoti .45s ease-in-out infinite; }
 @keyframes estr-scuoti { 0%, 100% { transform: rotate(-14deg) translateX(-4px); } 50% { transform: rotate(14deg) translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .estr-carta.scuote .estr-icona { animation: estr-pulsa .9s ease-in-out infinite; } @keyframes estr-pulsa { 50% { opacity: .35; } } }
+
+/* ---- gioco "posti" (lista interattiva di posti) ---- */
+.posti { text-align: center; }
+.posti-sorte { margin: 12px 0; }
+.posti-sorte p { margin: 0; }
+.posti-chip-riga { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+.posti-chip { font: inherit; font-size: .88rem; padding: 6px 12px; border-radius: 999px; border: 2px solid rgba(212, 169, 74, .6); background: #fffaf0; color: var(--rosso-scuro); cursor: pointer; }
+.posti-chip.attivo { background: var(--rosso); border-color: var(--rosso); color: var(--crema); }
+.posti-lista { display: grid; gap: 10px; margin-top: 10px; text-align: left; }
+.posti-vuoto { text-align: center; color: #6a5a4a; padding: 18px 8px; }
+.posti-scheda { background: #fffaf0; border: 2px solid rgba(212, 169, 74, .55); border-radius: 14px; padding: 12px 14px; transition: box-shadow .3s, background .3s; }
+.posti-scheda.provato { background: #f3f7ee; border-color: rgba(90, 150, 90, .5); }
+.posti-scheda.evidenza { box-shadow: 0 0 0 4px rgba(212, 169, 74, .6); }
+.posti-testa { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.posti-testa h3 { margin: 0; font-family: var(--serif, Georgia, serif); font-size: 1.15rem; color: var(--rosso-scuro); }
+.posti-prezzo { font-weight: 700; color: #8a6a1a; white-space: nowrap; }
+.posti-tipo { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: rgba(125, 18, 25, .1); color: var(--rosso-scuro); font-size: .8rem; }
+.posti-nota { margin: 6px 0 0; font-size: .92rem; line-height: 1.35; color: #4a3a2a; }
+.posti-azioni { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.posti-pref, .posti-cuore { border: 0; background: transparent; font-size: 1.3rem; cursor: pointer; padding: 2px 4px; }
+.posti-togli { border: 0; background: transparent; color: #8a4a4a; text-decoration: underline; font: inherit; font-size: .82rem; cursor: pointer; margin-left: auto; }
+.posti-diario { margin-top: 8px; border-top: 1px dashed rgba(0, 0, 0, .15); padding-top: 8px; }
+.posti-voti { display: flex; }
+.posti-nota-campo { width: 100%; margin-top: 6px; box-sizing: border-box; }
+.posti-modulo { margin-top: 18px; }
+.posti-campi { display: grid; gap: 8px; margin-top: 10px; }
+.posti-campi .estr-campo { width: 100%; box-sizing: border-box; }
+.scuote-dado { animation: estr-scuoti .45s ease-in-out infinite; }
