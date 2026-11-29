@@ -496,3 +496,10 @@ div.media svg { display: block; width: 100%; height: auto; }
 .posti-barra { position: sticky; top: -1px; z-index: 5; background: #fbf3e1; padding: 6px 0 8px; margin: 0 -4px 8px; border-bottom: 1px solid rgba(0, 0, 0, .08); text-align: center; }
 .posti-barra .posti-match { margin: 0 0 6px; }
 .posti-barra .posti-match-n { font-size: 1.9rem; }
+
+.posti-altri { margin-top: 12px; border-top: 1px dashed rgba(0, 0, 0, .18); padding-top: 8px; }
+.posti-altri > summary { cursor: pointer; font-weight: 700; color: var(--rosso-scuro); }
+.posti-orari { margin: 6px 0 0; font-size: .85rem; color: #6a5a4a; }
+.posti-part { background: rgba(212, 169, 74, .3); color: #6a4a0a; }
+.posti-visite { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; color: #4a5a3a; margin-bottom: 4px; }
+.posti-visite .posti-togli { margin-left: 0; white-space: nowrap; }

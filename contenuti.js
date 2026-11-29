@@ -59,14 +59,20 @@
                        caramelle codette cucchiaino ciotola mattarello formine forno sac casetta biscotto pentola tazza versare candela decorata biglietto
                        collage orologio frigo stella pezzi rametto argilla cartavetrata grattugia panna lattina frusta contenitore freezer gelato
                        maglietta elastico guanti flacone spirale sacchetto lavanda martello nastroadesivo ferro
-   gioco: "posti"    → lista interattiva di posti (es. dove cenare a Pisa) con FILTRI: stato (da provare / provati / preferiti), prezzo, tipo di cucina,
-                       zona, caratteristiche e voto. Mentre si scelgono i filtri il contatore dei posti che corrispondono si aggiorna subito, e
-                       "Scegli a caso tra questi N" ne estrae uno tra quelli. Fra i valori di uno stesso filtro basta uno (pizza O pesce); le
-                       caratteristiche scelte devono esserci tutte (romantico E all'aperto). Si segna "provato" con voto a cuori e nota, si apre la
-                       mappa; si possono aggiungere altri posti dal telefono.
-                       Posti fissi: posti: [{ nome, tipo: "Pizza", prezzo: "€€", zona: "Centro", tag: ["romantico","all'aperto"], nota: "...", link: "https://..." }]
-                       (tutto facoltativo tranne nome; senza link si apre Apple Maps cercando "nome + città"; le opzioni dei filtri compaiono da sole).
-                       Facoltativi: citta: "Pisa", invito: "Dove ceniamo...?", categorie: ["Pizza",...] e zone: ["Centro",...] (suggerimenti nei campi),
+   gioco: "posti"    → lista interattiva di posti (es. dove cenare a Pisa) con FILTRI. Mentre si scelgono il contatore dei posti che corrispondono si
+                       aggiorna subito, e "Scegli a caso tra questi N" ne estrae uno tra quelli. Filtri: stato (da provare / provati / preferiti),
+                       tipo di cucina, prezzo, budget a testa, zona, atmosfera, tipo di serata, pratico, particolarità ✨, aperto quando (giorni,
+                       pranzo/cena, fino a tardi), ultima volta che ci siete stati e voto. Fra i valori di prezzo/tipo/zona/budget basta uno
+                       (pizza O pesce); atmosfera, serata, pratico, particolarità, giorni e pasti devono esserci tutti (romantico E all'aperto).
+                       Si segna "provato" (con data, quante volte, voto a cuori e nota), si apre la mappa; dal telefono si aggiungono altri posti.
+                       Posti fissi (tutto facoltativo tranne nome; le opzioni dei filtri compaiono da sole dai valori che scrivi):
+                         { nome: "...", tipo: "Pizza", zona: "Centro", prezzo: "€€", budget: 25 (euro a testa: se manca il prezzo lo ricava),
+                           atmosfera: ["romantico","all'aperto"], serata: ["veloce","aperitivo"], pratico: ["serve prenotare","comodo a piedi"],
+                           particolare: ["eventi","musica dal vivo"],   // cose speciali: serate a tema, eventi, ecc.
+                           chiuso: ["lunedì"], pasti: ["pranzo","cena"] (se manca: solo cena), tardi: true (cucina aperta fino a tardi),
+                           nota: "...", link: "https://..." (senza link si apre Apple Maps cercando "nome + città") }
+                       Facoltativi: citta: "Pisa", invito: "Dove ceniamo...?", categorie: [...] e zone: [...] (suggerimenti nei campi),
+                       suggerimenti: { atmosfera: [...], serata: [...], pratico: [...], particolare: [...] } (chip suggeriti nel modulo),
                        vuoto: "testo quando la lista è vuota"
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
@@ -294,7 +300,8 @@ const GIORNI = [
     zone: ["Centro", "Lungarno", "Piazza dei Miracoli", "Stazione", "Fuori città"],
     posti: [
       // I posti si aggiungono qui con calma, dopo la ricerca. Esempio:
-      // { nome: "Nome del locale", tipo: "Cucina toscana", prezzo: "€€", zona: "Centro", tag: ["romantico", "all'aperto"], nota: "cosa vogliamo provare" },
+      // { nome: "Nome del locale", tipo: "Cucina toscana", zona: "Centro", budget: 30, atmosfera: ["romantico"], serata: ["serata lunga"],
+      //   pratico: ["serve prenotare"], particolare: ["serate a tema"], chiuso: ["lunedì"], nota: "cosa vogliamo provare" },
     ] },
   { giorno: 8, titolo: "" },
   { giorno: 9, titolo: "" },

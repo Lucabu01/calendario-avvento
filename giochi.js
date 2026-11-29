@@ -2135,25 +2135,51 @@ const AV = (() => {
   }
 
   /* --------------------------------------------------------------- POSTI (lista interattiva) */
-  // Lista di posti dove andare (es. a cena) con FILTRI: tipo, prezzo, zona, caratteristiche, stato e voto. Mentre si scelgono i filtri
-  // il contatore dei posti che corrispondono si aggiorna subito; poi "Scegli a caso" ne estrae uno tra quelli. Si segna "provato" con
-  // un voto a cuori e una nota, si mettono i preferiti, si apre la mappa. Si possono aggiungere nuovi posti (restano sul telefono).
-  // I posti "fissi" si scrivono in contenuti.js: posti: [{ nome, tipo, prezzo, zona, tag: [..], nota, link }].
+  // Lista di posti dove andare (es. a cena) con FILTRI: tipo di cucina, prezzo, budget a testa, zona, atmosfera, tipo di serata, cose pratiche,
+  // particolarità, giorni/pasti in cui è aperto, ultima volta che ci siete stati, stato e voto. Mentre si scelgono i filtri il contatore dei
+  // posti che corrispondono si aggiorna subito; poi "Scegli a caso" ne estrae uno tra quelli. Si segna "provato" (con data, voto a cuori e
+  // nota), si mettono i preferiti, si apre la mappa. Si possono aggiungere nuovi posti (restano sul telefono). I posti "fissi" si scrivono in
+  // contenuti.js (vedi la guida in cima a quel file).
   function posti(cfg) {
+    const GIORNI = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
+    const senzaAccenti = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const giornoDa = t => GIORNI.find(g => senzaAccenti(g).startsWith(senzaAccenti(t).slice(0, 3)));
     const maiusc = t => (t || '').trim().replace(/^./, c => c.toUpperCase());
-    const norm = p => ({ ...p, tipo: maiusc(p.tipo), zona: maiusc(p.zona), tag: (Array.isArray(p.tag) ? p.tag : []).map(t => t.trim().toLowerCase()).filter(Boolean) });
+    const elenco = v => (Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : []).map(t => String(t).trim().toLowerCase()).filter(Boolean);
+    const fascePrezzo = b => b <= 20 ? '€' : b <= 40 ? '€€' : '€€€';
+    const norm = p => {
+      const budget = Number(p.budget) > 0 ? Math.round(Number(p.budget)) : null, pasti = elenco(p.pasti);
+      return { ...p, tipo: maiusc(p.tipo), zona: maiusc(p.zona), budget, prezzo: p.prezzo || (budget ? fascePrezzo(budget) : ''),
+        atmosfera: elenco(p.atmosfera), serata: elenco(p.serata), pratico: elenco(p.pratico), particolare: elenco(p.particolare),
+        chiuso: elenco(p.chiuso).map(giornoDa).filter(Boolean), pasti: pasti.length ? pasti : ['cena'], tardi: !!p.tardi };
+    };
+    const GRUPPI = [['atmosfera', 'Atmosfera'], ['serata', 'Tipo di serata'], ['pratico', 'Pratico'], ['particolare', 'Particolarità ✨']];
+    const SUGG = {
+      atmosfera: ['romantico', 'tranquillo', 'vivace', 'informale', 'elegante', 'all\'aperto', 'con vista', 'occasione speciale'],
+      serata: ['veloce', 'serata lunga', 'dopocena', 'aperitivo', 'tra amici'],
+      pratico: ['serve prenotare', 'senza prenotazione', 'comodo a piedi', 'parcheggio vicino', 'accetta carte', 'ammette cani'],
+      particolare: ['eventi', 'musica dal vivo', 'serate a tema', 'menu degustazione', 'vegetariano', 'senza glutine'],
+      ...(cfg.suggerimenti || {})
+    };
+    const FASCE_BUDGET = [['b15', 'fino a 15 €', b => b <= 15], ['b25', '15–25 €', b => b > 15 && b <= 25], ['b40', '25–40 €', b => b > 25 && b <= 40], ['b99', 'oltre 40 €', b => b > 40]];
+    const ULTIMA = [['', 'Qualsiasi'], ['mai', 'Mai provato'], ['mese', 'Negli ultimi 30 giorni'], ['oltre30', 'Più di 30 giorni fa'], ['oltre90', 'Più di 90 giorni fa'], ['dimenticato', 'Mai o da più di 90 giorni']];
+    const GG = 86400000;
+
     const base = (Array.isArray(cfg.posti) ? cfg.posti : []).map((p, i) => norm({ ...p, id: p.id || 'b' + i }));
     const CH = 'calendario-avvento:posti:' + (cfg.id || 'lista');
     const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(CH + k) || 'null') || def; } catch (e) { return def; } };
     const salva = (k, v) => { try { localStorage.setItem(CH + k, JSON.stringify(v)); } catch (e) { /* ignora */ } };
-    let stato = leggi(':stato', {});                          // id -> { p: provato, v: voto 1-5, f: preferito, n: nota }
+    let stato = leggi(':stato', {});                          // id -> { p: provato, d: data ultima volta, c: quante volte, v: voto 1-5, f: preferito, n: nota }
     let extra = leggi(':extra', []).map(norm);
-    const F = { stato: 'tutti', voto: 0, prezzi: new Set(), tipi: new Set(), zone: new Set(), tag: new Set() };
-    let timer = 0, gira = false;
+    const nuovoF = () => ({ stato: 'tutti', voto: 0, ultima: '', prezzi: new Set(), budget: new Set(), tipi: new Set(), zone: new Set(), giorni: new Set(), pasti: new Set(), tardi: false,
+      atmosfera: new Set(), serata: new Set(), pratico: new Set(), particolare: new Set() });
+    const F = nuovoF();
+    let timer = 0, gira = false, altriAperto = false;
     inPulizia(() => clearTimeout(timer));
     const tutti = () => [...base, ...extra];
     const st = id => stato[id] || (stato[id] = {});
     const citta = cfg.citta || '';
+    const oggi = GIORNI[(new Date().getDay() + 6) % 7];
 
     const radice = el('div', { class: 'posti' });
     const sorte = el('div', { class: 'posti-sorte' }); sorte.hidden = true;
@@ -2163,63 +2189,90 @@ const AV = (() => {
     const lista = el('div', { class: 'posti-lista' });
     const mappa = p => p.link || `https://maps.apple.com/?q=${encodeURIComponent((p.nome + ' ' + citta).trim())}`;
 
-    // Un posto corrisponde se: (fra i valori di uno stesso gruppo basta UNO) e (tutti i gruppi scelti sono soddisfatti);
-    // per le caratteristiche invece devono esserci TUTTE quelle scelte.
+    // Un posto corrisponde se tutti i gruppi di filtri scelti sono soddisfatti. Dentro un gruppo "a scelta" (prezzo, tipo, zona, budget)
+    // basta UNO dei valori; dentro i gruppi di caratteristiche (atmosfera, serata, pratico, particolarità, giorni, pasti) devono esserci TUTTI.
     const corrisponde = p => {
       const s = stato[p.id] || {};
       if (F.stato === 'daprovare' && s.p) return false;
       if (F.stato === 'provati' && !s.p) return false;
       if (F.stato === 'preferiti' && !s.f) return false;
       if (F.voto && (s.v || 0) < F.voto) return false;
+      if (F.ultima) {
+        const eta = s.p ? (Date.now() - (s.d || Date.now())) / GG : null;
+        const ok = { mai: !s.p, mese: s.p && eta <= 30, oltre30: s.p && eta > 30, oltre90: s.p && eta > 90, dimenticato: !s.p || eta > 90 }[F.ultima];
+        if (!ok) return false;
+      }
       if (F.prezzi.size && !F.prezzi.has(p.prezzo || '')) return false;
+      if (F.budget.size && !(p.budget && FASCE_BUDGET.some(([k, , t]) => F.budget.has(k) && t(p.budget)))) return false;
       if (F.tipi.size && !F.tipi.has(p.tipo || '')) return false;
       if (F.zone.size && !F.zone.has(p.zona || '')) return false;
-      for (const t of F.tag) if (!p.tag.includes(t)) return false;
+      for (const [g] of GRUPPI) for (const t of F[g]) if (!p[g].includes(t)) return false;
+      for (const g of F.giorni) if (p.chiuso.includes(g)) return false;
+      for (const x of F.pasti) if (!p.pasti.includes(x)) return false;
+      if (F.tardi && !p.tardi) return false;
       return true;
     };
     const visibili = () => tutti().filter(corrisponde);
-    const filtriAttivi = () => (F.stato !== 'tutti') + (F.voto > 0) + F.prezzi.size + F.tipi.size + F.zone.size + F.tag.size;
+    const nAttivi = () => (F.stato !== 'tutti') + (F.voto > 0) + (F.ultima ? 1 : 0) + (F.tardi ? 1 : 0)
+      + ['prezzi', 'budget', 'tipi', 'zone', 'giorni', 'pasti', ...GRUPPI.map(g => g[0])].reduce((a, k) => a + F[k].size, 0);
 
     const chip = (testo, attivo, onclick, conteggio) => el('button', { class: 'posti-chip' + (attivo ? ' attivo' : ''), type: 'button', onclick },
       testo, conteggio != null ? el('span', { class: 'posti-chip-n', testo: String(conteggio) }) : null);
     const gruppo = (titolo, ...chips) => el('div', { class: 'posti-gruppo' }, el('div', { class: 'posti-gruppo-t', testo: titolo }), el('div', { class: 'posti-chip-riga' }, chips));
     const multi = (insieme, valore) => () => { if (insieme.has(valore)) insieme.delete(valore); else insieme.add(valore); disegna(); };
-    const opzioni = (campo, estrai) => {                      // valori presenti nei posti, con quanti posti li hanno
+    const conta = estrai => {                                 // valori presenti nei posti, con quanti posti li hanno
       const m = new Map();
       for (const p of tutti()) for (const v of estrai(p)) if (v) m.set(v, (m.get(v) || 0) + 1);
       return [...m.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'it'));
     };
 
     function disegna() {
-      const T = tutti(), V = visibili(), n = V.length;
+      const T = tutti(), V = visibili(), n = V.length, att = nAttivi();
       // --- il contatore dei "match" e il bottone per tirare a sorte ---
       match.replaceChildren(el('span', { class: 'posti-match-n', testo: String(n) }),
-        el('span', { testo: T.length ? (n === 1 ? ' posto corrisponde' : ' posti corrispondono') + (filtriAttivi() ? '' : ' (nessun filtro)') : ' posti nella lista' }));
+        el('span', { testo: T.length ? (n === 1 ? ' posto corrisponde' : ' posti corrispondono') + (att ? '' : ' (nessun filtro)') : ' posti nella lista' }));
       match.classList.toggle('zero', T.length > 0 && n === 0);
       bSorte.textContent = n > 1 ? `🎲 Scegli a caso tra questi ${n}` : (n === 1 ? '🎲 Scegli (ce n\'è uno solo!)' : '🎲 Scegli a caso');
       bSorte.disabled = n === 0 || gira;
-      // --- filtri ---
+      // --- filtri principali ---
       const gr = [];
       gr.push(gruppo('Stato', ...[['tutti', 'Tutti'], ['daprovare', 'Da provare'], ['provati', 'Provati'], ['preferiti', '❤️ Preferiti']].map(([k, t]) => chip(t, F.stato === k, () => { F.stato = k; disegna(); }))));
-      const prezzi = opzioni('prezzo', p => [p.prezzo]).sort((a, b) => a[0].length - b[0].length);
-      if (prezzi.length) gr.push(gruppo('Prezzo', ...prezzi.map(([v, k]) => chip(v, F.prezzi.has(v), multi(F.prezzi, v), k))));
-      const tipi = opzioni('tipo', p => [p.tipo]);
+      const tipi = conta(p => [p.tipo]);
       if (tipi.length) gr.push(gruppo('Tipo di cucina', ...tipi.map(([v, k]) => chip(v, F.tipi.has(v), multi(F.tipi, v), k))));
-      const zone = opzioni('zona', p => [p.zona]);
+      const prezzi = conta(p => [p.prezzo]).sort((a, b) => a[0].length - b[0].length);
+      if (prezzi.length) gr.push(gruppo('Prezzo', ...prezzi.map(([v, k]) => chip(v, F.prezzi.has(v), multi(F.prezzi, v), k))));
+      const fasce = FASCE_BUDGET.map(([k, t, f]) => [k, t, tutti().filter(p => p.budget && f(p.budget)).length]).filter(x => x[2]);
+      if (fasce.length) gr.push(gruppo('Budget a testa', ...fasce.map(([k, t, c]) => chip(t, F.budget.has(k), multi(F.budget, k), c))));
+      const zone = conta(p => [p.zona]);
       if (zone.length) gr.push(gruppo('Zona', ...zone.map(([v, k]) => chip(v, F.zone.has(v), multi(F.zone, v), k))));
-      const tag = opzioni('tag', p => p.tag);
-      if (tag.length) gr.push(gruppo('Caratteristiche (devono esserci tutte)', ...tag.map(([v, k]) => chip(v, F.tag.has(v), multi(F.tag, v), k))));
-      if (T.some(p => (stato[p.id] || {}).p)) gr.push(gruppo('Voto', ...[[0, 'Qualsiasi'], [3, '3+ ❤️'], [4, '4+ ❤️'], [5, '5 ❤️']].map(([k, t]) => chip(t, F.voto === k, () => { F.voto = k; disegna(); }))));
+      // --- altri filtri (in un riquadro che si apre) ---
+      const altri = [];
+      for (const [g, titolo] of GRUPPI) {
+        const o = conta(p => p[g]);
+        if (o.length) altri.push(gruppo(titolo + ' (devono esserci tutte)', ...o.map(([v, k]) => chip(v, F[g].has(v), multi(F[g], v), k))));
+      }
+      if (T.length) {
+        altri.push(gruppo('Aperto quando',
+          chip('Oggi (' + oggi + ')', F.giorni.has(oggi), multi(F.giorni, oggi)),
+          ...GIORNI.filter(g => g !== oggi).map(g => chip(g.slice(0, 3), F.giorni.has(g), multi(F.giorni, g))),
+          chip('Pranzo', F.pasti.has('pranzo'), multi(F.pasti, 'pranzo')), chip('Cena', F.pasti.has('cena'), multi(F.pasti, 'cena')),
+          chip('Cucina fino a tardi', F.tardi, () => { F.tardi = !F.tardi; disegna(); })));
+        altri.push(gruppo('Ultima volta', ...ULTIMA.map(([k, t]) => chip(t, F.ultima === k, () => { F.ultima = k; disegna(); }))));
+      }
+      if (T.some(p => (stato[p.id] || {}).p)) altri.push(gruppo('Voto', ...[[0, 'Qualsiasi'], [3, '3+ ❤️'], [4, '4+ ❤️'], [5, '5 ❤️']].map(([k, t]) => chip(t, F.voto === k, () => { F.voto = k; disegna(); }))));
+      const dett = el('details', { class: 'posti-altri' }, el('summary', { testo: 'Altri filtri' }), ...altri);
+      dett.open = altriAperto; dett.addEventListener('toggle', () => { altriAperto = dett.open; });
       const reset = el('button', { class: 'posti-togli', type: 'button', testo: 'Azzera i filtri' });
-      reset.hidden = !filtriAttivi();
-      reset.addEventListener('click', () => { F.stato = 'tutti'; F.voto = 0; F.prezzi.clear(); F.tipi.clear(); F.zone.clear(); F.tag.clear(); disegna(); });
-      pannello.replaceChildren(el('summary', { testo: filtriAttivi() ? `Filtri (${filtriAttivi()} attivi)` : 'Filtri' }), ...gr, el('div', { style: 'text-align:right' }, reset));
+      reset.hidden = !att;
+      reset.addEventListener('click', () => { Object.assign(F, nuovoF()); disegna(); });
+      pannello.replaceChildren(el('summary', { testo: att ? `Filtri (${att} attivi)` : 'Filtri' }), ...gr, altri.length ? dett : null, el('div', { style: 'text-align:right' }, reset));
       // --- elenco dei posti che corrispondono ---
       if (!T.length) { lista.replaceChildren(el('p', { class: 'posti-vuoto', testo: cfg.vuoto || 'La lista è ancora vuota: aggiungete il primo posto con il modulo qui sotto. 🍽️' })); return; }
       if (!n) { lista.replaceChildren(el('p', { class: 'posti-vuoto', testo: 'Nessun posto con questi filtri: provate a toglierne qualcuno.' })); return; }
       lista.replaceChildren(...V.map(scheda));
     }
 
+    const quando = ms => new Date(ms).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
     function scheda(p) {
       const s = stato[p.id] || {};
       const aggiorna = () => { salva(':stato', stato); disegna(); };
@@ -2231,7 +2284,11 @@ const AV = (() => {
       const nota = el('input', { class: 'estr-campo posti-nota-campo', type: 'text', maxlength: '120', placeholder: 'Com\'era? (una nota per voi)', value: s.n || '' });
       nota.addEventListener('change', () => { st(p.id).n = nota.value.trim(); salva(':stato', stato); });
       const bProvato = el('button', { class: 'bottone secondario piccolo', type: 'button', testo: s.p ? '↩︎ Da provare' : '✅ Provato' });
-      bProvato.addEventListener('click', () => { st(p.id).p = !s.p; if (st(p.id).p) festa(); aggiorna(); });
+      bProvato.addEventListener('click', () => {
+        const x = st(p.id);
+        if (x.p) { x.p = false; delete x.d; delete x.c; } else { x.p = true; x.d = Date.now(); x.c = 1; festa(); }
+        aggiorna();
+      });
       const bPref = el('button', { class: 'posti-pref', type: 'button', 'aria-label': 'Preferito', testo: s.f ? '❤️' : '🤍' });
       bPref.addEventListener('click', () => { st(p.id).f = !s.f; aggiorna(); });
       const azioni = el('div', { class: 'posti-azioni' },
@@ -2241,12 +2298,24 @@ const AV = (() => {
         x.addEventListener('click', () => { if (!confirm('Togliere "' + p.nome + '" dalla lista?')) return; extra = extra.filter(q => q !== p); delete stato[p.id]; salva(':extra', extra); salva(':stato', stato); disegna(); });
         azioni.append(x);
       }
+      let diario = null;
+      if (s.p) {
+        const bTornati = el('button', { class: 'posti-togli', type: 'button', testo: '🔁 Ci siamo tornati' });
+        bTornati.addEventListener('click', () => { const x = st(p.id); x.d = Date.now(); x.c = (x.c || 1) + 1; aggiorna(); });
+        diario = el('div', { class: 'posti-diario' },
+          el('div', { class: 'posti-visite' }, el('span', { testo: `Ultima volta: ${quando(s.d || Date.now())} · ${s.c || 1} ${(s.c || 1) === 1 ? 'volta' : 'volte'}` }), bTornati),
+          cuori, nota);
+      }
+      const etichette = [p.tipo, p.zona ? '📍 ' + p.zona : '', p.budget ? `~${p.budget} €` : '',
+        ...p.atmosfera, ...p.serata, ...p.pratico].filter(Boolean).map(t => el('span', { class: 'posti-tipo', testo: t }));
+      for (const t of p.particolare) etichette.push(el('span', { class: 'posti-tipo posti-part', testo: '✨ ' + t }));
+      const orari = [p.chiuso.length ? 'chiuso: ' + p.chiuso.map(g => g.slice(0, 3)).join(', ') : '', p.pasti.length ? p.pasti.join(' e ') : '', p.tardi ? 'fino a tardi' : ''].filter(Boolean).join(' · ');
       return el('article', { class: 'posti-scheda' + (s.p ? ' provato' : ''), 'data-id': p.id },
         el('div', { class: 'posti-testa' }, el('h3', { testo: p.nome }), p.prezzo ? el('span', { class: 'posti-prezzo', testo: p.prezzo }) : null),
-        el('div', { class: 'posti-etichette' }, [p.tipo, p.zona ? '📍 ' + p.zona : '', ...p.tag].filter(Boolean).map(t => el('span', { class: 'posti-tipo', testo: t }))),
+        el('div', { class: 'posti-etichette' }, etichette),
+        orari ? el('p', { class: 'posti-orari', testo: '🕐 ' + orari }) : null,
         p.nota ? el('p', { class: 'posti-nota', testo: p.nota }) : null,
-        azioni,
-        s.p ? el('div', { class: 'posti-diario' }, cuori, nota) : null);
+        azioni, diario);
     }
 
     function scegli() {
@@ -2275,25 +2344,49 @@ const AV = (() => {
     /* ---------- aggiungere un posto ---------- */
     const id = cfg.id || 'lista';
     const listaDati = (nome, valori) => el('datalist', { id: `posti-${nome}-${id}` }, [...new Set(valori.filter(Boolean))].map(t => el('option', { value: t })));
-    const fNome = el('input', { class: 'estr-campo', type: 'text', maxlength: '60', placeholder: 'Nome del posto', 'aria-label': 'Nome del posto' });
-    const fTipo = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: 'Tipo di cucina (pizza, pesce…)', list: `posti-tipi-${id}`, 'aria-label': 'Tipo' });
-    const fZona = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: 'Zona (centro, Lungarno…)', list: `posti-zone-${id}`, 'aria-label': 'Zona' });
-    const fPrezzo = el('select', { class: 'estr-campo', 'aria-label': 'Prezzo' }, [['', 'Prezzo'], ['€', '€ (economico)'], ['€€', '€€ (medio)'], ['€€€', '€€€ (caro)']].map(([v, t]) => el('option', { value: v, testo: t })));
-    const fTag = el('input', { class: 'estr-campo', type: 'text', maxlength: '80', placeholder: 'Caratteristiche, separate da virgola (romantico, veloce, all\'aperto…)', 'aria-label': 'Caratteristiche' });
-    const fNota = el('input', { class: 'estr-campo', type: 'text', maxlength: '120', placeholder: 'Nota (facoltativa)', 'aria-label': 'Nota' });
+    const campo = (ph, extraAttr = {}) => el('input', { class: 'estr-campo', type: 'text', maxlength: '60', placeholder: ph, 'aria-label': ph, ...extraAttr });
+    const fNome = campo('Nome del posto'), fTipo = campo('Tipo di cucina (pizza, pesce…)', { list: `posti-tipi-${id}` }), fZona = campo('Zona (centro, Lungarno…)', { list: `posti-zone-${id}` });
+    const fPrezzo = el('select', { class: 'estr-campo', 'aria-label': 'Prezzo' }, [['', 'Prezzo (€ € €)'], ['€', '€ (economico)'], ['€€', '€€ (medio)'], ['€€€', '€€€ (caro)']].map(([v, t]) => el('option', { value: v, testo: t })));
+    const fBudget = campo('Budget a testa in € (es. 25)', { type: 'number', inputmode: 'numeric', min: '0', max: '500' });
+    const fNota = campo('Nota (facoltativa)', { maxlength: '120' });
+    const selettore = suggeriti => {                           // chip da toccare + un campo per aggiungerne di nuovi
+      const sel = new Set(), riga = el('div', { class: 'posti-chip-riga', style: 'justify-content:flex-start' });
+      const nuovo = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: '+ altro (poi Invio)' });
+      const ridisegna = () => riga.replaceChildren(...[...new Set([...suggeriti, ...sel])].map(v => chip(v, sel.has(v), () => { if (sel.has(v)) sel.delete(v); else sel.add(v); ridisegna(); })));
+      nuovo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = nuovo.value.trim().toLowerCase(); if (v) { sel.add(v); nuovo.value = ''; ridisegna(); } } });
+      ridisegna();
+      return { el: el('div', {}, riga, nuovo), valori: () => { const v = nuovo.value.trim().toLowerCase(); if (v) sel.add(v); return [...sel]; }, azzera: () => { sel.clear(); nuovo.value = ''; ridisegna(); } };
+    };
+    const sTag = Object.fromEntries(GRUPPI.map(([g]) => [g, selettore(SUGG[g] || [])]));
+    const giorniChiuso = new Set(), pastiOk = new Set(['cena']); let tardiOk = false;
+    const riga = (titolo, ...figli) => el('div', { class: 'posti-gruppo' }, el('div', { class: 'posti-gruppo-t', testo: titolo }), ...figli);
+    const rigaGiorni = el('div', { class: 'posti-chip-riga', style: 'justify-content:flex-start' });
+    const ridisegnaOrari = () => rigaGiorni.replaceChildren(...GIORNI.map(g => chip(g.slice(0, 3), giorniChiuso.has(g), () => { if (giorniChiuso.has(g)) giorniChiuso.delete(g); else giorniChiuso.add(g); ridisegnaOrari(); })),
+      chip('pranzo', pastiOk.has('pranzo'), () => { if (pastiOk.has('pranzo')) pastiOk.delete('pranzo'); else pastiOk.add('pranzo'); ridisegnaOrari(); }),
+      chip('cena', pastiOk.has('cena'), () => { if (pastiOk.has('cena')) pastiOk.delete('cena'); else pastiOk.add('cena'); ridisegnaOrari(); }),
+      chip('fino a tardi', tardiOk, () => { tardiOk = !tardiOk; ridisegnaOrari(); }));
+    ridisegnaOrari();
     const dati = el('span', {});
     const aggiornaDati = () => dati.replaceChildren(listaDati('tipi', [...(cfg.categorie || []), ...tutti().map(p => p.tipo)]), listaDati('zone', [...(cfg.zone || []), ...tutti().map(p => p.zona)]));
     const bAgg = el('button', { class: 'bottone', type: 'button', testo: '+ Aggiungi alla lista' });
     function aggiungi() {
       const nome = fNome.value.trim(); if (!nome) { fNome.focus(); return; }
-      extra.push(norm({ id: 'u' + Date.now(), nome, tipo: fTipo.value, zona: fZona.value, prezzo: fPrezzo.value, tag: fTag.value.split(','), nota: fNota.value.trim() }));
-      salva(':extra', extra); fNome.value = fTipo.value = fZona.value = fTag.value = fNota.value = ''; fPrezzo.value = '';
+      const nuovo = { id: 'u' + Date.now(), nome, tipo: fTipo.value, zona: fZona.value, prezzo: fPrezzo.value, budget: fBudget.value, nota: fNota.value.trim(),
+        chiuso: [...giorniChiuso], pasti: [...pastiOk], tardi: tardiOk };
+      for (const [g] of GRUPPI) nuovo[g] = sTag[g].valori();
+      extra.push(norm(nuovo)); salva(':extra', extra);
+      fNome.value = fTipo.value = fZona.value = fBudget.value = fNota.value = ''; fPrezzo.value = '';
+      for (const [g] of GRUPPI) sTag[g].azzera();
+      giorniChiuso.clear(); pastiOk.clear(); pastiOk.add('cena'); tardiOk = false; ridisegnaOrari();
       aggiornaDati(); disegna();
     }
     bAgg.addEventListener('click', aggiungi);
     fNome.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungi(); } });
+    const dettagliExtra = el('details', { class: 'posti-altri' }, el('summary', { testo: 'Altri dettagli (facoltativi)' }),
+      riga('Atmosfera', sTag.atmosfera.el), riga('Tipo di serata', sTag.serata.el), riga('Pratico', sTag.pratico.el), riga('Particolarità ✨ (eventi, serate speciali…)', sTag.particolare.el),
+      riga('Giorni di chiusura, pasti e orari', rigaGiorni));
     const modulo = el('details', { class: 'estr-dettagli posti-modulo' }, el('summary', { testo: '+ Aggiungi un posto' }),
-      el('div', { class: 'posti-campi' }, fNome, fTipo, fZona, fPrezzo, fTag, fNota, dati, bAgg));
+      el('div', { class: 'posti-campi' }, fNome, fTipo, fZona, fPrezzo, fBudget, fNota, dettagliExtra, dati, bAgg));
 
     aggiornaDati();
     // contatore e bottone restano in alto (sticky) mentre si scorrono e si toccano i filtri, così si vede sempre quanti sono i "match"
