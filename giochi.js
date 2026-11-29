@@ -2055,20 +2055,18 @@ const AV = (() => {
     function tira() {
       const pool = disponibili(); if (!pool.length || gira) return;
       const scelta = pool[Math.floor(Math.random() * pool.length)];
-      gira = true; bTira.hidden = true; bFatta.hidden = true; bPagina.hidden = true; nota.textContent = ''; carta.classList.add('gira');
-      const passi = 16 + Math.floor(Math.random() * 5);              // il cambio di scritta è un effetto breve e voluto: resta anche con "riduci movimento"
-      let k = 0;
-      const prossimo = () => {
-        if (k >= passi) {                                    // arrivato: si ferma sulla voce estratta
-          mostraVoce(scelta); corrente = scelta; gira = false; carta.classList.remove('gira'); carta.classList.add('estratta');
-          setTimeout(() => carta.classList.remove('estratta'), 700);
-          bFatta.hidden = false; aggiorna(); festa(); return;
-        }
-        const casuale = pool[Math.floor(Math.random() * pool.length)];
-        icona.textContent = casuale.icona || '⭐'; titolo.textContent = casuale.testo;
-        k++; timer = setTimeout(prossimo, 55 + Math.pow(k / passi, 2.2) * 330);   // rallenta man mano
-      };
-      prossimo();
+      // Mentre "estrae" non si vede nessuna opzione: solo un dado che si scuote, poi la sorpresa
+      gira = true; bTira.hidden = true; bFatta.hidden = true; bPagina.hidden = true;
+      icona.textContent = '🎲'; titolo.textContent = 'Estraggo'; nota.textContent = ''; carta.classList.add('gira', 'scuote');
+      let punti = 0;
+      const pausa = setInterval(() => { punti = (punti + 1) % 4; titolo.textContent = 'Estraggo' + '.'.repeat(punti); }, 280);
+      timer = setTimeout(() => {
+        clearInterval(pausa);
+        mostraVoce(scelta); corrente = scelta; gira = false; carta.classList.remove('gira', 'scuote'); carta.classList.add('estratta');
+        setTimeout(() => carta.classList.remove('estratta'), 700);
+        bFatta.hidden = false; aggiorna(); festa();
+      }, 1700 + Math.random() * 500);
+      inPulizia(() => clearInterval(pausa));
     }
     function aggiungiIdea() {
       let t = campo.value.trim(); if (!t) return;

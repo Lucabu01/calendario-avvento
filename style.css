@@ -445,3 +445,8 @@ div.media svg { display: block; width: 100%; height: auto; }
 .pag-consiglio { background: rgba(212, 169, 74, .2); border-radius: 12px; padding: 10px 12px; margin: 14px 0 0; line-height: 1.35; }
 .pag, .pag * { text-align: left; }
 .pag-ing > span:last-child { flex: 1; min-width: 0; }
+
+/* tiro a sorte: il dado si scuote senza mostrare le opzioni */
+.estr-carta.scuote .estr-icona { animation: estr-scuoti .45s ease-in-out infinite; }
+@keyframes estr-scuoti { 0%, 100% { transform: rotate(-14deg) translateX(-4px); } 50% { transform: rotate(14deg) translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .estr-carta.scuote .estr-icona { animation: estr-pulsa .9s ease-in-out infinite; } @keyframes estr-pulsa { 50% { opacity: .35; } } }
