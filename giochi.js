@@ -2149,7 +2149,8 @@ const AV = (() => {
     const fascePrezzo = b => b <= 20 ? '€' : b <= 40 ? '€€' : '€€€';
     const norm = p => {
       const budget = Number(p.budget) > 0 ? Math.round(Number(p.budget)) : null, pasti = elenco(p.pasti);
-      return { ...p, tipo: maiusc(p.tipo), zona: maiusc(p.zona), budget, prezzo: p.prezzo || (budget ? fascePrezzo(budget) : ''),
+      const tipo = (Array.isArray(p.tipo) ? p.tipo : [p.tipo]).map(maiusc).filter(Boolean);      // un posto può avere più tipi (pizza e pesce)
+      return { ...p, tipo, zona: maiusc(p.zona), budget, prezzo: p.prezzo || (budget ? fascePrezzo(budget) : ''),
         atmosfera: elenco(p.atmosfera), serata: elenco(p.serata), pratico: elenco(p.pratico), particolare: elenco(p.particolare),
         chiuso: elenco(p.chiuso).map(giornoDa).filter(Boolean), pasti: pasti.length ? pasti : ['cena'], tardi: !!p.tardi };
     };
@@ -2204,7 +2205,7 @@ const AV = (() => {
       }
       if (F.prezzi.size && !F.prezzi.has(p.prezzo || '')) return false;
       if (F.budget.size && !(p.budget && FASCE_BUDGET.some(([k, , t]) => F.budget.has(k) && t(p.budget)))) return false;
-      if (F.tipi.size && !F.tipi.has(p.tipo || '')) return false;
+      if (F.tipi.size && !p.tipo.some(t => F.tipi.has(t))) return false;
       if (F.zone.size && !F.zone.has(p.zona || '')) return false;
       for (const [g] of GRUPPI) for (const t of F[g]) if (!p[g].includes(t)) return false;
       for (const g of F.giorni) if (p.chiuso.includes(g)) return false;
@@ -2237,7 +2238,7 @@ const AV = (() => {
       // --- filtri principali ---
       const gr = [];
       gr.push(gruppo('Stato', ...[['tutti', 'Tutti'], ['daprovare', 'Da provare'], ['provati', 'Provati'], ['preferiti', '❤️ Preferiti']].map(([k, t]) => chip(t, F.stato === k, () => { F.stato = k; disegna(); }))));
-      const tipi = conta(p => [p.tipo]);
+      const tipi = conta(p => p.tipo);
       if (tipi.length) gr.push(gruppo('Tipo di cucina', ...tipi.map(([v, k]) => chip(v, F.tipi.has(v), multi(F.tipi, v), k))));
       const prezzi = conta(p => [p.prezzo]).sort((a, b) => a[0].length - b[0].length);
       if (prezzi.length) gr.push(gruppo('Prezzo', ...prezzi.map(([v, k]) => chip(v, F.prezzi.has(v), multi(F.prezzi, v), k))));
@@ -2306,10 +2307,10 @@ const AV = (() => {
           el('div', { class: 'posti-visite' }, el('span', { testo: `Ultima volta: ${quando(s.d || Date.now())} · ${s.c || 1} ${(s.c || 1) === 1 ? 'volta' : 'volte'}` }), bTornati),
           cuori, nota);
       }
-      const etichette = [p.tipo, p.zona ? '📍 ' + p.zona : '', p.budget ? `~${p.budget} €` : '',
+      const etichette = [...p.tipo, p.zona ? '📍 ' + p.zona : '', p.budget ? `~${p.budget} €` : '',
         ...p.atmosfera, ...p.serata, ...p.pratico].filter(Boolean).map(t => el('span', { class: 'posti-tipo', testo: t }));
       for (const t of p.particolare) etichette.push(el('span', { class: 'posti-tipo posti-part', testo: '✨ ' + t }));
-      const orari = [p.chiuso.length ? 'chiuso: ' + p.chiuso.map(g => g.slice(0, 3)).join(', ') : '', p.pasti.length ? p.pasti.join(' e ') : '', p.tardi ? 'fino a tardi' : ''].filter(Boolean).join(' · ');
+      const orari = p.orari ? String(p.orari) : [p.chiuso.length ? 'chiuso: ' + p.chiuso.map(g => g.slice(0, 3)).join(', ') : '', p.pasti.length ? p.pasti.join(' e ') : '', p.tardi ? 'fino a tardi' : ''].filter(Boolean).join(' · ');
       return el('article', { class: 'posti-scheda' + (s.p ? ' provato' : ''), 'data-id': p.id },
         el('div', { class: 'posti-testa' }, el('h3', { testo: p.nome }), p.prezzo ? el('span', { class: 'posti-prezzo', testo: p.prezzo }) : null),
         p.indirizzo ? el('p', { class: 'posti-orari', testo: '🏠 ' + p.indirizzo }) : null,
@@ -2332,7 +2333,7 @@ const AV = (() => {
         clearInterval(punti); gira = false; bSorte.disabled = false;
         sorte.className = 'posti-sorte estr-carta estratta';
         sorte.replaceChildren(el('div', { class: 'estr-icona', testo: '🍽️' }), el('div', { class: 'estr-titolo', testo: scelto.nome }),
-          el('div', { class: 'estr-nota', testo: [scelto.tipo, scelto.prezzo, scelto.zona].filter(Boolean).join(' · ') }),
+          el('div', { class: 'estr-nota', testo: [scelto.tipo.join(' / '), scelto.prezzo, scelto.zona].filter(Boolean).join(' · ') }),
           el('a', { class: 'bottone secondario piccolo', href: mappa(scelto), target: '_blank', rel: 'noopener', testo: '📍 Mappa' }));
         festa();
         const sc = lista.querySelector(`[data-id="${scelto.id}"]`); if (sc) { sc.classList.add('evidenza'); setTimeout(() => sc.classList.remove('evidenza'), 2500); }
