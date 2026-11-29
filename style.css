@@ -403,3 +403,21 @@ div.media svg { display: block; width: 100%; height: auto; }
 .albero-scritta { text-align: center; margin: 8px 0 0; white-space: pre-line; }
 
 .bottone.piccolo { font-size: .8rem; padding: 6px 12px; }
+
+/* ---- gioco "estrazione" (lista di cose da fare, si tira a sorte) ---- */
+.estr { text-align: center; }
+.estr-carta { background: #fffaf0; border: 2px solid var(--oro); border-radius: 16px; padding: 22px 14px; margin-bottom: 10px; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: transform .2s, box-shadow .2s; }
+.estr-carta.gira { box-shadow: 0 0 0 3px rgba(212, 169, 74, .35); }
+.estr-carta.estratta { animation: estr-pop .6s ease-out; }
+@keyframes estr-pop { 0% { transform: scale(.92); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.estr-icona { font-size: 3.2rem; line-height: 1; }
+.estr-titolo { font-family: var(--serif, Georgia, serif); font-size: 1.35rem; font-weight: 700; color: var(--rosso-scuro); line-height: 1.25; }
+.estr-nota { font-size: .95rem; color: #5a4a3a; min-height: 1em; }
+.estr-bottoni { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.estr-dettagli { text-align: left; margin-top: 14px; }
+.estr-dettagli summary { cursor: pointer; text-align: center; font-weight: 600; color: var(--rosso-scuro); }
+.estr-lista { list-style: none; padding: 0; margin: 10px 0 0; }
+.estr-lista li { padding: 9px 12px; border-radius: 10px; cursor: pointer; }
+.estr-lista li:nth-child(odd) { background: rgba(125, 18, 25, .06); }
+.estr-lista li.fatta { text-decoration: line-through; opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .estr-carta.estratta { animation: none; } }

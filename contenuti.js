@@ -50,6 +50,9 @@
                        Facoltativi: scritta: "testo sotto l'albero", suggerimento: "testo del suggerimento"
    gioco: "camino"   → camino acceso in ASCII art: il fuoco scoppietta; tieni premuto per ravvivarlo; bottone per il crepitio (audio).
                        Facoltativi: scritta: "...", suggerimento: "..."
+   gioco: "estrazione" → lista di cose da fare insieme: "Tira a sorte" ne estrae una a caso (con animazione); quelle fatte si segnano e non
+                       vengono più estratte. Voci: voci: [{ icona: "🏠", testo: "Casetta di pan di zenzero", nota: "(facoltativa)" }, ...]
+                       Facoltativo: invito: "Cosa facciamo?" (testo prima di tirare a sorte)
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -114,7 +117,20 @@ const GIORNI = [
   { giorno: 3, titolo: "", tipo: "gioco", gioco: "albero" },
   { giorno: 4, titolo: "", tipo: "gioco", gioco: "camino" },
   { giorno: 5, titolo: "" },
-  { giorno: 6, titolo: "" },
+  { giorno: 6, titolo: "", tipo: "gioco", gioco: "estrazione", invito: "Ci annoiamo? Tira a sorte!", voci: [
+    { icona: "🏠", testo: "Casetta di pan di zenzero" },
+    { icona: "🍪", testo: "Biscotti di Natale da decorare" },
+    { icona: "🍷", testo: "Vin brulé o punch analcolico" },
+    { icona: "🕯️", testo: "Candele da fare in casa" },
+    { icona: "🎨", testo: "Palline di Natale da dipingere" },
+    { icona: "💌", testo: "Biglietti di auguri fatti a mano" },
+    { icona: "✂️", testo: "Collage di cartoncini tagliati", nota: "forme irregolari di carta colorata, sovrapposte" },
+    { icona: "✨", testo: "Passeggiata a vedere le luminarie" },
+    { icona: "🧩", testo: "Puzzle guardando un film" },
+    { icona: "🎲", testo: "Gioco da tavolo o carte" },
+    { icona: "🎶", testo: "Playlist di Natale fatta in due", nota: "una canzone a testa, a turno" },
+    { icona: "📸", testo: "Fotografie finte da cartolina" }
+  ] },
   { giorno: 7, titolo: "" },
   { giorno: 8, titolo: "" },
   { giorno: 9, titolo: "" },

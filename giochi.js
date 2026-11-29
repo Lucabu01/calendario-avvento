@@ -1931,6 +1931,68 @@ const AV = (() => {
   // Qualsiasi foto: gioco: "ascii", foto: "media/qualcosa.jpg"
   const ascii = cfg => conFoto(cfg, cfg.foto || '', null);
 
+  /* ------------------------------------------------------------- ESTRAZIONE */
+  // Lista di cose da fare insieme: "Tira a sorte" ne estrae una a caso (con una piccola animazione). Quelle fatte si segnano
+  // e non vengono più estratte (la scelta resta salvata sul telefono). Le voci si scrivono in contenuti.js: voci: [{ icona, testo, nota }].
+  function estrazione(cfg) {
+    const voci = Array.isArray(cfg.voci) ? cfg.voci : [];
+    const CH = 'calendario-avvento:estrazione:' + (cfg.id || 'lista');
+    let fatte = new Set();
+    try { fatte = new Set(JSON.parse(localStorage.getItem(CH) || '[]')); } catch (e) { fatte = new Set(); }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify([...fatte])); } catch (e) { /* ignora */ } };
+    let corrente = -1, gira = false, timer = 0;
+    inPulizia(() => { clearTimeout(timer); });
+
+    const icona = el('div', { class: 'estr-icona', testo: '🎲' });
+    const titolo = el('div', { class: 'estr-titolo', testo: cfg.invito || 'Cosa facciamo?' });
+    const nota = el('div', { class: 'estr-nota' });
+    const carta = el('div', { class: 'estr-carta' }, icona, titolo, nota);
+    const resto = el('p', { class: 'gioco-info' });
+    const bTira = el('button', { class: 'bottone', type: 'button', testo: '🎲 Tira a sorte' });
+    const bFatta = el('button', { class: 'bottone secondario', type: 'button', testo: '✅ Fatta!' });
+    bFatta.hidden = true;
+    const bReset = el('button', { class: 'bottone secondario piccolo', type: 'button', testo: 'Ricomincia da capo' });
+    const elenco = el('ul', { class: 'estr-lista' });
+    const dettagli = el('details', { class: 'estr-dettagli' }, el('summary', { testo: 'Vedi tutta la lista' }), elenco);
+
+    const disponibili = () => voci.map((v, i) => i).filter(i => !fatte.has(i));
+    function mostraVoce(i) {
+      const v = voci[i]; icona.textContent = v.icona || '⭐'; titolo.textContent = v.testo; nota.textContent = v.nota || '';
+    }
+    function aggiorna() {
+      const n = disponibili().length;
+      resto.textContent = voci.length ? (n ? `Ne restano ${n} su ${voci.length}` : 'Le avete fatte tutte! 🎉') : 'La lista è ancora vuota.';
+      bTira.hidden = !n || gira; bReset.hidden = !fatte.size;
+      elenco.replaceChildren(...voci.map((v, i) => {
+        const li = el('li', { class: fatte.has(i) ? 'fatta' : '' }, el('span', { testo: (fatte.has(i) ? '✅ ' : (v.icona || '⭐') + ' ') + v.testo }));
+        li.addEventListener('click', () => { if (fatte.has(i)) fatte.delete(i); else fatte.add(i); salva(); if (corrente === i && fatte.has(i)) bFatta.hidden = true; aggiorna(); });
+        return li;
+      }));
+    }
+    function tira() {
+      const pool = disponibili(); if (!pool.length || gira) return;
+      const scelta = pool[Math.floor(Math.random() * pool.length)];
+      gira = true; bTira.hidden = true; bFatta.hidden = true; nota.textContent = ''; carta.classList.add('gira');
+      const passi = 16 + Math.floor(Math.random() * 5);              // il cambio di scritta è un effetto breve e voluto: resta anche con "riduci movimento"
+      let k = 0;
+      const prossimo = () => {
+        if (k >= passi) {                                    // arrivato: si ferma sulla voce estratta
+          mostraVoce(scelta); corrente = scelta; gira = false; carta.classList.remove('gira'); carta.classList.add('estratta');
+          setTimeout(() => carta.classList.remove('estratta'), 700);
+          bFatta.hidden = false; aggiorna(); festa(); return;
+        }
+        mostraVoce(pool[Math.floor(Math.random() * pool.length)]);
+        k++; timer = setTimeout(prossimo, 55 + Math.pow(k / passi, 2.2) * 330);   // rallenta man mano
+      };
+      prossimo();
+    }
+    bTira.addEventListener('click', tira);
+    bFatta.addEventListener('click', () => { if (corrente >= 0) { fatte.add(corrente); salva(); } bFatta.hidden = true; aggiorna(); });
+    bReset.addEventListener('click', () => { fatte = new Set(); salva(); corrente = -1; icona.textContent = '🎲'; titolo.textContent = cfg.invito || 'Cosa facciamo?'; nota.textContent = ''; bFatta.hidden = true; aggiorna(); });
+    aggiorna();
+    return el('div', { class: 'estr' }, carta, resto, el('div', { class: 'estr-bottoni' }, bTira, bFatta), dettagli, el('div', { style: 'text-align:center;margin-top:8px' }, bReset));
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -2165,5 +2227,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione } };
 })();
