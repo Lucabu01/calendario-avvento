@@ -2424,11 +2424,31 @@ const AV = (() => {
     const st = leggi();
     const salva = () => { try { localStorage.setItem(CH, JSON.stringify(st)); } catch (e) { /* ignora */ } };
 
-    /* ---------- la tavolata (sopra il gioco) ---------- */
-    const postiEl = fr.map(() => el('div', { class: 'tav-posto' }, el('div', { class: 'tav-faccia' }), el('div', { class: 'tav-nome' })));
+    /* ---------- la tavolata (sopra il gioco): tavolo tondo, piatti stilizzati, i fratelli seduti intorno ---------- */
+    const TW = 300, TH = 330, TCX = 150, TCY = 165;                                // misure del disegno (unità); il centro del tavolo
+    const ang = i => (-90 + i * 360 / N) * Math.PI / 180;
+    const piattiSvg = Array.from({ length: N }, (_, i) => {
+      const x = TCX + 52 * Math.cos(ang(i)), y = TCY + 52 * Math.sin(ang(i)), r = (ang(i) * 180 / Math.PI + 90).toFixed(1);
+      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})" class="tav-piatto" data-p="${i}">
+        <line x1="-23" y1="-9" x2="-23" y2="10" class="tav-posata"/><line x1="-26" y1="-9" x2="-26" y2="-2" class="tav-posata"/><line x1="-20" y1="-9" x2="-20" y2="-2" class="tav-posata"/>
+        <path d="M23 -9 Q28 0 23 10 Z" class="tav-posata tav-coltello"/>
+        <circle r="17" class="tav-fondo"/><circle r="11" class="tav-incavo"/></g>`;
+    }).join('');
+    const tavolaSvg = `<svg viewBox="0 0 ${TW} ${TH}" aria-hidden="true">
+      <defs><radialGradient id="tav-tela" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#d9363f"/><stop offset="1" stop-color="#8e1620"/></radialGradient></defs>
+      <circle cx="${TCX}" cy="${TCY}" r="82" class="tav-legno"/><circle cx="${TCX}" cy="${TCY}" r="76" fill="url(#tav-tela)"/>
+      <circle cx="${TCX}" cy="${TCY}" r="70" class="tav-bordo"/>
+      ${piattiSvg.replace(/translate\(([\d.]+) ([\d.]+)\)/g, (m, px, py) => `translate(${px} ${py})`)}
+      <text x="${TCX}" y="${TCY + 11}" text-anchor="middle" font-size="30">🎄</text></svg>`;
+    const postiEl = fr.map((_, i) => {
+      const x = TCX + 120 * Math.cos(ang(i)), y = TCY + 114 * Math.sin(ang(i));
+      return el('div', { class: 'tav-posto', style: `left:${(x / TW * 100).toFixed(2)}%;top:${(y / TH * 100).toFixed(2)}%` }, el('div', { class: 'tav-faccia' }), el('div', { class: 'tav-nome' }));
+    });
+    const tavola = el('div', { class: 'tav-tavola' }); tavola.innerHTML = tavolaSvg; tavola.append(...postiEl);
     function mostraPosto(i, nuovo) {
       const p = postiEl[i], fa = p.children[0], no = p.children[1], f = fr[i];
       p.classList.toggle('occupato', st.seduti[i]);
+      const piatto = tavola.querySelector(`[data-p="${i}"]`); if (piatto) piatto.classList.toggle('occupato', st.seduti[i]);
       fa.replaceChildren();
       if (st.seduti[i]) {
         if (f.ok) fa.append(el('img', { src: f.foto, alt: f.nome, draggable: 'false' })); else fa.textContent = f.emoji;
@@ -2438,7 +2458,6 @@ const AV = (() => {
       if (nuovo && !riduciMovimento) { p.classList.remove('nuovo'); void p.offsetWidth; p.classList.add('nuovo'); }
     }
     postiEl.forEach((_, i) => mostraPosto(i));
-    const tavola = el('div', { class: 'tav-tavola' }, el('div', { class: 'tav-posti' }, postiEl), el('div', { class: 'tav-piano', testo: '🕯️ 🍗 🎄 🍷 🕯️' }));
 
     const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Fondi due palline uguali per scoprire chi si siede a tavola!' });
     const righe = el('p', { class: 'cuori-record' });

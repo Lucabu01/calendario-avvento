@@ -505,19 +505,7 @@ div.media svg { display: block; width: 100%; height: auto; }
 .posti-visite .posti-togli { margin-left: 0; white-space: nowrap; }
 
 /* ---- gioco "tavolata" (stile Suika con le foto dei fratelli) ---- */
-.tav-tavola { margin: 0 0 12px; padding: 8px 3px 6px; border-radius: 14px; background: radial-gradient(ellipse at 50% 100%, #fbe7b5, #f1d08a 70%); border: 2px solid var(--oro-scuro); }
-.tav-posti { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
-.tav-posto { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.tav-faccia {
-  width: min(100%, 42px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
-  font-size: 1.05rem; font-weight: 700; border: 3px solid rgba(125, 18, 25, .25); background: rgba(125, 18, 25, .08); color: rgba(125, 18, 25, .35);
 }
-.tav-faccia img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tav-posto.occupato .tav-faccia { border-color: var(--rosso); background: #fffaf0; color: inherit; }
-.tav-posto.nuovo .tav-faccia { animation: tav-arriva .8s cubic-bezier(.2, 1.4, .4, 1); }
-.tav-nome { margin-top: 2px; min-height: 1.5em; font-size: .56rem; line-height: 1.1; text-align: center; color: var(--rosso-scuro); overflow-wrap: normal; max-width: 100%; }
-.tav-sopr { display: block; font-size: .46rem; font-style: italic; opacity: .8; overflow-wrap: anywhere; }
-.tav-piano { margin-top: 2px; padding: 3px 6px; border-radius: 8px; text-align: center; letter-spacing: .25em; font-size: 1rem; background: linear-gradient(var(--rosso), var(--rosso-scuro)); box-shadow: 0 3px 0 #5a0d12; }
 @keyframes tav-arriva { 0% { transform: translateY(-30px) scale(.3); opacity: 0; } 60% { transform: translateY(2px) scale(1.18); opacity: 1; } 100% { transform: none; } }
 .tav-box { position: relative; max-width: 380px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 2px solid var(--oro); background: #17382a; }
 .tav-canvas { display: block; width: 100%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -527,3 +515,24 @@ div.media svg { display: block; width: 100%; height: auto; }
 }
 .tav-ov[hidden] { display: none; }
 .tav-ov .bottone { align-self: center; margin-top: 6px; }
+
+/* tavolata rotonda */
+.tav-tavola { position: relative; width: 100%; max-width: 270px; aspect-ratio: 300 / 330; margin: 0 auto 8px; }
+.tav-tavola svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tav-legno { fill: #a9742f; stroke: #7a4e17; stroke-width: 2; }
+.tav-bordo { fill: none; stroke: rgba(255, 233, 160, .55); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.tav-fondo { fill: #fffaf0; stroke: #d3ae55; stroke-width: 2; }
+.tav-incavo { fill: #f3ead4; stroke: #e2c986; stroke-width: 1; }
+.tav-posata { stroke: #e9e4d6; stroke-width: 2; stroke-linecap: round; fill: none; }
+.tav-coltello { fill: #e9e4d6; stroke-width: 1.5; }
+.tav-piatto.occupato .tav-incavo { fill: #ffe9a8; stroke: #d3ae55; }
+.tav-posto { position: absolute; width: 17%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+.tav-faccia {
+  width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  font-size: 1rem; font-weight: 700; border: 2px dashed rgba(125, 18, 25, .35); background: rgba(255, 250, 240, .85); color: rgba(125, 18, 25, .45);
+}
+.tav-faccia img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tav-posto.occupato .tav-faccia { border: 3px solid var(--rosso); background: #fffaf0; color: inherit; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.tav-posto.nuovo .tav-faccia { animation: tav-arriva .8s cubic-bezier(.2, 1.4, .4, 1); }
+.tav-nome { position: absolute; top: 100%; width: 150%; margin-top: 1px; font-size: .56rem; line-height: 1.05; text-align: center; color: var(--rosso-scuro); font-weight: 700; }
+.tav-sopr { display: block; font-size: .46rem; font-style: italic; font-weight: 400; opacity: .85; overflow-wrap: anywhere; }
