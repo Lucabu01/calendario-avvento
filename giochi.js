@@ -2403,7 +2403,7 @@ const AV = (() => {
     const R = [16, 23, 31, 40, 51, 63, 77];                                    // raggio di ogni fratello (dal più piccolo)
     const COLORI = ['#e8745a', '#e8a43a', '#d8c23a', '#6cbf5a', '#3fb3b0', '#5a8fe0', '#b469d8'];
     const SEGNAPOSTO = ['🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑'];            // finché non ci sono le foto
-    const DAMP = .9995, MU = .2, ITER = 4, MAXV = 12;
+    const DAMP = .9995, MU = .2, ITER = 4, MAXV = 6;
 
     let sprites = null, s = 1, dpr = 1;
     const fr = Array.from({ length: N }, (_, i) => {
@@ -2460,7 +2460,7 @@ const AV = (() => {
       aggiornaRighe();
     }
 
-    function nuovaPalla(t, x, y, vx, vy) { return { t, r: R[t], x, y, px: x - vx, py: y - vy, eta: 0, pop: 0, morta: false }; }
+    function nuovaPalla(t, x, y, vx, vy) { return { t, r: R[t], x, y, px: x - vx, py: y - vy, eta: 0, pop: 0, morta: false, urto: false, rt: R[t] }; }
     function lascia() {
       if (finito || attesa > 0) return;
       const t = prossima, r = R[t], x = Math.min(MW - r, Math.max(r, aimX));
@@ -2477,8 +2477,8 @@ const AV = (() => {
       a.morta = b.morta = true;
       const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
       if (a.t === N - 1) { punti += 100; scintille(x, y, '#ffe9a0'); return; }          // due "settimi": spariscono e regalano punti
-      const n = nuovaPalla(a.t + 1, x, y, ((a.x - a.px) + (b.x - b.px)) / 2, ((a.y - a.py) + (b.y - b.py)) / 2);
-      n.pop = 1; n.eta = Math.max(a.eta, b.eta);
+      const n = nuovaPalla(a.t + 1, x, y, 0, 0);
+      n.r = Math.max(a.r, b.r); n.pop = 1; n.eta = Math.max(a.eta, b.eta);
       nuove.push(n); punti += (a.t + 2) * (a.t + 2);
       scintille(x, y, COLORI[a.t + 1]);
       scopri(a.t + 1); aggiornaRighe();
@@ -2492,6 +2492,7 @@ const AV = (() => {
         let vx = (b.x - b.px) * DAMP, vy = (b.y - b.py) * DAMP;
         const v = Math.hypot(vx, vy); if (v > MAXV) { vx *= MAXV / v; vy *= MAXV / v; }
         b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + G * H * H;
+        b.urto = false; if (b.r < b.rt) b.r = Math.min(b.rt, b.r + 1.2);      // dopo una fusione la pallina cresce piano: niente spinte violente
       }
       for (let it = 0; it < ITER; it++) {
         for (let i = 0; i < L; i++) {
@@ -2500,7 +2501,7 @@ const AV = (() => {
             const b = palle[j], dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
             if (d2 >= rr * rr) continue;
             const d = Math.sqrt(d2) || .0001, ov = rr - d, nx = dx / d, ny = dy / d, ma = a.r * a.r, mb = b.r * b.r, wa = mb / (ma + mb), wb = ma / (ma + mb);
-            a.x -= nx * ov * wa; a.y -= ny * ov * wa; b.x += nx * ov * wb; b.y += ny * ov * wb;
+            a.urto = b.urto = true; a.x -= nx * ov * wa; a.y -= ny * ov * wa; b.x += nx * ov * wb; b.y += ny * ov * wb;
             const rvx = (b.x - b.px) - (a.x - a.px), rvy = (b.y - b.py) - (a.y - a.py), rn = rvx * nx + rvy * ny, tx = rvx - rn * nx, ty = rvy - rn * ny;
             a.px -= tx * MU * wa; a.py -= ty * MU * wa; b.px += tx * MU * wb; b.py += ty * MU * wb;     // attrito tra le palline
           }
@@ -2508,9 +2509,15 @@ const AV = (() => {
         for (let i = 0; i < L; i++) {                                                       // pareti e pavimento per ultimi: non si può mai uscire dalla vasca
           const b = palle[i];
           if (b.x < b.r) b.x = b.r; else if (b.x > MW - b.r) b.x = MW - b.r;
-          if (b.y > MH - b.r) { b.y = MH - b.r; b.px += (b.x - b.px) * .08; }            // il pavimento frena lo scivolamento
+          if (b.y > MH - b.r) { b.y = MH - b.r; b.urto = true; b.px += (b.x - b.px) * .08; }            // il pavimento frena lo scivolamento
         }
       }
+      for (let i = 0; i < L; i++) {
+        const b = palle[i];
+        if (b.urto) { b.px += (b.x - b.px) * .12; b.py += (b.y - b.py) * .12; }
+        const vx = b.x - b.px, vy = b.y - b.py, v = Math.hypot(vx, vy);
+        if (v > MAXV) { b.px = b.x - vx * MAXV / v; b.py = b.y - vy * MAXV / v; }          // mai più veloci di così: niente schizzi
+      }   // chi urta perde energia: niente rimbalzi
       // fusioni: due uguali che si toccano diventano quella dopo
       const nuove = [];
       for (let i = 0; i < L; i++) {
@@ -2554,7 +2561,6 @@ const AV = (() => {
       // la palla in mano + la guida
       if (!finito) {
         const r = R[prossima], x = Math.min(MW - r, Math.max(r, aimX));
-        ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(x, 30 + r); ctx.lineTo(x, MH); ctx.stroke();
         spr(prossima, x, 30, 1, attesa > 0 ? .35 : .95);
       }
       ctx.setLineDash([]);
