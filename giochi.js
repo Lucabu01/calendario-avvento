@@ -2409,7 +2409,7 @@ const AV = (() => {
     const fr = Array.from({ length: N }, (_, i) => {
       const f = (cfg.fratelli || [])[i];
       const o = typeof f === 'string' ? { foto: f } : (f || {});
-      const it = { nome: String(o.nome || '').trim(), foto: o.foto || `media/fratelli/${i + 1}.jpg`, emoji: o.emoji || SEGNAPOSTO[i], img: new Image(), ok: false };
+      const it = { nome: String(o.nome || '').trim(), sopr: String(o.soprannome || '').trim(), foto: o.foto || `media/fratelli/${i + 1}.jpg`, emoji: o.emoji || SEGNAPOSTO[i], img: new Image(), ok: false };
       it.img.onload = () => { it.ok = true; if (sprites) sprites[i] = faiSprite(i); mostraPosto(i); };
       it.img.src = it.foto;                                                    // se il file non c'è: nessun problema, resta il segnaposto
       return it;
@@ -2433,6 +2433,7 @@ const AV = (() => {
       if (st.seduti[i]) {
         if (f.ok) fa.append(el('img', { src: f.foto, alt: f.nome, draggable: 'false' })); else fa.textContent = f.emoji;
         no.textContent = f.nome || ('n° ' + (i + 1));
+        if (f.sopr) no.append(el('span', { class: 'tav-sopr', testo: f.sopr }));
       } else { fa.textContent = String(i + 1); no.textContent = ''; }
       if (nuovo && !riduciMovimento) { p.classList.remove('nuovo'); void p.offsetWidth; p.classList.add('nuovo'); }
     }
@@ -2456,7 +2457,7 @@ const AV = (() => {
       st.seduti[t] = true; salva(); mostraPosto(t, true);
       const k = st.seduti.filter(Boolean).length, f = fr[t];
       if (k === N) { info.textContent = '🎄 La tavolata è al completo: buon Natale a tutti!'; festa(); }
-      else info.textContent = `🪑 ${f.nome || 'Un nuovo ospite'} si è seduto a tavola! (${k}/${N})`;
+      else info.textContent = `🪑 ${(f.nome || 'Un nuovo ospite') + (f.sopr ? ' «' + f.sopr + '»' : '')} si è seduto a tavola! (${k}/${N})`;
       aggiornaRighe();
     }
 

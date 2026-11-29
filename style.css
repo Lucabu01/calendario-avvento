@@ -505,8 +505,8 @@ div.media svg { display: block; width: 100%; height: auto; }
 .posti-visite .posti-togli { margin-left: 0; white-space: nowrap; }
 
 /* ---- gioco "tavolata" (stile Suika con le foto dei fratelli) ---- */
-.tav-tavola { margin: 0 0 12px; padding: 8px 6px 6px; border-radius: 14px; background: radial-gradient(ellipse at 50% 100%, #fbe7b5, #f1d08a 70%); border: 2px solid var(--oro-scuro); }
-.tav-posti { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.tav-tavola { margin: 0 0 12px; padding: 8px 3px 6px; border-radius: 14px; background: radial-gradient(ellipse at 50% 100%, #fbe7b5, #f1d08a 70%); border: 2px solid var(--oro-scuro); }
+.tav-posti { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
 .tav-posto { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .tav-faccia {
   width: min(100%, 42px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
@@ -515,7 +515,8 @@ div.media svg { display: block; width: 100%; height: auto; }
 .tav-faccia img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tav-posto.occupato .tav-faccia { border-color: var(--rosso); background: #fffaf0; color: inherit; }
 .tav-posto.nuovo .tav-faccia { animation: tav-arriva .8s cubic-bezier(.2, 1.4, .4, 1); }
-.tav-nome { margin-top: 2px; min-height: 1.5em; font-size: .62rem; line-height: 1.1; text-align: center; color: var(--rosso-scuro); overflow-wrap: anywhere; }
+.tav-nome { margin-top: 2px; min-height: 1.5em; font-size: .56rem; line-height: 1.1; text-align: center; color: var(--rosso-scuro); overflow-wrap: normal; max-width: 100%; }
+.tav-sopr { display: block; font-size: .46rem; font-style: italic; opacity: .8; overflow-wrap: anywhere; }
 .tav-piano { margin-top: 2px; padding: 3px 6px; border-radius: 8px; text-align: center; letter-spacing: .25em; font-size: 1rem; background: linear-gradient(var(--rosso), var(--rosso-scuro)); box-shadow: 0 3px 0 #5a0d12; }
 @keyframes tav-arriva { 0% { transform: translateY(-30px) scale(.3); opacity: 0; } 60% { transform: translateY(2px) scale(1.18); opacity: 1; } 100% { transform: none; } }
 .tav-box { position: relative; max-width: 380px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 2px solid var(--oro); background: #17382a; }

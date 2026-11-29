@@ -81,7 +81,7 @@
                        fratelli: [ { nome: "Marco", foto: "media/fratelli/1.jpg" }, ... ]  (8 voci, in ORDINE DI FUSIONE: il primo è la pallina più
                        piccola, l'ottavo la più grande). "foto" è facoltativa: se manca si usa media/fratelli/N.jpg (N = 1..8) e, se anche
                        quello non c'è, un segnaposto natalizio. Foto QUADRATE (il viso al centro), ~200x200 px e leggere. Facoltativi: nome,
-                       emoji (segnaposto), suggerimento: "testo sotto la tavolata", id (se ci fossero due tavolate)
+                       soprannome (scritto piccolo sotto il nome), emoji (segnaposto), suggerimento: "testo sotto la tavolata", id (se ci fossero due tavolate)
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -1072,7 +1072,7 @@ const GIORNI = [
   { giorno: 9, titolo: "", tipo: "gioco", gioco: "tavolata",
     // Le 8 palline (i 7 fratelli + l'ottava), in ordine di fusione (la prima è la più piccola, l'ottava la più grande). Nomi e foto da mettere insieme.
     // Foto: media/fratelli/1.jpg ... 8.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
-    fratelli: [ { nome: "Igor" }, { nome: "Babi" }, { nome: "Checco" }, { nome: "Thomas" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
+    fratelli: [ { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
   { giorno: 10, titolo: "" },
   { giorno: 11, titolo: "" },
   { giorno: 12, titolo: "" },
