@@ -2403,7 +2403,7 @@ const AV = (() => {
     const R = [16, 23, 31, 40, 51, 63, 77];                                    // raggio di ogni fratello (dal più piccolo)
     const COLORI = ['#e8745a', '#e8a43a', '#d8c23a', '#6cbf5a', '#3fb3b0', '#5a8fe0', '#b469d8'];
     const SEGNAPOSTO = ['🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑'];            // finché non ci sono le foto
-    const DAMP = .9995, MU = .2, ITER = 4, MAXV = 6;
+    const DAMP = .9998, MU = .01, ITER = 4, MAXV = 6;
 
     let sprites = null, s = 1, dpr = 1;
     const fr = Array.from({ length: N }, (_, i) => {
@@ -2509,12 +2509,12 @@ const AV = (() => {
         for (let i = 0; i < L; i++) {                                                       // pareti e pavimento per ultimi: non si può mai uscire dalla vasca
           const b = palle[i];
           if (b.x < b.r) b.x = b.r; else if (b.x > MW - b.r) b.x = MW - b.r;
-          if (b.y > MH - b.r) { b.y = MH - b.r; b.urto = true; b.px += (b.x - b.px) * .08; }            // il pavimento frena lo scivolamento
+          if (b.y > MH - b.r) { b.y = MH - b.r; b.urto = true; b.px += (b.x - b.px) * .03; }            // il pavimento frena lo scivolamento
         }
       }
       for (let i = 0; i < L; i++) {
         const b = palle[i];
-        if (b.urto) { b.px += (b.x - b.px) * .12; b.py += (b.y - b.py) * .12; }
+        if (b.urto) { b.px += (b.x - b.px) * .02; b.py += (b.y - b.py) * .02; }
         const vx = b.x - b.px, vy = b.y - b.py, v = Math.hypot(vx, vy);
         if (v > MAXV) { b.px = b.x - vx * MAXV / v; b.py = b.y - vy * MAXV / v; }          // mai più veloci di così: niente schizzi
       }   // chi urta perde energia: niente rimbalzi
