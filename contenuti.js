@@ -952,7 +952,19 @@ const GIORNI = [
         nota: "Cucina senegalese; un cliente cita il maffé (riso con carne); aperto 12:30–22 ogni giorno.",
         link: "https://www.google.com/maps/place/Ristorante+Senegalese+da+Mari/data=!4m2!3m1!1s0x12d591de79673961:0xf65f62f26d09e80f" }
     ] },
-  { giorno: 8, titolo: "" },
+  // Stessa lista della casella 7, ma per Livorno. "id" tiene separati i "provato", i voti e i posti aggiunti dal telefono rispetto a quelli di Pisa.
+  { giorno: 8, titolo: "", tipo: "gioco", gioco: "posti", id: "livorno", citta: "Livorno", invito: "Dove ceniamo a Livorno?",
+    categorie: ["Pizza", "Pesce", "Cucina toscana", "Sushi", "Hamburger", "Vegetariano", "Aperitivo", "Dolce", "Etnico"],
+    zone: ["Centro", "Venezia", "Porto", "Lungomare", "Fuori città"],
+    opzioni: {
+      atmosfera: ["romantico", "vivace", "elegante", "all'aperto", "con vista", "occasione speciale"],
+      serata: ["veloce", "serata lunga", "dopocena", "aperitivo", "tra amici"],
+      pratico: ["serve prenotare", "senza prenotazione", "comodo a piedi", "parcheggio vicino"],
+      particolare: ["eventi", "musica dal vivo", "serate a tema", "menu degustazione", "vegetariano", "senza glutine"]
+    },
+    posti: [
+      // I posti si aggiungono qui dopo la ricerca su Maps, con lo stesso formato della casella 7.
+    ] },
   { giorno: 9, titolo: "" },
   { giorno: 10, titolo: "" },
   { giorno: 11, titolo: "" },
