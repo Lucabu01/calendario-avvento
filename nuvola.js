@@ -19,6 +19,9 @@
   const leggiT = () => { try { return JSON.parse(localStorage.getItem(TK) || '{}') || {}; } catch (e) { return {}; } };
   const scriviT = t => { try { setOrig.call(localStorage, TK, JSON.stringify(t)); } catch (e) { /* ignora */ } };
 
+  // ACCESSO AUTOMATICO (consigliato): se in IMPOSTAZIONI.firebase ci sono 'utente' e 'password', l'app entra da sola con quell'account
+  // (e lo crea al primo avvio): lui non vede nessun accesso. La password sta nel codice del sito, quindi i dati non vanno considerati segreti.
+  const auto = conf.utente && conf.password ? { e: String(conf.utente), p: String(conf.password) } : null; let provato = false;
   let adattatore = null, utente = null, coda = new Set(), applicando = false, timer = 0, retry = 0, stato = 'fuori', ultimo = 0, messaggio = '';
 
   /* ---------- registra ogni modifica locale ---------- */
@@ -93,7 +96,10 @@
     const box = el('div', 'nuvola-box'); const chiudi = el('button', 'nuvola-x', '✕'); chiudi.type = 'button'; chiudi.setAttribute('aria-label', 'Chiudi'); chiudi.dataset.chiudiNuvola = '1';
     box.append(chiudi, el('h2', 'nuvola-t', '☁️ Salva i tuoi dati'));
     if (!adattatore) { box.append(el('p', null, 'Sto preparando il collegamento… (serve internet)')); }
-    else if (!utente) {
+    else if (!utente && auto) {
+      box.append(el('p', null, 'Le cose che crei qui (spunte, ricette, lanterne, buoni riscattati…) vengono salvate anche online, così non si perdono se cambi telefono.'), el('p', stato === 'errore' ? 'nuvola-msg' : 'nuvola-stato', stato === 'errore' ? (messaggio || 'Non riesco a collegarmi.') : '⏳ Mi sto collegando…'));
+      const r = el('button', 'nuvola-b', 'Riprova'); r.type = 'button'; r.addEventListener('click', () => { provato = true; accediAuto(); }); box.append(r);
+    } else if (!utente) {
       box.append(el('p', null, 'Le cose che crei qui (spunte, ricette, lanterne, buoni riscattati…) restano sul telefono. Accedi per salvarle anche online: se cambi telefono o cancelli i dati, le ritrovi.'));
       const email = el('input', 'nuvola-campo'); email.type = 'email'; email.placeholder = 'La tua email'; email.autocomplete = 'email'; email.autocapitalize = 'none'; email.setAttribute('aria-label', 'Email');
       const pw = el('input', 'nuvola-campo'); pw.type = 'password'; pw.placeholder = 'Password (almeno 6 caratteri)'; pw.autocomplete = 'current-password'; pw.setAttribute('aria-label', 'Password');
@@ -103,12 +109,12 @@
       a.addEventListener('click', () => vai((x, y) => adattatore.accedi(x, y))); c.addEventListener('click', () => vai((x, y) => adattatore.crea(x, y)));
       box.append(email, pw, msg, a, c, el('p', 'nuvola-nota', 'La password la gestisce Firebase: nel calendario non viene salvata.'));
     } else {
-      box.append(el('p', null, `Collegato come ${utente.email || 'utente'}.`),
+      box.append(auto ? el('p', null, 'Il salvataggio online è attivo.') : el('p', null, `Collegato come ${utente.email || 'utente'}.`),
         el('p', 'nuvola-stato', stato === 'ok' ? `✅ Tutto salvato${ultimo ? ' alle ' + new Date(ultimo).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : ''}.` : stato === 'lavoro' ? '⏳ Sto salvando…' : stato === 'errore' ? '⚠️ ' + (messaggio || 'Problema di salvataggio.') : ''));
       if (messaggio && stato !== 'errore') box.append(el('p', 'nuvola-msg', messaggio));
       const s = el('button', 'nuvola-b', 'Salva e controlla ora'), x = el('button', 'nuvola-b nuvola-b2', 'Esci'); s.type = x.type = 'button';
       s.addEventListener('click', () => sincronizza(false)); x.addEventListener('click', () => adattatore.esci());
-      box.append(s, x, el('p', 'nuvola-nota', 'Uscendo, i dati restano sul telefono: non vengono cancellati.'));
+      box.append(s); if (!auto) box.append(x, el('p', 'nuvola-nota', 'Uscendo, i dati restano sul telefono: non vengono cancellati.'));
     }
     pannello.replaceChildren(box);
   }
@@ -124,16 +130,26 @@
       scrivi: (uid, k, v, t) => fs.setDoc(fs.doc(db, 'utenti', uid, 'chiavi', encodeURIComponent(k)), { v: v == null ? null : v, t })
     };
   }
+  async function accediAuto() {
+    if (!adattatore || !auto) return; messaggio = ''; impostaStato('lavoro');
+    try { await adattatore.accedi(auto.e, auto.p); }
+    catch (e) {
+      if (e && (e.code === 'auth/invalid-credential' || e.code === 'auth/user-not-found')) {
+        try { await adattatore.crea(auto.e, auto.p); }                                  // primo avvio: l'account non esiste ancora
+        catch (e2) { messaggio = e2 && e2.code === 'auth/email-already-in-use' ? 'Esiste già un account del cloud ma la password non corrisponde.' : errore(e2); impostaStato('errore'); }
+      } else { messaggio = errore(e); impostaStato('errore'); }
+    }
+  }
   function usa(a) {
     adattatore = a; let primo = true;
     a.osserva(u => {
       const eraDentro = !!utente; utente = u;
-      if (!u) { coda.clear(); impostaStato('fuori'); return; }
+      if (!u) { coda.clear(); impostaStato('fuori'); if (auto && !provato) { provato = true; accediAuto(); } return; }
       impostaStato('lavoro'); sincronizza(primo && !eraDentro); primo = false;
     });
     aggiornaPannello();
   }
-  window.addEventListener('online', () => { if (coda.size) programma(500); });
+  window.addEventListener('online', () => { if (coda.size) programma(500); if (auto && adattatore && !utente) accediAuto(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && coda.size) svuotaCoda(); });
 
   window.Nuvola = { _usaAdattatore: usa };                                   // (solo per le prove: permette di provare con un cloud finto)

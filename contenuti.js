@@ -192,6 +192,8 @@ const IMPOSTAZIONI = {
   accesso: { domanda: "Chi sei?", hash: "7e1239fbeecbe224b8a24d8e629626064a05c777e756147e4edfaecf38a16abc", aiuto: "Per aprire il calendario dimmi chi sei.", errore: "Mmm… non credo di conoscerti. Riprova!" },
   // SALVATAGGIO NEL CLOUD (facoltativo): copia i dati che lui crea nell'app su Firebase, così non si perdono. Segui strumenti/FIREBASE-LEGGIMI.md
   // e incolla qui la configurazione del progetto, per esempio: firebase: { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
+  // Aggiungi anche utente: "una-email-qualunque@esempio.it", password: "una-password-lunga" per l'ACCESSO AUTOMATICO: lui non vede nessun accesso, l'app
+  // entra da sola con quell'account (lo crea al primo avvio). La password sta nel codice del sito: va bene perché i dati non sono sensibili.
   // (con null il bottone ☁️ non compare e l'app salva solo sul telefono)
   firebase: null,
   sbloccaTutto: true,                // PROVA: true = tutte le caselle aperte subito. METTI false PRIMA DI REGALARLO!

@@ -33,16 +33,20 @@ Il piano gratuito di Firebase ("Spark") basta e avanza: non serve la carta di cr
 **Authentication → Impostazioni → Domini autorizzati** → aggiungi quello del sito, es. `tuonome.github.io`
 (`localhost` c'è già, per le prove).
 
-## 6. L'account di lui
-Due modi, a scelta:
-- **Lo crea lui** dall'app: tocca il bottone ☁️ in alto a sinistra → "Crea un account" con la sua email e una password.
-- **Lo crei tu** in **Authentication → Utenti → Aggiungi utente** e gli dai email e password; lui fa solo "Accedi".
-
-Dopo l'accesso, ogni modifica viene salvata anche online. Su un telefono nuovo basta fare "Accedi" e i dati tornano.
+## 6. L'account di lui (automatico: lui non deve fare niente)
+Nella configurazione del punto 4 aggiungi due righe, con una email qualunque (non serve che esista) e una password lunga a caso:
+```js
+firebase: { apiKey: "...", authDomain: "...", projectId: "...", appId: "...",
+            utente: "lui@qualcosa-di-inventato.it", password: "una-password-lunga-e-casuale" },
+```
+Al primo avvio l'app crea da sola quell'account e da quel momento entra in automatico: lui non vede nessun "accedi" e i dati si salvano da soli.
+Su un telefono nuovo entra con lo stesso account e ritrova tutto.
+La password resta scritta nel codice del sito (che è pubblico): per questo non vanno messi dati sensibili.
+(Se invece preferisci un accesso normale, lascia fuori `utente` e `password`: lui vedrà un pannello ☁️ con "Accedi / Crea un account".)
 
 ## Cose da sapere
-- Il bottone ☁️ compare solo dopo il cancello "Chi sei?" e solo se la configurazione è stata inserita.
+- Il bottone ☁️ (in alto a sinistra) compare solo dopo il cancello "Chi sei?" e solo se la configurazione è stata inserita. Mostra ☁️✓ quando è tutto salvato.
 - Se è offline, i salvataggi aspettano e partono appena torna la connessione.
-- Se cancella i dati del sito, basta rifare "Accedi" per ritrovare tutto.
+- Se cancella i dati del sito, riaprendo l'app ritrova tutto da solo (con l'accesso normale: basta rifare "Accedi").
 - I dati vivono nel tuo progetto Firebase: li vedi in **Firestore Database** (cartella `utenti`). Se un giorno vuoi chiudere
   tutto, basta eliminare il progetto (l'app continua a funzionare sul suo telefono, senza cloud).
