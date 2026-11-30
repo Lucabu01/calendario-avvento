@@ -2400,7 +2400,7 @@ const AV = (() => {
   // restano salvati sul telefono. La fisica è fatta a mano (cerchi con integrazione di Verlet, nessuna libreria).
   function tavolata(cfg) {
     const N = 10, NT = 8, MW = 320, MH = 440, LINEA = 68, G = 1700, H = 1 / 120;      // dimensioni del "mondo", linea del pericolo, gravità, passo di simulazione
-    const R = [12, 16, 21, 27, 34, 42, 51, 61, 71, 82];                                    // raggio di ogni fratello (dal più piccolo)
+    const R = [17, 22, 28, 35, 43, 51, 60, 69, 78, 87];                                    // raggio di ogni fratello (dal più piccolo)
     const COLORI = ['#e8745a', '#e8a43a', '#d8c23a', '#6cbf5a', '#3fb3b0', '#5a8fe0', '#b469d8', '#e0568a', '#8a6ae0', '#e0a050'];
     const SEGNAPOSTO = ['🐱', '🐶', '🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑', '🎅'];            // finché non ci sono le foto
     const DAMP = .9998, MU = .01, ITER = 4, MAXV = 6;
