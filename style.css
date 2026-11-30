@@ -800,3 +800,9 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .cu-ric li { margin: 5px 0; }
 .cu-cons { margin: 6px 0 10px; font-size: .88rem; color: #6a4a2a; background: rgba(212, 169, 74, .2); padding: 8px 10px; border-radius: 10px; }
 .cu-tutte { margin-top: 16px; }
+.cu-aggiungi { display: flex; gap: 8px; margin: 8px 0 4px; }
+.cu-x { border: 0; background: rgba(0, 0, 0, .08); color: #7a2a2a; border-radius: 50%; width: 28px; height: 28px; font-size: .8rem; cursor: pointer; align-self: center; margin-left: -4px; }
+.cu-form { margin: 12px 0; padding: 12px; border: 2px solid var(--oro); border-radius: 14px; background: #fffdf5; display: grid; gap: 8px; }
+.cu-lbl { display: grid; gap: 4px; font-size: .85rem; font-weight: 700; color: var(--rosso-scuro); }
+.cu-riga2 { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.cu-area { font: inherit; resize: vertical; line-height: 1.35; }

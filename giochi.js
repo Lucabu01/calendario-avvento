@@ -4062,82 +4062,147 @@ const AV = (() => {
   ];
 
   function cucina(cfg) {
-    const RIC = Array.isArray(cfg.ricette) && cfg.ricette.length ? cfg.ricette : CUCINA_RICETTE;
+    const BASE = Array.isArray(cfg.ricette) && cfg.ricette.length ? cfg.ricette : CUCINA_RICETTE;
     const CH = 'calendario-avvento:cucina:' + (cfg.id || 'cucina');
-    const possiedo = new Set();
-    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (Array.isArray(r)) r.forEach(k => possiedo.add(k)); } catch (e) { /* ignora */ }
-    const salva = () => { try { localStorage.setItem(CH, JSON.stringify([...possiedo])); } catch (e) { /* ignora */ } };
-    const nomi = {}; CUCINA_ING.forEach(([, l]) => l.forEach(([k, e, n]) => { nomi[k] = `${e} ${n}`; }));
-    const aperte = new Set();
+    let d = { ho: [], mie: [], extra: [] };
+    try {
+      const r = JSON.parse(localStorage.getItem(CH) || 'null');
+      if (Array.isArray(r)) d.ho = r;                                                  // vecchio formato: solo gli ingredienti segnati
+      else if (r) d = { ho: Array.isArray(r.ho) ? r.ho : [], mie: Array.isArray(r.mie) ? r.mie.filter(x => x && x.n && Array.isArray(x.p)) : [], extra: Array.isArray(r.extra) ? r.extra.filter(x => Array.isArray(x) && x.length === 2) : [] };
+    } catch (e) { /* ignora */ }
+    const possiedo = new Set(d.ho);
+    const salva = () => { d.ho = [...possiedo]; try { localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* ignora */ } };
+    const aperte = new Set(), gruppiAperti = new Set([CUCINA_ING[0][0]]);
+    let inModifica = null;                                                              // indice della ricetta propria che si sta modificando (null = nuova)
 
     const radice = el('div', { class: 'cu' });
     const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Tocca quello che hai in casa: ti dico cosa puoi cucinare. In casa ci sono sempre acqua, sale, olio e pepe. Le quantità sono per 1 persona.' });
     const contatore = el('p', { class: 'cuori-record' });
     const gruppi = el('div', { class: 'cu-gruppi' });
     const risultati = el('div', { class: 'cu-ris' });
+    const formBox = el('div', { class: 'cu-form-box' });
     const btn = (t, f, cls = 'bottone') => { const b = el('button', { class: cls, type: 'button', testo: t }); b.addEventListener('click', f); return b; };
+    const tuttiIng = () => [...CUCINA_ING.flatMap(([, l]) => l), ...d.extra.map(([k, n]) => [k, '🍴', n])];
+    const nomi = () => { const o = {}; tuttiIng().forEach(([k, e, n]) => { o[k] = `${e} ${n}`; }); return o; };
 
-    CUCINA_ING.forEach(([titolo, lista], gi) => {
-      const det = el('details', { class: 'cu-gruppo' }, el('summary', { testo: titolo }));
-      if (gi === 0) det.open = true;
-      const box = el('div', { class: 'cu-chips' });
-      lista.forEach(([k, e, n]) => {
-        const c = el('button', { class: 'cu-chip', type: 'button', 'aria-pressed': possiedo.has(k) ? 'true' : 'false', 'data-k': k, testo: `${e} ${n}` });
-        c.addEventListener('click', () => { if (possiedo.has(k)) possiedo.delete(k); else possiedo.add(k); c.setAttribute('aria-pressed', possiedo.has(k) ? 'true' : 'false'); salva(); disegna(); });
-        box.append(c);
-      });
-      det.append(box); gruppi.append(det);
-    });
+    /* ---------- ingredienti ---------- */
+    function disegnaGruppi() {
+      const lista = d.extra.length ? [...CUCINA_ING, ['I miei ingredienti', d.extra.map(([k, n]) => [k, '🍴', n])]] : CUCINA_ING;
+      gruppi.replaceChildren(...lista.map(([titolo, ing]) => {
+        const det = el('details', { class: 'cu-gruppo' }, el('summary', { testo: titolo }));
+        det.open = gruppiAperti.has(titolo);
+        det.addEventListener('toggle', () => { if (det.open) gruppiAperti.add(titolo); else gruppiAperti.delete(titolo); });
+        const box = el('div', { class: 'cu-chips' });
+        ing.forEach(([k, e, n]) => {
+          const c = el('button', { class: 'cu-chip', type: 'button', 'aria-pressed': possiedo.has(k) ? 'true' : 'false', 'data-k': k, testo: `${e} ${n}` });
+          c.addEventListener('click', () => { if (possiedo.has(k)) possiedo.delete(k); else possiedo.add(k); c.setAttribute('aria-pressed', possiedo.has(k) ? 'true' : 'false'); salva(); disegna(); });
+          box.append(c);
+          if (titolo === 'I miei ingredienti') box.append(btn('✕', () => togliIngrediente(k), 'cu-x'));
+        });
+        det.append(box); return det;
+      }), aggiungiIng());
+    }
+    function aggiungiIng() {
+      const campo = el('input', { class: 'estr-campo', type: 'text', maxlength: '30', placeholder: 'Un altro ingrediente (es. salmone)', 'aria-label': 'Un altro ingrediente', style: 'flex:1;min-width:0' });
+      const vai = () => {
+        const n = campo.value.trim(); if (!n) return; const k = 'x:' + n.toLowerCase();
+        if (!d.extra.some(x => x[0] === k) && !tuttiIng().some(x => x[2].toLowerCase() === n.toLowerCase())) d.extra.push([k, n]);
+        const trovato = tuttiIng().find(x => x[2].toLowerCase() === n.toLowerCase()); if (trovato) possiedo.add(trovato[0]);
+        gruppiAperti.add('I miei ingredienti'); salva(); disegnaGruppi(); disegna();
+      };
+      campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); vai(); } });
+      return el('div', { class: 'cu-aggiungi' }, campo, btn('➕', vai, 'bottone secondario'));
+    }
+    function togliIngrediente(k) {
+      d.extra = d.extra.filter(x => x[0] !== k); possiedo.delete(k); d.mie.forEach(r => { r.i = r.i.filter(x => x !== k); }); salva(); disegnaGruppi(); disegna();
+    }
 
+    /* ---------- ricette ---------- */
     const manca = r => r.i.filter(k => !possiedo.has(k));
-    const bonus = r => r.o.filter(k => possiedo.has(k)).length;
-    function scheda(r, idx) {
-      const m = manca(r);
+    const bonus = r => (r.o || []).filter(k => possiedo.has(k)).length;
+    const tutteLeRicette = () => [...BASE.map((r, i) => [r, 'b' + i]), ...d.mie.map((r, i) => [{ ...r, o: [], mia: true, idx: i }, 'm' + i])];
+    function scheda(r, id) {
+      const m = manca(r), nm = nomi();
       const det = el('details', { class: 'cu-ric' + (m.length ? ' cu-manca' : '') });
-      det.open = aperte.has(idx);
-      det.addEventListener('toggle', () => { if (det.open) aperte.add(idx); else aperte.delete(idx); });
-      det.append(el('summary', {}, el('span', { class: 'cu-t', testo: `${r.e} ${r.n}` }), el('span', { class: 'cu-s', testo: m.length ? `${r.t} · ti manca: ${m.map(k => nomi[k] || k).join(', ')}` : `${r.t} · hai tutto!` })));
-      det.append(el('p', { class: 'cu-h', testo: 'Ti serve' }), el('ul', {}, ...r.q.map(x => el('li', { testo: x }))));
+      det.open = aperte.has(id);
+      det.addEventListener('toggle', () => { if (det.open) aperte.add(id); else aperte.delete(id); });
+      const sotto = !r.i.length ? (r.t || 'ricetta tua') : m.length ? `${r.t ? r.t + ' · ' : ''}ti manca: ${m.map(k => nm[k] || k).join(', ')}` : `${r.t ? r.t + ' · ' : ''}hai tutto!`;
+      det.append(el('summary', {}, el('span', { class: 'cu-t', testo: `${r.e || '🍽️'} ${r.n}${r.mia ? ' ⭐' : ''}` }), el('span', { class: 'cu-s', testo: sotto })));
+      if (r.q && r.q.length) det.append(el('p', { class: 'cu-h', testo: 'Ti serve' }), el('ul', {}, ...r.q.map(x => el('li', { testo: x }))));
       det.append(el('p', { class: 'cu-h', testo: 'Come si fa' }), el('ol', {}, ...r.p.map(x => el('li', { testo: x }))));
       if (r.c) det.append(el('p', { class: 'cu-cons', testo: '💡 ' + r.c }));
+      if (r.mia) det.append(el('div', { class: 'cs-riga-az' }, btn('✏️ Modifica', () => apriForm(r.idx), 'bottone secondario'),
+        btn('🗑️ Elimina', function () { if (this.dataset.pronto) { d.mie.splice(r.idx, 1); aperte.delete(id); salva(); disegna(); return; } this.dataset.pronto = '1'; this.textContent = 'Sicuro? Tocca ancora'; }, 'bottone secondario')));
       return det;
     }
-    function sezione(titolo, voci) {
-      if (!voci.length) return null;
-      return el('div', { class: 'cu-sez' }, el('h3', { class: 'cu-h3', testo: titolo }), ...voci.map(([r, i]) => scheda(r, i)));
-    }
+    const sezione = (titolo, voci) => voci.length ? el('div', { class: 'cu-sez' }, el('h3', { class: 'cu-h3', testo: titolo }), ...voci.map(([r, id]) => scheda(r, id))) : null;
     function disegna() {
       contatore.textContent = possiedo.size ? `Hai segnato ${possiedo.size} ${possiedo.size === 1 ? 'cosa' : 'cose'}` : 'Non hai ancora segnato niente';
-      const tutte = RIC.map((r, i) => [r, i]);
-      const sub = [];
+      const tutte = tutteLeRicette(), con = tutte.filter(([r]) => r.i.length), sub = [];
       if (possiedo.size) {
-        const fatte = tutte.filter(([r]) => !manca(r).length).sort((a, b) => bonus(b[0]) - bonus(a[0]));
-        const una = tutte.filter(([r]) => manca(r).length === 1).sort((a, b) => bonus(b[0]) - bonus(a[0]));
-        const due = tutte.filter(([r]) => manca(r).length === 2);
+        const ord = (a, b) => bonus(b[0]) - bonus(a[0]);
+        const fatte = con.filter(([r]) => !manca(r).length).sort(ord), una = con.filter(([r]) => manca(r).length === 1).sort(ord), due = con.filter(([r]) => manca(r).length === 2);
         sub.push(sezione(`✅ Puoi cucinarlo adesso (${fatte.length})`, fatte));
         if (!fatte.length) sub.push(el('p', { class: 'gioco-info', testo: 'Con quello che hai segnato non esce ancora una ricetta completa. Guarda qui sotto cosa ti manca, o segna altro.' }));
-        sub.push(sezione(`🛒 Ti manca una cosa sola (${una.length})`, una));
-        sub.push(sezione(`🛒 Ti mancano due cose (${due.length})`, due));
+        sub.push(sezione(`🛒 Ti manca una cosa sola (${una.length})`, una), sezione(`🛒 Ti mancano due cose (${due.length})`, due));
       }
-      const det = el('details', { class: 'cu-tutte' }, el('summary', { testo: `📖 Tutte le ricette (${RIC.length})` }), ...tutte.map(([r, i]) => scheda(r, i)));
-      risultati.replaceChildren(...sub.filter(Boolean), det);
+      const mie = tutte.filter(([r]) => r.mia);
+      sub.push(sezione(`⭐ Le mie ricette (${mie.length})`, mie));
+      risultati.replaceChildren(...sub.filter(Boolean), el('details', { class: 'cu-tutte' }, el('summary', { testo: `📖 Tutte le ricette (${tutte.length})` }), ...tutte.map(([r, id]) => scheda(r, id))));
     }
     function scegli() {
-      const tutte = RIC.map((r, i) => [r, i]);
-      let pool = possiedo.size ? tutte.filter(([r]) => !manca(r).length) : [];
-      if (!pool.length) pool = possiedo.size ? tutte.filter(([r]) => manca(r).length === 1) : tutte;
+      const tutte = tutteLeRicette(), con = tutte.filter(([r]) => r.i.length);
+      let pool = possiedo.size ? con.filter(([r]) => !manca(r).length) : [];
+      if (!pool.length) pool = possiedo.size ? con.filter(([r]) => manca(r).length === 1) : tutte;
       if (!pool.length) pool = tutte;
-      const [r, i] = pool[Math.floor(Math.random() * pool.length)];
-      aperte.clear(); aperte.add(i); disegna();
+      const [, id] = pool[Math.floor(Math.random() * pool.length)];
+      aperte.clear(); aperte.add(id); disegna();
       const nodo = risultati.querySelector('.cu-ric[open]'); if (nodo) nodo.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      void r;
     }
-    const azioni = el('div', { class: 'cs-riga-az', style: 'justify-content:center' },
-      btn('🎲 Scegli tu per me', scegli),
-      btn('🗑️ Svuota la lista', () => { possiedo.clear(); salva(); gruppi.querySelectorAll('.cu-chip').forEach(c => c.setAttribute('aria-pressed', 'false')); disegna(); }, 'bottone secondario'));
 
-    radice.append(info, gruppi, contatore, azioni, risultati);
-    disegna();
+    /* ---------- aggiungere o modificare una ricetta ---------- */
+    function apriForm(idx) {
+      inModifica = idx == null ? null : idx;
+      const r = idx == null ? { n: '', e: '', t: '', i: [], q: [], p: [], c: '' } : d.mie[idx];
+      const campo = (lbl, el2) => el('label', { class: 'cu-lbl' }, el('span', { testo: lbl }), el2);
+      const inp = (v, ph, max = 80) => el('input', { class: 'estr-campo', type: 'text', maxlength: String(max), placeholder: ph, value: v, style: 'width:100%;box-sizing:border-box' });
+      const area = (v, ph, righe) => { const a = el('textarea', { class: 'estr-campo cu-area', rows: String(righe), placeholder: ph, style: 'width:100%;box-sizing:border-box' }); a.value = v; return a; };
+      const fN = inp(r.n, 'Per esempio: Pasta alla zucca'), fE = inp(r.e, '🍝', 4), fT = inp(r.t, 'Per esempio: 20 min', 20), fC = inp(r.c, 'Un consiglio, se ne hai uno', 160);
+      fE.style.width = '5em'; fE.style.textAlign = 'center';
+      const fQ = area((r.q || []).join('\n'), 'Un ingrediente per riga, con le quantità:\n100 g di pasta\n1 zucchina', 4);
+      const fP = area((r.p || []).join('\n'), 'Un passaggio per riga:\nCuoci la pasta.\nSoffriggi la zucca…', 5);
+      const scelti = new Set(r.i || []), chips = el('div', { class: 'cu-chips' });
+      tuttiIng().forEach(([k, e, n]) => {
+        const c = el('button', { class: 'cu-chip', type: 'button', 'aria-pressed': scelti.has(k) ? 'true' : 'false', testo: `${e} ${n}` });
+        c.addEventListener('click', () => { if (scelti.has(k)) scelti.delete(k); else scelti.add(k); c.setAttribute('aria-pressed', scelti.has(k) ? 'true' : 'false'); });
+        chips.append(c);
+      });
+      const msg = el('p', { class: 'gioco-info' });
+      const salvaRicetta = () => {
+        const n = fN.value.trim(), p = fP.value.split('\n').map(x => x.trim()).filter(Boolean);
+        if (!n) { msg.textContent = 'Scrivi almeno il nome della ricetta.'; return; }
+        if (!p.length) { msg.textContent = 'Scrivi almeno un passaggio (una riga per passaggio).'; return; }
+        const nuova = { n, e: fE.value.trim() || '🍽️', t: fT.value.trim(), i: [...scelti], q: fQ.value.split('\n').map(x => x.trim()).filter(Boolean), p, c: fC.value.trim() };
+        let id;
+        if (inModifica == null) { d.mie.push(nuova); id = 'm' + (d.mie.length - 1); } else { d.mie[inModifica] = nuova; id = 'm' + inModifica; }
+        aperte.add(id); salva(); formBox.replaceChildren(); disegna(); const nodo = risultati.querySelector('.cu-ric[open]'); if (nodo) nodo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      };
+      formBox.replaceChildren(el('div', { class: 'cu-form' },
+        el('h3', { class: 'cu-h3', testo: inModifica == null ? '➕ Una ricetta tua' : '✏️ Modifica la ricetta' }),
+        campo('Nome', fN), el('div', { class: 'cu-riga2' }, campo('Disegnino', fE), campo('Tempo', fT)),
+        campo('Ingredienti e quantità', fQ),
+        el('p', { class: 'cu-h', testo: 'Ingredienti principali' }), el('p', { class: 'gioco-info', testo: 'Tocca quelli che servono davvero: così capisco quando puoi cucinarla con quello che hai in casa. Se non ne tocchi nessuno, la ricetta resta solo nell\'elenco.' }), chips,
+        campo('Come si fa', fP), campo('Consiglio (facoltativo)', fC), msg,
+        el('div', { class: 'cs-riga-az', style: 'justify-content:center' }, btn('💾 Salva', salvaRicetta), btn('Annulla', () => formBox.replaceChildren(), 'bottone secondario'))));
+      fN.focus({ preventScroll: true }); formBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
+    const azioni = el('div', { class: 'cs-riga-az', style: 'justify-content:center' },
+      btn('🎲 Scegli tu per me', scegli), btn('➕ Aggiungi una ricetta', () => apriForm(null), 'bottone secondario'),
+      btn('🗑️ Svuota la lista', () => { possiedo.clear(); salva(); disegnaGruppi(); disegna(); }, 'bottone secondario'));
+
+    radice.append(info, gruppi, contatore, azioni, formBox, risultati);
+    disegnaGruppi(); disegna();
     return radice;
   }
 
