@@ -78,8 +78,8 @@
                        uguali che si toccano si fondono in quella dopo (dalla prima alla decima). Una pallina non ancora scoperta si vede come "?"; la prima volta che prende parte a una fusione
                        (o nasce da una fusione) si rivela e si siede a un posto della tavolata di Natale (in alto); con tutti e 10 a tavola c'è la festa. I posti occupati restano salvati
                        sul telefono. Se la pila supera la linea tratteggiata per troppo tempo la partita finisce (si riprova, i posti restano).
-                       fratelli: [ { nome: "Marco", foto: "media/fratelli/1.jpg" }, ... ]  (10 voci, in ORDINE DI FUSIONE: il primo è la pallina più
-                       piccola, l'ottavo la più grande). "foto" è facoltativa: se manca si usa media/fratelli/N.jpg (N = 1..10) e, se anche
+                       fratelli: [ { nome: "Marco", foto: "media/fratelli/ospite-1.jpg" }, ... ]  (10 voci, in ORDINE DI FUSIONE: il primo è la pallina più
+                       piccola, l'ottavo la più grande). "foto" è facoltativa: se manca si usa media/fratelli/ospite-N.jpg (N = 1..10) e, se anche
                        quello non c'è, un segnaposto natalizio. Foto QUADRATE (il viso al centro), ~200x200 px e leggere. Facoltativi: nome,
                        soprannome (scritto piccolo sotto il nome), emoji (segnaposto), suggerimento: "testo sotto la tavolata", id (se ci fossero due tavolate)
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
@@ -1071,7 +1071,7 @@ const GIORNI = [
     ] },
   { giorno: 9, titolo: "", tipo: "gioco", gioco: "tavolata",
     // Le 10 palline in ordine di fusione (la prima è la più piccola): Max (gatto) e Ace (cane) mangiano a lato del tavolo, poi gli 8 seduti intorno. Nomi e foto da mettere insieme.
-    // Foto: media/fratelli/1.jpg ... 10.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
+    // Foto: media/fratelli/ospite-1.jpg ... ospite-10.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
     fratelli: [ { nome: "Max" }, { nome: "Ace" }, { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
   { giorno: 10, titolo: "" },
   { giorno: 11, titolo: "" },

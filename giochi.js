@@ -2409,7 +2409,7 @@ const AV = (() => {
     const fr = Array.from({ length: N }, (_, i) => {
       const f = (cfg.fratelli || [])[i];
       const o = typeof f === 'string' ? { foto: f } : (f || {});
-      const it = { nome: String(o.nome || '').trim(), sopr: String(o.soprannome || '').trim(), foto: o.foto || `media/fratelli/${i + 1}.jpg`, emoji: o.emoji || SEGNAPOSTO[i], img: new Image(), ok: false };
+      const it = { nome: String(o.nome || '').trim(), sopr: String(o.soprannome || '').trim(), foto: o.foto || `media/fratelli/ospite-${i + 1}.jpg`, emoji: o.emoji || SEGNAPOSTO[i], img: new Image(), ok: false };
       it.img.onload = () => { it.ok = true; if (sprites) sprites[i] = faiSprite(i); mostraPosto(i); };
       it.img.src = it.foto;                                                    // se il file non c'è: nessun problema, resta il segnaposto
       return it;

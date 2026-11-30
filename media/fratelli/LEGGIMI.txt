@@ -1,16 +1,16 @@
 Foto delle 10 palline (1-2 gli animali, 3-10 le persone) per il gioco della tavolata (casella 9).
-Metti qui dei JPG QUADRATI (il viso al centro: viene ritagliato a cerchio) con ESATTAMENTE questi nomi:
+Metti qui dei JPG QUADRATI (il viso al centro: viene ritagliato a cerchio) con ESATTAMENTE questi nomi (ospite-1.jpg ... ospite-10.jpg):
 
-  1.jpg   la pallina piu' piccola (compare per prima)
-  2.jpg
-  3.jpg
-  4.jpg
-  5.jpg
-  6.jpg
-  7.jpg
-  8.jpg
-  9.jpg
-  10.jpg  la pallina piu' grande (quella che completa la tavolata)
+  ospite-1.jpg   la pallina piu' piccola (compare per prima)
+  ospite-2.jpg
+  ospite-3.jpg
+  ospite-4.jpg
+  ospite-5.jpg
+  ospite-6.jpg
+  ospite-7.jpg
+  ospite-8.jpg
+  ospite-9.jpg
+  ospite-10.jpg  la pallina piu' grande (quella che completa la tavolata)
 
 L'ordine e' quello di fusione: due "1" si fondono in un "2", due "2" in un "3", e cosi' via.
 I nomi (facoltativi) si scrivono in contenuti.js, nella casella 9.
