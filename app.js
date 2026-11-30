@@ -221,6 +221,9 @@
     $('scheda-titolo').textContent = g.titolo || (intro ? 'Come funziona' : `Casella ${g.giorno}`);
     const blocchi = g.blocchi || [g];
     corpo.replaceChildren(...blocchi.map(renderBlocco));
+    const voce = !intro && typeof RUBRICA !== 'undefined' && RUBRICA.voci && String(RUBRICA.voci[g.giorno - 1] || '').trim();
+    if (voce) corpo.append(AV.el('aside', { class: 'rubrica' },
+      AV.el('p', { class: 'rubrica-tit', testo: `💗 ${RUBRICA.titolo || 'Cose che amo di te'} · ${g.giorno}/24` }), AV.el('p', { class: 'rubrica-testo', testo: voce })));
     scheda.hidden = false;
     document.body.classList.add('scheda-aperta');
     scheda.querySelector('.scheda-pannello').scrollTop = 0;

@@ -130,6 +130,18 @@ const IMPOSTAZIONI = {
   messaggioFinale: ""  // compare dopo che apri l'ultima casella
 };
 
+// RUBRICA IN FONDO A OGNI CASELLA: una cosa al giorno. Nella casella del giorno N compare la voce N (la 1ª nella casella 1, ecc.).
+// Le scrivi tu: finché una voce è vuota ("") in quella casella la rubrica non compare. Non compare nella casella 0.
+const RUBRICA = {
+  titolo: "24 cose che amo di te",
+  voci: [
+    "", "", "", "", "", "",     //  1 – 6
+    "", "", "", "", "", "",     //  7 – 12
+    "", "", "", "", "", "",     // 13 – 18
+    "", "", "", "", "", ""      // 19 – 24
+  ]
+};
+
 // CASELLA 0: il messaggio iniziale che spiega come funziona il calendario.
 // Si scrive come una casella normale (tipo + campi, oppure blocchi), ma senza "giorno": è sempre aperta.
 // Finché non ha un tipo mostra "ancora vuota". Esempio:

@@ -566,3 +566,8 @@ div.media svg { display: block; width: 100%; height: auto; }
   border: 2px solid rgba(232, 192, 103, .6); background: rgba(14, 42, 36, .6); color: var(--oro); font-size: 1.1rem; cursor: pointer;
 }
 body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { display: none; }
+
+/* ----- Rubrica in fondo a ogni scheda ("24 cose che amo di te") ----- */
+.scheda-corpo > .rubrica { margin-top: 28px; padding: 14px 16px; border-radius: 14px; background: rgba(179, 32, 42, .08); border: 2px dashed rgba(179, 32, 42, .35); text-align: center; }
+.rubrica-tit { margin: 0 0 6px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--rosso); }
+.rubrica-testo { margin: 0; font-family: var(--font-titolo); font-size: 1.15rem; line-height: 1.35; color: var(--rosso-scuro); white-space: pre-line; }
