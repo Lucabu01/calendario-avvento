@@ -896,3 +896,21 @@ html:not(.socio) #app, html:not(.socio) #scheda, html:not(.socio) #app-intero { 
 .mp-sugg { margin: 4px 0 10px; padding-left: 20px; font-size: .92rem; line-height: 1.4; color: #3a2a1a; }
 .mp-sugg li { margin: 6px 0; }
 .mp-avviso { margin-top: 16px; font-size: .78rem; opacity: .8; }
+
+/* ---- salvataggio nel cloud (nuvola.js) ---- */
+.nuvola-btn { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; z-index: 40; min-width: 44px; height: 38px; padding: 0 10px; border-radius: 19px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .35); color: #fff; font-size: .95rem; cursor: pointer; backdrop-filter: blur(4px); }
+.nuvola-btn[data-stato="ok"] { background: rgba(46, 125, 70, .75); }
+.nuvola-btn[data-stato="errore"] { background: rgba(192, 57, 43, .8); }
+html:not(.socio) .nuvola-btn { display: none; }
+.nuvola { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 18px; background: rgba(0, 0, 0, .6); }
+.nuvola[hidden] { display: none; }
+.nuvola-box { position: relative; width: min(100%, 380px); max-height: 90vh; overflow-y: auto; padding: 22px 18px 18px; border-radius: 16px; background: #fffaf0; color: #3a2a1a; display: grid; gap: 10px; }
+.nuvola-box p { margin: 0; line-height: 1.4; font-size: .95rem; }
+.nuvola-t { margin: 0; font-family: Georgia, serif; color: var(--rosso-scuro); }
+.nuvola-x { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .08); font-size: 1rem; cursor: pointer; }
+.nuvola-campo { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 2px solid rgba(212, 169, 74, .7); border-radius: 12px; font: inherit; font-size: 1rem; background: #fff; }
+.nuvola-b { padding: 12px; border: 0; border-radius: 12px; background: var(--rosso); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.nuvola-b2 { background: rgba(0, 0, 0, .08); color: #3a2a1a; }
+.nuvola-msg { color: #c0392b; font-weight: 700; min-height: 1.2em; }
+.nuvola-stato { font-weight: 700; }
+.nuvola-nota { font-size: .78rem !important; opacity: .75; }

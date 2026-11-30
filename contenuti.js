@@ -190,6 +190,10 @@ const IMPOSTAZIONI = {
   // Non conta maiuscole, accenti e spazi. Resta ricordato sul telefono. Per toglierlo: accesso: null.
   // ATTENZIONE: tiene fuori chi capita per caso, ma non è una vera cassaforte (chi sa leggere il codice può comunque guardare).
   accesso: { domanda: "Chi sei?", hash: "7e1239fbeecbe224b8a24d8e629626064a05c777e756147e4edfaecf38a16abc", aiuto: "Per aprire il calendario dimmi chi sei.", errore: "Mmm… non credo di conoscerti. Riprova!" },
+  // SALVATAGGIO NEL CLOUD (facoltativo): copia i dati che lui crea nell'app su Firebase, così non si perdono. Segui strumenti/FIREBASE-LEGGIMI.md
+  // e incolla qui la configurazione del progetto, per esempio: firebase: { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
+  // (con null il bottone ☁️ non compare e l'app salva solo sul telefono)
+  firebase: null,
   sbloccaTutto: true,                // PROVA: true = tutte le caselle aperte subito. METTI false PRIMA DI REGALARLO!
   messaggioFinale: ""  // compare dopo che apri l'ultima casella
 };
