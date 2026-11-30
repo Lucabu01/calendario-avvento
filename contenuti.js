@@ -100,7 +100,8 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        dice "ancora da scrivere". Si può richiudere la busta e riaprirla.
    gioco: "regalo"   → una SCATOLA volutamente difficile da aprire, in 6 prove stile Cooking Mama: sciogliere il fiocco (tira di lato), tagliare il nastro
                        adesivo (forbici da sinistra a destra), grattare via la carta, girare la chiave del lucchetto (cerchi col dito), staccare il
-                       sigillo (tira la linguetta), far saltare il coperchio (tocca velocissimo). Dentro: un BUONO che si può "usare" una volta (resta
+                       sigillo (tira la linguetta), far saltare il coperchio (tocca velocissimo). Ogni prova si può SBAGLIARE (tirare troppo in fretta, uscire dal nastro,
+                       andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).

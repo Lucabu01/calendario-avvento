@@ -3073,39 +3073,77 @@ const AV = (() => {
     const via = (id, css) => { const x = $s(id); if (x) { x.style.transition = 'transform .8s ease-in, opacity .8s'; x.style.transformBox = 'fill-box'; x.style.transformOrigin = 'center'; requestAnimationFrame(() => Object.assign(x.style, css)); } };
 
     /* ---------- i sei passi ---------- */
+    const ORA = () => performance.now();
     const PASSI = [
-      { t: 'Sciogli il fiocco 🎀', h: 'Afferra il nastro e tiralo di lato!',
-        giu(x, y) { if (Math.hypot(x - 160, y - 105) < 75) { this.x0 = x; this.on = true; } },
-        muovi(x) { if (!this.on) return; const p = Math.min(1, Math.abs(x - this.x0) / 85); progresso(p); const f = $s('reg-fiocco'); f.style.transform = `translateX(${(x - this.x0) * .5}px) scaleX(${1 - .35 * p})`; f.style.transformOrigin = '160px 108px'; if (p >= 1) { this.on = false; via('reg-fiocco', { transform: `translate(${x > this.x0 ? 200 : -200}px,-60px) rotate(${x > this.x0 ? 70 : -70}deg)`, opacity: 0 }); fatto(); } },
-        su() { if (this.on) { this.on = false; progresso(0); $s('reg-fiocco').style.transform = ''; } } },
-      { t: 'Taglia il nastro adesivo ✂️', h: 'Passa le forbici lungo il nastro, da sinistra a destra.',
-        giu(x, y) { if (Math.abs(y - 196) < 36 && x < 120) { this.on = true; this.m = 52; } },
-        muovi(x, y) { const fb = $s('reg-forbici'); if (this.on) { fb.setAttribute('transform', `translate(${x - 12} ${y + 10})`); fb.setAttribute('opacity', 1); this.m = Math.max(this.m, Math.min(268, x)); const p = (this.m - 52) / 216; progresso(p); const r = $s('reg-nastro-r'); r.setAttribute('x', this.m); r.setAttribute('width', 268 - this.m); if (p >= .97) { this.on = false; fb.setAttribute('opacity', 0); via('reg-nastro', { transform: 'translateY(90px) rotate(8deg)', opacity: 0 }); fatto(); } } },
-        su() { this.on = false; } },
-      { t: 'Strappa la carta 📜', h: 'Gratta la carta con il dito finché non sparisce!',
-        avvia() { this.pulita = 0; },
-        giu(x, y) { this.on = true; this.l = [x, y]; this.gratta(x, y); },
-        gratta(x, y) { const c = cv.getContext('2d'), k = cv.width / 320; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.lineWidth = 34 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(this.l[0] * k, this.l[1] * k); c.lineTo(x * k, y * k); c.stroke(); this.l = [x, y]; },
-        muovi(x, y) { if (this.on) this.gratta(x, y); },
-        su() { this.on = false; this.controlla(); },
-        controlla() { const c = cv.getContext('2d'), k = cv.width / 320, d = c.getImageData(Math.round(52 * k), Math.round(108 * k), Math.round(216 * k), Math.round(152 * k)).data; let v = 0, n = 0; for (let i = 3; i < d.length; i += 4 * 37) { n++; if (d[i] < 40) v++; } const p = Math.min(1, v / n / .8); progresso(p); if (p >= 1) { cv.style.transition = 'opacity .6s'; cv.style.opacity = 0; fatto(); } } },
-      { t: 'Gira la chiave 🔑', h: 'Fai girare il dito in cerchio attorno al lucchetto (un giro e mezzo!).',
-        giu(x, y) { if (Math.hypot(x - 160, y - 215) < 85) { this.on = true; this.a = Math.atan2(y - 215, x - 160); this.tot = 0; } },
-        muovi(x, y) { if (!this.on) return; const a = Math.atan2(y - 215, x - 160); let d = a - this.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; this.tot += d; this.a = a; const p = Math.min(1, Math.abs(this.tot) / (3 * Math.PI)); progresso(p); const k = $s('reg-chiave'); k.setAttribute('transform', `rotate(${this.tot * 180 / Math.PI} 0 15)`); if (p >= 1) { this.on = false; via('reg-lucchetto', { transform: 'translateY(110px) rotate(25deg)', opacity: 0 }); fatto(); } },
-        su() { this.on = false; } },
-      { t: 'Stacca il sigillo 🏷️', h: 'Afferra la linguetta a destra e tirala verso sinistra.',
-        giu(x, y) { if (x > 215 && y > 100 && y < 150) { this.on = true; this.m = 268; } },
-        muovi(x) { if (!this.on) return; this.m = Math.min(this.m, Math.max(52, x)); const p = (268 - this.m) / 216; progresso(p); const r = $s('reg-sig-r'); r.setAttribute('width', Math.max(0, this.m - 52)); $s('reg-linguetta').setAttribute('transform', `translate(${this.m - 268} 0)`); if (p >= .97) { this.on = false; $s('reg-sigillo').style.display = 'none'; fatto(); } },
-        su() { this.on = false; } },
-      { t: 'Fai saltare il coperchio 💥', h: 'Tocca velocissimo! Se rallenti, ricomincia a chiudersi.',
-        avvia() { this.p = 0; this.ult = performance.now(); const passo = now => { if (!vivo) return; if (corrente === 5 && !bloccato) { this.p = Math.max(0, this.p - (now - this.ult) / 1000 * .22); progresso(this.p); } this.ult = now; raf = requestAnimationFrame(passo); }; raf = requestAnimationFrame(passo); },
-        giu() { if (bloccato) return; this.p = Math.min(1, this.p + .09); progresso(this.p); const c = $s('reg-coperchio'); c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center'; c.style.transition = 'none'; c.style.transform = `translateY(${-this.p * 8}px) rotate(${(Math.random() - .5) * 3}deg)`; if (this.p >= 1) { bloccato = true; c.style.transition = 'transform .9s cubic-bezier(.2,.8,.3,1), opacity .9s'; requestAnimationFrame(() => { c.style.transform = 'translate(-30px,-190px) rotate(-24deg)'; c.style.opacity = 0; }); fatto(); } } }
+      { t: 'Sciogli il fiocco 🎀', h: 'Tira il nastro di lato, piano e con costanza: se strappi, il nodo si stringe!',
+        reset() { this.on = false; progresso(0); const f = $s('reg-fiocco'); f.style.transition = 'none'; f.style.transform = ''; f.style.opacity = 1; },
+        giu(x, y) { if (Math.hypot(x - 160, y - 105) < 55) { this.x0 = x; this.lx = x; this.lt = ORA(); this.on = true; } },
+        muovi(x) {
+          if (!this.on) return; const t = ORA(), v = Math.abs(x - this.lx) / Math.max(16, t - this.lt); this.lx = x; this.lt = t;
+          if (v > .5 && Math.abs(x - this.x0) > 10) { this.on = false; fallisci('Troppo di fretta! Il nodo si è stretto 😬'); return; }
+          const p = Math.min(1, Math.abs(x - this.x0) / 130); progresso(p); const f = $s('reg-fiocco'); f.style.transform = `translateX(${(x - this.x0) * .5}px) scaleX(${1 - .35 * p})`; f.style.transformOrigin = '160px 108px';
+          if (p >= 1) { this.on = false; via('reg-fiocco', { transform: `translate(${x > this.x0 ? 200 : -200}px,-60px) rotate(${x > this.x0 ? 70 : -70}deg)`, opacity: 0 }); fatto(); } },
+        su() { if (this.on) { this.on = false; this.reset(); } } },
+      { t: 'Taglia il nastro adesivo ✂️', h: 'Segui il nastro da sinistra a destra senza uscire: se tagli la carta è un disastro!',
+        reset() { this.on = false; progresso(0); const r = $s('reg-nastro-r'); r.setAttribute('x', 52); r.setAttribute('width', 216); $s('reg-forbici').setAttribute('opacity', 0); },
+        giu(x, y) { if (Math.abs(y - 196) < 20 && x < 100) { this.on = true; this.m = 52; } },
+        muovi(x, y) {
+          const fb = $s('reg-forbici'); if (!this.on) return;
+          if (Math.abs(y - 196) > 12) { this.on = false; fallisci('Ahi! Hai tagliato la carta 😱'); return; }
+          fb.setAttribute('transform', `translate(${x - 12} ${y + 10})`); fb.setAttribute('opacity', 1);
+          this.m = Math.max(this.m, Math.min(268, x)); const p = (this.m - 52) / 216; progresso(p); const r = $s('reg-nastro-r'); r.setAttribute('x', this.m); r.setAttribute('width', 268 - this.m);
+          if (p >= .98) { this.on = false; fb.setAttribute('opacity', 0); via('reg-nastro', { transform: 'translateY(90px) rotate(8deg)', opacity: 0 }); fatto(); } },
+        su() { if (this.on) { this.on = false; fallisci('Hai smesso a metà: il nastro si è riattaccato 🙃'); } } },
+      { t: 'Strappa la carta 📜', h: 'Gratta tutta la carta, ma entro 14 secondi: poi si rinforza!',
+        reset() { this.on = false; this.t0 = 0; progresso(0); cv.style.transition = 'none'; cv.style.opacity = 1; pittura(); },
+        giu(x, y) { if (!this.t0) this.t0 = ORA(); this.on = true; this.l = [x, y]; this.gratta(x, y); },
+        gratta(x, y) { const c = cv.getContext('2d'), k = cv.width / 320; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.lineWidth = 26 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(this.l[0] * k, this.l[1] * k); c.lineTo(x * k, y * k); c.stroke(); this.l = [x, y]; },
+        muovi(x, y) { if (!this.on) return; this.gratta(x, y); if (ORA() - this.t0 > 14000) { this.on = false; fallisci('Tempo scaduto: la carta si è rinforzata 📜'); } },
+        su() { this.on = false; if (this.t0 && ORA() - this.t0 > 14000) { fallisci('Tempo scaduto: la carta si è rinforzata 📜'); return; } this.controlla(); },
+        controlla() { const c = cv.getContext('2d'), k = cv.width / 320, d = c.getImageData(Math.round(52 * k), Math.round(108 * k), Math.round(216 * k), Math.round(152 * k)).data; let v = 0, n = 0; for (let i = 3; i < d.length; i += 4 * 29) { n++; if (d[i] < 40) v++; } const p = Math.min(1, v / n / .93); progresso(p); if (p >= 1) { cv.style.transition = 'opacity .6s'; cv.style.opacity = 0; fatto(); } } },
+      { t: 'Gira la chiave 🔑', h: 'Due giri completi in tondo attorno al lucchetto, senza fermarti né tornare indietro!',
+        reset() { this.on = false; progresso(0); $s('reg-chiave').setAttribute('transform', 'rotate(0 0 15)'); },
+        giu(x, y) { if (Math.hypot(x - 160, y - 220) < 120) { this.on = true; this.a = Math.atan2(y - 220, x - 160); this.tot = 0; this.dir = 0; this.lt = ORA(); } },
+        muovi(x, y) {
+          if (!this.on) return; const r = Math.hypot(x - 160, y - 220), t = ORA();
+          if (r < 22 || r > 120) { this.on = false; fallisci('La chiave si è incastrata! 🔒'); return; }
+          if (t - this.lt > 900) { this.on = false; fallisci('Ti sei fermato: la chiave si è bloccata 🔒'); return; }
+          const a = Math.atan2(y - 220, x - 160); let d = a - this.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+          if (Math.abs(d) > .02) { this.lt = t; const s = Math.sign(d); if (!this.dir) this.dir = s; else if (s !== this.dir && Math.abs(d) > .12) { this.on = false; fallisci('Hai girato dalla parte sbagliata! 🔒'); return; } }
+          this.tot += d; this.a = a; const p = Math.min(1, Math.abs(this.tot) / (4 * Math.PI)); progresso(p); $s('reg-chiave').setAttribute('transform', `rotate(${this.tot * 180 / Math.PI} 0 15)`);
+          if (p >= 1) { this.on = false; via('reg-lucchetto', { transform: 'translateY(110px) rotate(25deg)', opacity: 0 }); fatto(); } },
+        su() { if (this.on) { this.on = false; this.tot = 0; fallisci('Hai mollato la chiave: si è richiusa 🔒'); } } },
+      { t: 'Stacca il sigillo 🏷️', h: 'Tira la linguetta lungo la striscia, restando dritto: se si strappa, ricomincia!',
+        reset() { this.on = false; progresso(0); $s('reg-sig-r').setAttribute('width', 216); $s('reg-linguetta').setAttribute('transform', ''); },
+        giu(x, y) { if (x > 225 && Math.abs(y - 126) < 22) { this.on = true; this.m = 268; } },
+        muovi(x, y) {
+          if (!this.on) return; if (Math.abs(y - 126) > 15) { this.on = false; fallisci('Si è strappato di traverso! ✂️'); return; }
+          this.m = Math.min(this.m, Math.max(52, x)); const p = (268 - this.m) / 216; progresso(p); $s('reg-sig-r').setAttribute('width', Math.max(0, this.m - 52)); $s('reg-linguetta').setAttribute('transform', `translate(${this.m - 268} 0)`);
+          if (p >= .98) { this.on = false; $s('reg-sigillo').style.display = 'none'; fatto(); } },
+        su() { if (this.on) { this.on = false; fallisci('Hai lasciato la linguetta: il sigillo si è riattaccato 😤'); } } },
+      { t: 'Fai saltare il coperchio 💥', h: 'Tocca VELOCISSIMO per 8 secondi! Se rallenti torna giù, e se non basta si richiude.',
+        reset() { this.p = 0; this.t0 = 0; progresso(0); const c = $s('reg-coperchio'); c.style.transition = 'none'; c.style.transform = ''; c.style.opacity = 1; },
+        avvia() { this.p = 0; this.t0 = 0; this.ult = ORA(); const passo = now => { if (!vivo) return; if (corrente === 5 && !bloccato) { this.p = Math.max(0, this.p - (now - this.ult) / 1000 * .5); progresso(this.p); if (this.t0 && ORA() - this.t0 > 8000) { fallisci('Il coperchio non ha ceduto: troppo lento! 🐢'); } } this.ult = now; raf = requestAnimationFrame(passo); }; cancelAnimationFrame(raf); raf = requestAnimationFrame(passo); },
+        giu() { if (bloccato) return; if (!this.t0) this.t0 = ORA(); this.p = Math.min(1, this.p + .055); progresso(this.p); const c = $s('reg-coperchio'); c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center'; c.style.transition = 'none'; c.style.transform = `translateY(${-this.p * 8}px) rotate(${(Math.random() - .5) * 3}deg)`; if (this.p >= 1) { bloccato = true; c.style.transition = 'transform .9s cubic-bezier(.2,.8,.3,1), opacity .9s'; requestAnimationFrame(() => { c.style.transform = 'translate(-30px,-190px) rotate(-24deg)'; c.style.opacity = 0; }); fatto(); } } }
     ];
+
+    /* ---------- sbagliare: si perde un cuore, la prova riparte; con tre errori la scatola ricomincia da capo ---------- */
+    let vite = 3;
+    function fallisci(msg) {
+      if (bloccato) return; bloccato = true; vite--;
+      info.textContent = msg; progresso(0); disegnaPunti();
+      palco.classList.remove('reg-scossa'); void palco.offsetWidth; palco.classList.add('reg-scossa');
+      if (vite <= 0) { info.textContent = msg + ' — Tre errori: la scatola si richiude da sola e ricomincia da capo! 📦'; timer.push(setTimeout(() => { mem.aperto = false; salva(); radice.replaceWith(regalo(cfg)); }, 2400)); return; }
+      timer.push(setTimeout(() => { if (PASSI[corrente].reset) PASSI[corrente].reset(); mostraPasso(corrente); }, 1300));
+    }
+    function disegnaPunti() {
+      punti.replaceChildren(el('span', { class: 'reg-vite', testo: '❤️'.repeat(Math.max(0, vite)) + '🖤'.repeat(Math.max(0, 3 - vite)) }), ...PASSI.map((_, k) => el('span', { class: 'reg-punto' + (k < corrente ? ' fatto' : k === corrente ? ' ora' : '') })));
+    }
 
     function mostraPasso(i) {
       corrente = i; bloccato = false; att = PASSI[i]; progresso(0);
       info.textContent = `${PASSI[i].t} — ${PASSI[i].h}`;
-      punti.replaceChildren(...PASSI.map((_, k) => el('span', { class: 'reg-punto' + (k < i ? ' fatto' : k === i ? ' ora' : '') })));
+      disegnaPunti();
       if (att.avvia) att.avvia();
     }
     function fatto() {
@@ -3141,16 +3179,20 @@ const AV = (() => {
     palco.addEventListener('contextmenu', e => e.preventDefault());
 
     const radice = el('div', { class: 'reg' }, info, punti, palco, barra, buonoBox);
-    // carta da regalo (si disegna quando la scatola ha la larghezza giusta)
-    function preparaCarta() {
-      const w = palco.clientWidth; if (!w) { requestAnimationFrame(preparaCarta); return; }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2), k = w / 320 * dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(w * 300 / 320 * dpr);
-      const c = cv.getContext('2d'); c.scale(k, k);
+    function pittura() {
+      const k = Number(cv.dataset.k) || 1;
+      const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.scale(k, k);
       c.save(); c.beginPath(); c.rect(52, 108, 216, 152); c.clip();
       c.fillStyle = '#2f6b4a'; c.fillRect(52, 108, 216, 152);
       c.fillStyle = 'rgba(255,255,255,.25)'; c.font = '16px serif'; c.textAlign = 'center'; for (let y = 124; y < 260; y += 24) for (let x = 66; x < 268; x += 28) c.fillText(((x + y) / 28 | 0) % 2 ? '✦' : '❄', x + ((y / 24 | 0) % 2) * 14, y);
       c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(52, 252, 216, 8);
       c.restore();
+    }
+    // carta da regalo (si disegna quando la scatola ha la larghezza giusta)
+    function preparaCarta() {
+      const w = palco.clientWidth; if (!w) { requestAnimationFrame(preparaCarta); return; }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), k = w / 320 * dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(w * 300 / 320 * dpr);
+      cv.dataset.k = k; pittura();
       if (mem.aperto) { finale(true); return; }
       mostraPasso(0);
     }

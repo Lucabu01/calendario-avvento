@@ -658,3 +658,6 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .reg-buono-nota { margin-top: 12px; font-size: .85rem; opacity: .8; }
 .reg-buono-firma { margin-top: 12px; font-family: var(--let-titolo, cursive); font-size: 1.6rem; color: var(--rosso); }
 .posti-lista[hidden] { display: none; }
+.reg-vite { margin-right: 8px; letter-spacing: 2px; }
+.reg-scossa { animation: reg-scossa .5s ease; }
+@keyframes reg-scossa { 0%, 100% { transform: none; } 20% { transform: translateX(-9px) rotate(-1deg); } 40% { transform: translateX(9px) rotate(1deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
