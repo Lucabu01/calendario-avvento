@@ -82,6 +82,10 @@
                        piccola, l'ottavo la più grande). "foto" è facoltativa: se manca si usa media/fratelli/ospite-N.jpg (N = 1..10) e, se anche
                        quello non c'è, un segnaposto natalizio. Foto QUADRATE (il viso al centro), ~200x200 px e leggere. Facoltativi: nome,
                        soprannome (scritto piccolo sotto il nome), emoji (segnaposto), suggerimento: "testo sotto la tavolata", id (se ci fossero due tavolate)
+   gioco: "gattini"  → Tetris con i GATTI: ogni tessera è un gattino che prende una forma strana (testa con orecchie e baffi, corpo, coda).
+                       Si completano le righe (i gatti fanno "Miao!"), la velocità aumenta ogni 10 righe. Comandi: tasti freccia/spazio, bottoni
+                       sotto, oppure sul campo: trascina per spostare, tocca per girare, scatta in giù per far cadere. Il record resta sul telefono.
+                       Facoltativo: suggerimento: "testo sopra il gioco"
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -1073,7 +1077,7 @@ const GIORNI = [
     // Le 10 palline in ordine di fusione (la prima è la più piccola): Max (gatto) e Ace (cane) mangiano a lato del tavolo, poi gli 8 seduti intorno. Nomi e foto da mettere insieme.
     // Foto: media/fratelli/ospite-1.jpg ... ospite-10.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
     fratelli: [ { nome: "Max" }, { nome: "Ace" }, { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
-  { giorno: 10, titolo: "" },
+  { giorno: 10, titolo: "", tipo: "gioco", gioco: "gattini" },
   { giorno: 11, titolo: "" },
   { giorno: 12, titolo: "" },
   { giorno: 13, titolo: "" },

@@ -2682,6 +2682,192 @@ const AV = (() => {
     return el('div', { class: 'tav' }, tavola, info, righe, box, el('div', { style: 'text-align:center;margin-top:8px' }, bAzzera));
   }
 
+  /* ------------------------------------------------------- GATTINI (Tetris con i gatti) */
+  // Un Tetris in cui ogni tessera è un gattino che si "versa" in una forma strana (i gatti prendono tutte le forme!).
+  // Ogni gatto ha la testa (con orecchie e baffi), il corpo e la coda; quando una riga si completa i gatti fanno "Miao!".
+  // Comandi: tasti freccia / spazio, bottoni sotto, oppure sul campo: trascina per spostare, tocca per girare, scatta in giù per farlo cadere.
+  function gattini(cfg) {
+    const C = 10, RW = 20;
+    const FORME = [                                                          // celle di ogni forma; la prima è la TESTA, l'ultima la CODA
+      { n: 'I', c: [[0, 0], [1, 0], [2, 0], [3, 0]], p: [1.5, .5] }, { n: 'O', c: [[0, 0], [1, 0], [0, 1], [1, 1]], p: null },
+      { n: 'T', c: [[0, 0], [1, 0], [2, 0], [1, 1]], p: [1, 1] }, { n: 'S', c: [[1, 0], [2, 0], [0, 1], [1, 1]], p: [1, 1] },
+      { n: 'Z', c: [[0, 0], [1, 0], [1, 1], [2, 1]], p: [1, 1] }, { n: 'J', c: [[0, 0], [0, 1], [1, 1], [2, 1]], p: [1, 1] },
+      { n: 'L', c: [[2, 0], [0, 1], [1, 1], [2, 1]], p: [1, 1] }];
+    const PELI = [['#e8a04a', '#a8641a'], ['#a3acb6', '#68717c'], ['#3d3d47', '#1f1f27'], ['#f6f0e4', '#c9bea8'], ['#d9a066', '#fff2dc'], ['#c9b08a', '#5a3e28'], ['#e8c46c', '#b88a2a']];
+    const MIAO = ['Miao!', 'Prrr…', 'Mrrau!', 'Miao miao!'];
+    const CH = 'calendario-avvento:gattini:record';
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Completa le righe: i gatti si adattano a ogni forma!' });
+    const righe = el('p', { class: 'cuori-record' });
+    const cv = el('canvas', { class: 'gat-canvas' }), ctx = cv.getContext('2d');
+    const cvN = el('canvas', { class: 'gat-next', width: '88', height: '60' }), ctxN = cvN.getContext('2d');
+    const overlay = el('div', { class: 'gat-ov' }); overlay.hidden = true;
+    const box = el('div', { class: 'gat-box' }, cv, overlay);
+
+    let grid, pezzo, prossimo, sacco = [], punti = 0, nRighe = 0, livello = 1, caduta = 0, finito = false, anim = null, miao = null;
+    let W = 300, s = 30, dpr = 1, raf = 0, ultimo = 0, vivo = true, ro = null, record = 0, tt = 0;
+    try { record = Number(localStorage.getItem(CH)) || 0; } catch (e) { /* ignora */ }
+    const intervallo = () => Math.max(.07, .8 - (livello - 1) * .07);
+
+    const nuovaGriglia = () => Array.from({ length: RW }, () => Array(C).fill(null));
+    function prendi() {                                                     // un "sacchetto" con tutte e 7 le forme, mescolato
+      if (!sacco.length) sacco = mescola([0, 1, 2, 3, 4, 5, 6]);
+      const k = sacco.pop(), f = FORME[k];
+      return { k, cells: f.c.map((q, i) => [q[0], q[1], i]), x: 3, y: 0 };      // [dx, dy, ruolo]
+    }
+    const urta = (cells, x, y) => cells.some(([dx, dy]) => { const cx = x + dx, cy = y + dy; return cx < 0 || cx >= C || cy >= RW || (cy >= 0 && grid[cy][cx]); });
+    function muovi(dx, dy) { if (finito || anim) return false; if (urta(pezzo.cells, pezzo.x + dx, pezzo.y + dy)) return false; pezzo.x += dx; pezzo.y += dy; return true; }
+    function gira() {
+      if (finito || anim) return;
+      const p = FORME[pezzo.k].p; if (!p) return;
+      const nc = pezzo.cells.map(([x, y, r]) => [p[0] - (y - p[1]), p[1] + (x - p[0]), r]);
+      for (const k of [0, -1, 1, -2, 2]) if (!urta(nc, pezzo.x + k, pezzo.y)) { pezzo.cells = nc; pezzo.x += k; return; }
+    }
+    const cadutaDolce = () => { if (muovi(0, 1)) { punti += 1; caduta = 0; aggiorna(); } };
+    function cadutaForte() {
+      if (finito || anim) return;
+      let n = 0; while (muovi(0, 1)) n++;
+      punti += 2 * n; blocca();
+    }
+    function blocca() {
+      for (const [dx, dy, r] of pezzo.cells) { const cy = pezzo.y + dy; if (cy >= 0) grid[cy][pezzo.x + dx] = { k: pezzo.k, r }; }
+      const piene = []; for (let y = 0; y < RW; y++) if (grid[y].every(Boolean)) piene.push(y);
+      if (piene.length) { anim = { righe: piene, t: 0 }; miao = { t: 0, testo: MIAO[Math.floor(Math.random() * MIAO.length)], n: piene.length }; }
+      else nascita();
+      aggiorna();
+    }
+    function nascita() {
+      pezzo = prossimo; prossimo = prendi(); caduta = 0;
+      if (urta(pezzo.cells, pezzo.x, pezzo.y)) finisci();
+      disegnaProssimo();
+    }
+    function togliRighe() {
+      const r = anim.righe, n = r.length;
+      grid = grid.filter((_, y) => !r.includes(y)); while (grid.length < RW) grid.unshift(Array(C).fill(null));
+      nRighe += n; punti += [0, 100, 300, 500, 800][n] * livello; livello = 1 + Math.floor(nRighe / 10);
+      if (n === 4) festa();
+      anim = null; nascita(); aggiorna();
+    }
+    function finisci() {
+      finito = true;
+      if (punti > record) { record = punti; try { localStorage.setItem(CH, String(record)); } catch (e) { /* ignora */ } }
+      const b = el('button', { class: 'bottone', type: 'button', testo: '🔁 Riprova' }); b.addEventListener('click', ricomincia);
+      overlay.replaceChildren(el('p', { class: 'orda-tit', testo: '😿 La vasca dei gatti è piena!' }), el('p', { testo: `Punti: ${punti}  ·  Righe: ${nRighe}  ·  Record: ${record}` }), b);
+      overlay.hidden = false; aggiorna();
+    }
+    function ricomincia() {
+      grid = nuovaGriglia(); sacco = []; punti = 0; nRighe = 0; livello = 1; finito = false; anim = null; miao = null;
+      prossimo = prendi(); nascita(); overlay.hidden = true; aggiorna();
+    }
+    const aggiorna = () => { righe.textContent = `Punti: ${punti}  ·  Righe: ${nRighe}  ·  Livello: ${livello}  ·  Record: ${Math.max(record, punti)}`; };
+
+    /* ---------- il gatto ---------- */
+    function gatto(x, c, px, py, sz, k, ruolo, felice) {
+      const [pelo, segno] = PELI[k], rr = sz * .3, i = sz * .06;
+      c.save(); c.translate(px, py);
+      c.fillStyle = pelo; c.beginPath(); c.roundRect(i, i, sz - 2 * i, sz - 2 * i, rr); c.fill();
+      c.strokeStyle = segno; c.lineWidth = Math.max(1, sz * .07); c.lineCap = 'round';
+      if (k === 3 || k === 4) { c.fillStyle = k === 4 ? '#3d3d47' : segno; c.globalAlpha = .55; c.beginPath(); c.arc(sz * .28, sz * .7, sz * .16, 0, 7); c.arc(sz * .74, sz * .32, sz * .13, 0, 7); c.fill(); c.globalAlpha = 1; }
+      else for (let q = 0; q < 3; q++) { c.beginPath(); c.moveTo(sz * (.25 + q * .25), sz * .1); c.lineTo(sz * (.2 + q * .25), sz * .3); c.stroke(); }
+      if (ruolo === 0) {                                                  // testa: orecchie, occhi, naso, baffi
+        c.fillStyle = pelo; c.strokeStyle = segno;
+        for (const sx of [.2, .8]) { c.beginPath(); c.moveTo(sz * (sx - .15), sz * .3); c.lineTo(sz * sx, -sz * .02); c.lineTo(sz * (sx + .15), sz * .3); c.closePath(); c.fill(); c.stroke(); }
+        c.fillStyle = pelo; c.beginPath(); c.roundRect(i, i, sz - 2 * i, sz - 2 * i, rr); c.fill();
+        for (const ex of [.3, .7]) {
+          if (felice) { c.strokeStyle = '#2a1a10'; c.lineWidth = Math.max(1.5, sz * .08); c.beginPath(); c.arc(sz * ex, sz * .5, sz * .09, Math.PI, 0); c.stroke(); }
+          else { c.fillStyle = '#d8f060'; c.beginPath(); c.ellipse(sz * ex, sz * .46, sz * .11, sz * .13, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.ellipse(sz * ex, sz * .46, sz * .035, sz * .1, 0, 0, 7); c.fill(); }
+        }
+        c.fillStyle = '#e88aa0'; c.beginPath(); c.moveTo(sz * .43, sz * .64); c.lineTo(sz * .57, sz * .64); c.lineTo(sz * .5, sz * .72); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(40,30,20,.55)'; c.lineWidth = Math.max(1, sz * .035);
+        for (const d of [-1, 1]) for (const dy of [-.03, .05]) { c.beginPath(); c.moveTo(sz * (.5 + d * .13), sz * (.7 + dy)); c.lineTo(sz * (.5 + d * .36), sz * (.7 + dy * 3)); c.stroke(); }
+      } else if (ruolo === 3) {                                           // coda: una codina che si arriccia
+        c.strokeStyle = segno; c.lineWidth = Math.max(2, sz * .12);
+        c.beginPath(); c.arc(sz * .62, sz * .62, sz * .2, Math.PI * .9, Math.PI * 2.1); c.stroke();
+        c.fillStyle = '#f2c8d0'; c.beginPath(); c.arc(sz * .3, sz * .35, sz * .07, 0, 7); c.arc(sz * .42, sz * .3, sz * .07, 0, 7); c.fill();
+      }
+      c.restore();
+    }
+
+    /* ---------- disegno ---------- */
+    function disegna() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#2a2233'; ctx.fillRect(0, 0, W, s * RW);
+      ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+      for (let x = 1; x < C; x++) { ctx.beginPath(); ctx.moveTo(x * s, 0); ctx.lineTo(x * s, s * RW); ctx.stroke(); }
+      for (let y = 1; y < RW; y++) { ctx.beginPath(); ctx.moveTo(0, y * s); ctx.lineTo(W, y * s); ctx.stroke(); }
+      const lamp = anim ? anim.righe : [];
+      for (let y = 0; y < RW; y++) for (let x = 0; x < C; x++) { const g = grid[y][x]; if (g) gatto(null, ctx, x * s, y * s, s, g.k, g.r, lamp.includes(y)); }
+      if (pezzo && !finito && !anim) {
+        let fy = pezzo.y; while (!urta(pezzo.cells, pezzo.x, fy + 1)) fy++;       // ombra: dove cadrebbe
+        if (fy > pezzo.y) { ctx.globalAlpha = .18; for (const [dx, dy] of pezzo.cells) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect((pezzo.x + dx) * s + 2, (fy + dy) * s + 2, s - 4, s - 4, s * .28); ctx.fill(); } ctx.globalAlpha = 1; }
+        for (const [dx, dy, r] of pezzo.cells) if (pezzo.y + dy >= 0) gatto(null, ctx, (pezzo.x + dx) * s, (pezzo.y + dy) * s, s, pezzo.k, r, false);
+      }
+      if (anim) {
+        for (const y of anim.righe) { ctx.fillStyle = `rgba(255,255,255,${.35 * Math.abs(Math.sin(anim.t * 14))})`; ctx.fillRect(0, y * s, W, s); }
+        if (miao) { ctx.save(); ctx.font = `bold ${Math.round(s * 1.1)}px Georgia, serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a0'; ctx.strokeStyle = '#7d1219'; ctx.lineWidth = 4;
+          const yy = anim.righe[0] * s - miao.t * 40; ctx.strokeText(miao.testo, W / 2, yy); ctx.fillText(miao.testo, W / 2, yy); ctx.restore(); }
+      }
+    }
+    function disegnaProssimo() {
+      ctxN.setTransform(1, 0, 0, 1, 0, 0); ctxN.clearRect(0, 0, 88, 60);
+      const q = 15, cs = prossimo.cells, ox = 44 - ((Math.max(...cs.map(a => a[0])) + 1) * q) / 2 - Math.min(...cs.map(a => a[0])) * q, oy = 30 - ((Math.max(...cs.map(a => a[1])) + 1) * q) / 2 - Math.min(...cs.map(a => a[1])) * q + 0;
+      for (const [dx, dy, r] of cs) gatto(null, ctxN, ox + dx * q, oy + dy * q, q, prossimo.k, r, false);
+    }
+    function frame(now) {
+      if (!vivo) return;
+      const dt = Math.min(.05, Math.max(0, (now - ultimo) / 1000)); ultimo = now; tt += dt;
+      if (anim) { anim.t += dt; if (miao) miao.t += dt; if (anim.t > .4) togliRighe(); }
+      else if (!finito) { caduta += dt; while (caduta >= intervallo() && !anim && !finito) { caduta -= intervallo(); if (!muovi(0, 1)) { blocca(); break; } } }
+      disegna(); raf = requestAnimationFrame(frame);
+    }
+
+    /* ---------- comandi ---------- */
+    const tasto = e => {
+      const m = { ArrowLeft: () => muovi(-1, 0), ArrowRight: () => muovi(1, 0), ArrowDown: cadutaDolce, ArrowUp: gira, ' ': cadutaForte }[e.key];
+      if (m) { e.preventDefault(); m(); }
+    };
+    window.addEventListener('keydown', tasto);
+    let g0 = null;                                                        // gesto sul campo
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } g0 = { x: e.clientX, y: e.clientY, t: performance.now(), px: e.clientX, mosso: false }; });
+    cv.addEventListener('pointermove', e => {
+      if (!g0) return;
+      const cs = cv.getBoundingClientRect().width / C;
+      while (e.clientX - g0.px > cs * .9) { muovi(1, 0); g0.px += cs * .9; g0.mosso = true; }
+      while (g0.px - e.clientX > cs * .9) { muovi(-1, 0); g0.px -= cs * .9; g0.mosso = true; }
+    });
+    cv.addEventListener('pointerup', e => {
+      if (!g0) return; const cs = cv.getBoundingClientRect().width / C, dy = e.clientY - g0.y, dt = performance.now() - g0.t, dx = Math.abs(e.clientX - g0.x);
+      if (dy > cs * 3 && dt < 450 && dy > dx * 1.5) cadutaForte();
+      else if (!g0.mosso && dx < 10 && Math.abs(dy) < 10 && dt < 300) gira();
+      g0 = null;
+    });
+    cv.addEventListener('pointercancel', () => { g0 = null; });
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    function ripeti(btn, fn) {
+      let iv = 0, to = 0; const ferma = () => { clearTimeout(to); clearInterval(iv); };
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); fn(); if (btn.dataset.rep) to = setTimeout(() => { iv = setInterval(fn, 85); }, 260); });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, ferma);
+      inPulizia(ferma); return btn;
+    }
+    const bott = (t, rep, fn, label) => ripeti(el('button', { class: 'gat-b', type: 'button', 'aria-label': label, testo: t, 'data-rep': rep ? '1' : null }), fn);
+    const comandi = el('div', { class: 'gat-comandi' }, bott('◀', true, () => muovi(-1, 0), 'Sinistra'), bott('⟳', false, gira, 'Gira'), bott('▶', true, () => muovi(1, 0), 'Destra'), bott('▼', true, cadutaDolce, 'Giù'), bott('⤓', false, cadutaForte, 'Fai cadere'));
+
+    function layout() {
+      const w = box.clientWidth; if (!w) return false;
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5); s = Math.floor(w / C); W = s * C;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(s * RW * dpr); cv.style.width = W + 'px'; cv.style.height = (s * RW) + 'px';
+      return true;
+    }
+    inPulizia(() => { vivo = false; cancelAnimationFrame(raf); window.removeEventListener('keydown', tasto); if (ro) ro.disconnect(); });
+    function avvia() {
+      if (!vivo) return;
+      if (!layout()) { requestAnimationFrame(avvia); return; }
+      if (window.ResizeObserver) { let w0 = box.clientWidth; ro = new ResizeObserver(() => { if (box.clientWidth && Math.abs(box.clientWidth - w0) > 1) { w0 = box.clientWidth; layout(); } }); ro.observe(box); }
+      ricomincia(); ultimo = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(avvia);
+    return el('div', { class: 'gat' }, info, el('div', { class: 'gat-testa' }, righe, cvN), box, comandi);
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -2916,5 +3102,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini } };
 })();

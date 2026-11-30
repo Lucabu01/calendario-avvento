@@ -537,3 +537,17 @@ div.media svg { display: block; width: 100%; height: auto; }
 .tav-nome { position: absolute; top: 100%; width: 150%; margin-top: 1px; font-size: .56rem; line-height: 1.05; text-align: center; color: var(--rosso-scuro); font-weight: 700; }
 .tav-sopr { display: block; font-size: .46rem; font-style: italic; font-weight: 400; opacity: .85; overflow-wrap: anywhere; }
 .tav-posto.su .tav-nome { top: auto; bottom: 100%; margin: 0 0 1px; display: flex; flex-direction: column-reverse; }
+
+/* ---- gioco "gattini" (Tetris con i gatti) ---- */
+.gat { text-align: center; }
+.gat-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 8px; }
+.gat-testa .cuori-record { margin: 0; text-align: left; flex: 1; }
+.gat-next { width: 88px; height: 60px; background: #2a2233; border-radius: 8px; border: 2px solid var(--oro); }
+.gat-box { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 2px solid var(--oro); background: #2a2233; }
+.gat-canvas { display: block; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.gat-ov { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px; text-align: center; color: #fff; background: rgba(20, 12, 28, .86); line-height: 1.4; }
+.gat-ov[hidden] { display: none; }
+.gat-ov .bottone { align-self: center; margin-top: 6px; }
+.gat-comandi { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.gat-b { width: 52px; height: 52px; border-radius: 14px; border: 2px solid var(--oro-scuro); background: linear-gradient(var(--rosso), var(--rosso-scuro)); color: var(--crema); font-size: 1.3rem; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.gat-b:active { transform: translateY(2px); }
