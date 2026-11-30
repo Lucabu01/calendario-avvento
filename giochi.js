@@ -3101,16 +3101,16 @@ const AV = (() => {
         muovi(x, y) { if (!this.on) return; this.gratta(x, y); if (ORA() - this.t0 > 14000) { this.on = false; fallisci('Tempo scaduto: la carta si è rinforzata 📜'); } },
         su() { this.on = false; if (this.t0 && ORA() - this.t0 > 14000) { fallisci('Tempo scaduto: la carta si è rinforzata 📜'); return; } this.controlla(); },
         controlla() { const c = cv.getContext('2d'), k = cv.width / 320, d = c.getImageData(Math.round(52 * k), Math.round(108 * k), Math.round(216 * k), Math.round(152 * k)).data; let v = 0, n = 0; for (let i = 3; i < d.length; i += 4 * 29) { n++; if (d[i] < 40) v++; } const p = Math.min(1, v / n / .93); progresso(p); if (p >= 1) { cv.style.transition = 'opacity .6s'; cv.style.opacity = 0; fatto(); } } },
-      { t: 'Gira la chiave 🔑', h: 'Due giri completi in tondo attorno al lucchetto, senza fermarti né tornare indietro!',
+      { t: 'Gira la chiave 🔑', h: 'Un giro e mezzo in tondo attorno al lucchetto, sempre nello stesso verso e senza fermarti troppo!',
         reset() { this.on = false; progresso(0); $s('reg-chiave').setAttribute('transform', 'rotate(0 0 15)'); },
-        giu(x, y) { if (Math.hypot(x - 160, y - 220) < 120) { this.on = true; this.a = Math.atan2(y - 220, x - 160); this.tot = 0; this.dir = 0; this.lt = ORA(); } },
+        giu(x, y) { if (Math.hypot(x - 160, y - 220) < 150) { this.on = true; this.a = Math.atan2(y - 220, x - 160); this.tot = 0; this.dir = 0; this.ind = 0; this.lt = ORA(); } },
         muovi(x, y) {
           if (!this.on) return; const r = Math.hypot(x - 160, y - 220), t = ORA();
-          if (r < 22 || r > 120) { this.on = false; fallisci('La chiave si è incastrata! 🔒'); return; }
-          if (t - this.lt > 900) { this.on = false; fallisci('Ti sei fermato: la chiave si è bloccata 🔒'); return; }
+          if (r < 12 || r > 165) { this.on = false; fallisci('La chiave si è incastrata! 🔒'); return; }
+          if (t - this.lt > 1600) { this.on = false; fallisci('Ti sei fermato: la chiave si è bloccata 🔒'); return; }
           const a = Math.atan2(y - 220, x - 160); let d = a - this.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-          if (Math.abs(d) > .02) { this.lt = t; const s = Math.sign(d); if (!this.dir) this.dir = s; else if (s !== this.dir && Math.abs(d) > .12) { this.on = false; fallisci('Hai girato dalla parte sbagliata! 🔒'); return; } }
-          this.tot += d; this.a = a; const p = Math.min(1, Math.abs(this.tot) / (4 * Math.PI)); progresso(p); $s('reg-chiave').setAttribute('transform', `rotate(${this.tot * 180 / Math.PI} 0 15)`);
+          if (Math.abs(d) > .02) { this.lt = t; const s = Math.sign(d); if (!this.dir) this.dir = s; if (s !== this.dir) { this.ind += Math.abs(d); if (this.ind > 1.1) { this.on = false; fallisci('Hai girato dalla parte sbagliata! 🔒'); return; } } else this.ind = Math.max(0, this.ind - Math.abs(d)); }
+          this.tot += d; this.a = a; const p = Math.min(1, Math.abs(this.tot) / (3 * Math.PI)); progresso(p); $s('reg-chiave').setAttribute('transform', `rotate(${this.tot * 180 / Math.PI} 0 15)`);
           if (p >= 1) { this.on = false; via('reg-lucchetto', { transform: 'translateY(110px) rotate(25deg)', opacity: 0 }); fatto(); } },
         su() { if (this.on) { this.on = false; this.tot = 0; fallisci('Hai mollato la chiave: si è richiusa 🔒'); } } },
       { t: 'Stacca il sigillo 🏷️', h: 'Tira la linguetta lungo la striscia, restando dritto: se si strappa, ricomincia!',
