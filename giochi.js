@@ -4693,6 +4693,134 @@ const AV = (() => {
     return radice;
   }
 
+  /* ----------------------------------------------------------------- RITRATTO IN ASCII */
+  // Una foto (di Max) trasformata in lettere, punti o nella parola MAX; si può cambiare foto e salvare come sfondo dell'iPhone (1170 x 2532).
+  function ritratto(cfg) {
+    const CH = 'calendario-avvento:ritratto:' + (cfg.id || 'ritratto');
+    const PAROLA = String(cfg.parola || 'MAX').toUpperCase().replace(/\s+/g, '') || 'MAX';
+    const RAMPA = ' .:-=+*#%@', FONT = '"SF Mono", Menlo, Consolas, "Courier New", monospace';
+    const COLORI = { oro: ['Oro', '#e8c067'], verde: ['Verde', '#6dff9b'], bianco: ['Bianco', '#f4f1e6'], vero: ['Colori veri', null] };
+    const STILI = { lettere: 'Lettere', parola: PAROLA, punti: 'Punti' };
+    let o = { stile: 'lettere', colore: 'oro', dett: 72, luce: 0, inverti: cfg.inverti !== false, fx: .5, fy: .5 };
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) o = { stile: STILI[r.stile] ? r.stile : o.stile, colore: COLORI[r.colore] ? r.colore : o.colore, dett: Math.max(30, Math.min(120, Number(r.dett) || o.dett)), luce: Math.max(-50, Math.min(50, Number(r.luce) || 0)), inverti: r.inverti == null ? o.inverti : !!r.inverti, fx: Math.max(0, Math.min(1, r.fx == null ? .5 : Number(r.fx))), fy: Math.max(0, Math.min(1, r.fy == null ? .5 : Number(r.fy))) }; } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(o)); } catch (e) { /* ignora */ } };
+
+    const radice = el('div', { class: 'rit' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Una foto trasformata in lettere. Cambia stile, colore e dettaglio; tocca la foto per scegliere cosa tenere nello sfondo del telefono, poi salvalo.' });
+    const tela = el('canvas', { class: 'rit-tela', 'aria-label': 'La foto trasformata in lettere' }), ctx = tela.getContext('2d');
+    const box = el('div', { class: 'rit-box' }, tela);
+    const uscita = el('div', { style: 'text-align:center;margin-top:10px' });
+    const img = new Image(); let pronta = false, vivo = true, ro = null, W = 320, H = 400, dpr = 1;
+    const SW = 1170, SH = 2532, TA = SW / SH;
+    const lim = (x, a, b) => Math.max(a, Math.min(b, x));
+
+    function carica(src) {
+      pronta = false; img.onload = () => { pronta = true; disegna(); };
+      img.onerror = () => { info.textContent = 'Non riesco a caricare la foto: riprova con un\'altra.'; };
+      img.src = src;
+    }
+
+    /* ---------- campiona la foto in una griglia di celle e la disegna ---------- */
+    function campiona(sx, sy, sw, sh, cols, rows) {
+      const c = document.createElement('canvas'); c.width = cols; c.height = rows; const x = c.getContext('2d', { willReadFrequently: true });
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+      return x.getImageData(0, 0, cols, rows).data;
+    }
+    function pittura(c, w, h, cols, rows, dati, rif) {                       // rif = campione della parte che conta (l'inquadratura): da lì si calcolano i toni
+      const n = cols * rows, lum = new Float32Array(n), lumo = v => (.299 * v[0] + .587 * v[1] + .114 * v[2]) / 255;
+      for (let i = 0; i < n; i++) lum[i] = lumo([dati[i * 4], dati[i * 4 + 1], dati[i * 4 + 2]]);
+      const rl = rif ? Float32Array.from({ length: rif.length / 4 }, (_, i) => lumo([rif[i * 4], rif[i * 4 + 1], rif[i * 4 + 2]])) : lum, nr = rl.length;
+      const ord = Float32Array.from(rl).sort(), lo = ord[Math.floor(nr * .02)], hi = ord[Math.floor(nr * .98)], span = Math.max(.08, hi - lo);
+      const rango = v => { let a = 0, b = nr; while (a < b) { const m = (a + b) >> 1; if (ord[m] < v) a = m + 1; else b = m; } return a / nr; };   // "equalizza": usa tutta la gamma dei toni
+      const gamma = Math.pow(2, -o.luce / 40);                                 // luce > 0 schiarisce
+      c.fillStyle = '#0b0f0d'; c.fillRect(0, 0, w, h);
+      const cw = w / cols, ch = h / rows, fs = ch * .86; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const fisso = COLORI[o.colore][1];
+      const base = new Float32Array(n); for (let i = 0; i < n; i++) base[i] = .3 * rango(lum[i]) + .7 * lim((lum[i] - lo) / span, 0, 1);
+      const sfoca = (r, q) => { let s = 0, k = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const y = r + dy, x = q + dx; if (y >= 0 && y < rows && x >= 0 && x < cols) { s += base[y * cols + x]; k++; } } return s / k; };   // media locale: serve a far emergere i dettagli anche nelle zone scure
+      for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+        const i = r * cols + q; let l = lim(.45 * base[i] + .55 * (.5 + 2.4 * (base[i] - sfoca(r, q))), 0, 1); l = Math.pow(l * l * (3 - 2 * l) * .6 + l * .4, gamma);   // contrasto a "S"
+        if (o.inverti) l = 1 - l;
+        if (l < .04) continue;
+        c.fillStyle = fisso || `rgb(${Math.min(255, dati[i * 4] * 1.25 + 25)},${Math.min(255, dati[i * 4 + 1] * 1.25 + 25)},${Math.min(255, dati[i * 4 + 2] * 1.25 + 25)})`;
+        const x = (q + .5) * cw, y = (r + .5) * ch;
+        if (o.stile === 'lettere') {
+          const k = RAMPA[Math.floor(l * (RAMPA.length - 1) + .5)]; if (k === ' ') continue;
+          c.font = `bold ${fs}px ${FONT}`; c.fillText(k, x, y);
+        } else if (o.stile === 'parola') {
+          c.globalAlpha = .25 + .75 * l; c.font = `bold ${fs * (.55 + .8 * l)}px ${FONT}`; c.fillText(PAROLA[(q + r * 3) % PAROLA.length], x, y); c.globalAlpha = 1;
+        } else {
+          c.beginPath(); c.arc(x, y, Math.min(cw, ch) * .55 * Math.sqrt(l), 0, 7); c.fill();
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    function ritaglioSfondo() {                                                // la parte della foto che entra nello sfondo verticale
+      const iw = img.naturalWidth, ih = img.naturalHeight; let cw, chh;
+      if (iw / ih > TA) { chh = ih; cw = ih * TA; } else { cw = iw; chh = iw / TA; }
+      return { x: lim(o.fx * iw - cw / 2, 0, iw - cw), y: lim(o.fy * ih - chh / 2, 0, ih - chh), w: cw, h: chh };
+    }
+    function disegna() {
+      if (!pronta) return;
+      const w = Math.max(240, Math.floor(box.clientWidth || 320)); W = w; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cols = o.dett, cw = W / cols, ch = cw * 2, rows = Math.max(8, Math.round(W * (img.naturalHeight / img.naturalWidth) / ch)); H = Math.round(rows * ch);
+      tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr); tela.style.width = W + 'px'; tela.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const t = ritaglioSfondo();
+      pittura(ctx, W, H, cols, rows, campiona(0, 0, img.naturalWidth, img.naturalHeight, cols, rows), campiona(t.x, t.y, t.w, t.h, 40, 86));
+      // inquadratura dello sfondo: fuori dal riquadro si scurisce
+      const kx = W / img.naturalWidth, ky = H / img.naturalHeight, rx = t.x * kx, ry = t.y * ky, rw = t.w * kx, rh = t.h * ky;
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, ry); ctx.fillRect(0, ry + rh, W, H - ry - rh); ctx.fillRect(0, ry, rx, rh); ctx.fillRect(rx + rw, ry, W - rx - rw, rh);
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; ctx.strokeRect(rx + .75, ry + .75, rw - 1.5, rh - 1.5); ctx.setLineDash([]);
+    }
+
+    /* ---------- salva come sfondo ---------- */
+    function salvaSfondo() {
+      if (!pronta) return;
+      const t = ritaglioSfondo(), cols = lim(Math.round(o.dett * t.w / img.naturalWidth), 34, 96), cwp = SW / cols, rows = Math.round(SH / (cwp * 2));
+      const c = document.createElement('canvas'); c.width = SW; c.height = SH; const x = c.getContext('2d');
+      pittura(x, SW, SH, cols, rows, campiona(t.x, t.y, t.w, t.h, cols, rows));
+      const g = x.createLinearGradient(0, 0, 0, SH * .24); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, SW, SH * .24);   // l'orologio si legge meglio
+      c.toBlob(async blob => {
+        if (!blob) return;
+        const file = new File([blob], 'max-sfondo.png', { type: 'image/png' });
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sfondo' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+        uscita.replaceChildren(el('img', { src: URL.createObjectURL(blob), alt: 'Sfondo', style: 'max-width:60%;border-radius:10px;border:2px solid var(--oro)' }),
+          el('p', { class: 'gioco-info', testo: 'Tieni premuto sull\'immagine e scegli «Aggiungi a Foto», poi imposta come sfondo.' }));
+      }, 'image/png');
+    }
+
+    /* ---------- comandi ---------- */
+    const segm = (titolo, opzioni, valore, cambia) => el('div', { class: 'rit-riga' }, el('span', { class: 'mp-lbl', testo: titolo }),
+      el('div', { class: 'cu-chips' }, ...Object.entries(opzioni).map(([k, v]) => { const b = el('button', { class: 'cu-chip', type: 'button', 'aria-pressed': k === valore ? 'true' : 'false', testo: Array.isArray(v) ? v[0] : v }); b.addEventListener('click', () => { cambia(k); salva(); ridisegnaComandi(); disegna(); }); return b; })));
+    const cursore = (titolo, min, max, valore, cambia) => { const i = el('input', { type: 'range', min: String(min), max: String(max), value: String(valore), 'aria-label': titolo }); i.addEventListener('input', () => { cambia(Number(i.value)); salva(); disegna(); }); return el('label', { class: 'rit-riga rit-cur' }, el('span', { class: 'mp-lbl', testo: titolo }), i); };
+    const comandi = el('div', { class: 'rit-comandi' });
+    function ridisegnaComandi() {
+      const inv = el('label', { class: 'rit-riga rit-inv' }, el('input', { type: 'checkbox' }), el('span', { class: 'mp-lbl', testo: 'Inverti chiari e scuri' })); inv.querySelector('input').checked = o.inverti;
+      inv.querySelector('input').addEventListener('change', e => { o.inverti = e.target.checked; salva(); disegna(); });
+      comandi.replaceChildren(segm('Stile', STILI, o.stile, v => { o.stile = v; }), segm('Colore', COLORI, o.colore, v => { o.colore = v; }),
+        cursore('Dettaglio', 30, 120, o.dett, v => { o.dett = v; }), cursore('Luce', -50, 50, o.luce, v => { o.luce = v; }), inv);
+    }
+    const file = el('input', { type: 'file', accept: 'image/*', hidden: '' });
+    file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; o.fx = .5; o.fy = .5; carica(URL.createObjectURL(f)); uscita.replaceChildren(); });
+    const azioni = el('div', { class: 'cs-riga-az', style: 'justify-content:center' },
+      el('button', { class: 'bottone', type: 'button', testo: '📱 Salva come sfondo', onclick: salvaSfondo }),
+      el('button', { class: 'bottone secondario', type: 'button', testo: '📷 Usa un\'altra foto', onclick: () => file.click() }),
+      el('button', { class: 'bottone secondario', type: 'button', testo: '🐱 Rimetti Max', onclick: () => { o.fx = .5; o.fy = .5; carica(cfg.foto || 'media/max.jpg'); uscita.replaceChildren(); } }));
+
+    // tocco / trascinamento sulla foto = sceglie il centro dell'inquadratura dello sfondo
+    let giu = false;
+    const punta = e => { const r = tela.getBoundingClientRect(); o.fx = lim((e.clientX - r.left) / r.width, 0, 1); o.fy = lim((e.clientY - r.top) / r.height, 0, 1); salva(); disegna(); };
+    tela.addEventListener('pointerdown', e => { giu = true; try { tela.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } punta(e); });
+    tela.addEventListener('pointermove', e => { if (giu) punta(e); }); tela.addEventListener('pointerup', () => { giu = false; }); tela.addEventListener('pointercancel', () => { giu = false; });
+
+    radice.append(info, box, el('p', { class: 'cs-n rit-nota', testo: 'Il riquadro tratteggiato è la parte che finirà nello sfondo del telefono: tocca la foto per spostarlo.' }), comandi, azioni, file, uscita);
+    ridisegnaComandi(); carica(cfg.foto || 'media/max.jpg');
+    if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (vivo) disegna(); }); ro.observe(box); }
+    inPulizia(() => { vivo = false; if (ro) ro.disconnect(); });
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -4927,5 +5055,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto, lanterne, cucina, mealprep } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto, lanterne, cucina, mealprep, ritratto } };
 })();
