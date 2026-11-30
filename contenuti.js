@@ -1199,8 +1199,14 @@ Questa sera brindiamo a questo piccolo traguardo e auguriamoci di passare altret
   { giorno: 23, titolo: "", tipo: "gioco", gioco: "bouquet", dedica: "" },     // dedica: una frase che compare in basso sulla cartolina (es. "Per te")
   // CASELLA 24 (la Vigilia): la lettera finale, da scrivere. Funziona come la lettera della casella 17: finché "testo" è vuoto compare "La lettera è ancora da scrivere".
   { giorno: 24, titolo: "", tipo: "gioco", gioco: "lettera", sigillo: "🎄", invito: "L'ultima casella è per te: tocca il sigillo ✉️",
-    destinatario: "",     // es. "Amore mio,"
-    testo: "",            // la lettera: una riga vuota tra un paragrafo e l'altro
-    firma: ""             // es. "Tuo Luca"
+    destinatario: "Caro Babi,",
+    testo: `Ad una settimana esatta dall'altra letterina te ne arriva un'altra altrettanto sintetica. Spero di essere riuscito a trasmettere un po' di bellezza e divertimento, perché qua dentro ho provato a mettere un po' di tutto ciò che spero ti piaccia, e ti sia utile.
+
+Per quando leggerai questa letterina saremo (si spera) sdraiati insieme (o in chiamata) sul divano nella casa nuova. Nel caso ci troviamo in questa posizione (altrimenti devi immaginartelo) vorrei che tu ti guardassi intorno e apprezzassi in modo oggettivo e senza svalutarti dove sei arrivato.
+
+Hai fatto cose che molti non si sognano nemmeno al doppio della tua età e le hai fatte con fatica e costanza.
+
+Non immagino momento migliore per augurarti anche se in anticipo un buon Natale.`,
+    firma: "Il tuo amore, Luca"
   },
 ];
