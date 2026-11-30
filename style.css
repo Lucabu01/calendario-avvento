@@ -806,3 +806,46 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .cu-lbl { display: grid; gap: 4px; font-size: .85rem; font-weight: 700; color: var(--rosso-scuro); }
 .cu-riga2 { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
 .cu-area { font: inherit; resize: vertical; line-height: 1.35; }
+
+/* ---- cancello d'ingresso ("Chi sei?") ---- */
+.cancello { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at 50% 20%, #1c4a3e, #0b211c 70%); transition: opacity .45s ease; }
+html.socio .cancello { display: none; }
+.cancello.apre { opacity: 0; pointer-events: none; }
+html:not(.socio) #app, html:not(.socio) #scheda, html:not(.socio) #app-intero { visibility: hidden; }
+.cancello-box { width: min(100%, 340px); text-align: center; color: #fff6e0; }
+.cancello.scossa .cancello-box { animation: cancello-scossa .45s ease; }
+@keyframes cancello-scossa { 0%, 100% { transform: none; } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+.cancello-emoji { margin: 0; font-size: 3rem; }
+.cancello-domanda { margin: 6px 0 4px; font-family: Georgia, 'Times New Roman', serif; font-size: 2.2rem; color: #e8c067; }
+.cancello-aiuto { margin: 0 0 18px; opacity: .85; font-size: .95rem; }
+.cancello-campo { width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 14px; border: 2px solid #e8c067; background: rgba(255, 255, 255, .95); color: #2a1a10; font: inherit; font-size: 1.1rem; text-align: center; }
+.cancello-msg { min-height: 1.4em; margin: 10px 0 8px; color: #ffb3a8; font-size: .92rem; }
+.cancello-vai { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: #b3202a; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+
+/* ---- gioco "mealprep" (piano dei pasti, spesa, risparmio) ---- */
+.mp { text-align: left; }
+.mp-t.acceso { background: var(--rosso); color: #fff; }
+.mp-riga { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+.mp-lbl { font-weight: 700; color: var(--rosso-scuro); font-size: .92rem; }
+.mp-step { display: inline-flex; align-items: center; gap: 6px; }
+.mp-sb { min-width: 40px; height: 40px; padding: 0; font-size: 1.2rem; }
+.mp-v { min-width: 2ch; text-align: center; font-weight: 800; font-size: 1.1rem; }
+.mp-ricetta { display: grid; gap: 4px; margin: 8px 0; }
+.mp-pasto { border: 2px solid rgba(212, 169, 74, .55); border-radius: 12px; background: #fffaf0; padding: 2px 12px; }
+.mp-pasto.scelto { border-color: rgba(46, 125, 70, .6); background: #fffdf5; }
+.mp-pasto > summary { cursor: pointer; padding: 10px 0; list-style: none; display: grid; gap: 2px; }
+.mp-pasto > summary::-webkit-details-marker { display: none; }
+.mp-pasto ul, .mp-pasto ol { margin: 2px 0 6px; padding-left: 22px; font-size: .92rem; line-height: 1.4; color: #3a2a1a; }
+.mp-conta { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.mp-porz { font-size: .8rem; color: #7a6a5a; }
+.mp-totale { margin: 14px 0 6px; font-weight: 800; font-size: 1.05rem; color: var(--rosso-scuro); text-align: center; }
+.mp-box { margin: 12px 0; padding: 12px 14px; border: 2px solid var(--oro); border-radius: 14px; background: #fffdf5; }
+.mp-box p { margin: 6px 0; }
+.mp-grande { font-weight: 800; font-size: 1.15rem; color: #2e7d46; }
+.mp-num { width: 7em; text-align: right; }
+.mp-storico { margin: 6px 0 10px; padding-left: 20px; font-size: .88rem; color: #3a2a1a; }
+.mp-prezzi { margin-top: 16px; border: 2px solid rgba(212, 169, 74, .55); border-radius: 12px; background: #fffaf0; padding: 4px 12px 10px; }
+.mp-prezzi > summary { cursor: pointer; font-weight: 700; color: var(--rosso-scuro); padding: 8px 0; }
+.mp-cons { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; padding: 10px 12px; border: 2px solid rgba(212, 169, 74, .55); border-radius: 12px; background: #fffaf0; }
+.mp-cons p { margin: 2px 0 0; font-size: .92rem; line-height: 1.4; color: #3a2a1a; }
+.mp-e { font-size: 1.6rem; }

@@ -4291,6 +4291,204 @@ const AV = (() => {
     return radice;
   }
 
+  /* ----------------------------------------------------------------- MEAL PREP */
+  // BOZZA: ricette, quantità, durata in frigo e prezzi (stime indicative) sono scritti da Claude e vanno rivisti.
+  // Prezzo: euro al kg (o al pezzo per 'pz'). Quantità: grammi per 1 porzione (o pezzi per 'pz').
+  const MP_PREZZI = {
+    pasta: ['Pasta', 'Dispensa', 'kg', 1.6], riso: ['Riso', 'Dispensa', 'kg', 2.6], passata: ['Passata di pomodoro', 'Dispensa', 'kg', 1.5], legumi: ['Fagioli o ceci in scatola', 'Dispensa', 'kg', 4.5],
+    pane: ['Pane', 'Dispensa', 'kg', 4.5], tonno: ['Tonno in scatoletta', 'Dispensa', 'pz', 1.7], piselli: ['Piselli surgelati', 'Dispensa', 'kg', 4],
+    uova: ['Uova', 'Frigo', 'pz', .4], mozzarella: ['Mozzarella', 'Frigo', 'kg', 8], parmigiano: ['Parmigiano', 'Frigo', 'kg', 22],
+    patate: ['Patate', 'Verdura', 'kg', 1.6], zucchine: ['Zucchine', 'Verdura', 'kg', 2.6], carote: ['Carote', 'Verdura', 'kg', 1.5], cipolla: ['Cipolla', 'Verdura', 'kg', 1.8],
+    melanzane: ['Melanzane', 'Verdura', 'kg', 2.8], peperoni: ['Peperoni', 'Verdura', 'kg', 3.8], pomodori: ['Pomodori', 'Verdura', 'kg', 3.2],
+    pollo: ['Petto di pollo', 'Carne', 'kg', 9.5], macinato: ['Carne macinata', 'Carne', 'kg', 9], salsiccia: ['Salsiccia', 'Carne', 'kg', 8.5]
+  };
+  // pasto(titolo, emoji, giorni in frigo, si congela, [[ingrediente, quantità per 1 porzione]], passaggi, consiglio)
+  const pasto = (n, e, giorni, cong, ing, p, c) => ({ n, e, giorni, cong, ing, p, c: c || '' });
+  const MP_PASTI = [
+    pasto('Pasta al ragù', '🍝', 3, 'sì', [['pasta', 90], ['macinato', 100], ['passata', 150], ['cipolla', 30]],
+      ['Soffriggi la cipolla tritata in olio, aggiungi la carne e rosolala finché non è più rosa.', 'Aggiungi la passata, sale e mezzo bicchiere d\'acqua e cuoci 25–30 minuti a fuoco basso.', 'Cuoci la pasta un minuto meno del tempo scritto: si finirà di cuocere quando la riscaldi.', 'Condisci, dividi nei contenitori e lascia raffreddare aperti prima di chiuderli e metterli in frigo.'],
+      'Per riscaldarla aggiungi un cucchiaio d\'acqua, così non si asciuga.'),
+    pasto('Pollo e patate al forno', '🍗', 3, 'in parte', [['pollo', 150], ['patate', 250], ['cipolla', 20]],
+      ['Accendi il forno a 200 °C. Taglia le patate a spicchi e il pollo a pezzi, e mettili in una teglia con olio, sale e la cipolla a fettine.', 'Cuoci 35–40 minuti girando a metà, finché le patate sono dorate e il pollo non è più rosa al centro.', 'Lascia raffreddare e dividi nei contenitori.'],
+      'Le patate cotte, scongelate, diventano molli: congela solo il pollo e cuoci le patate fresche.'),
+    pasto('Pasta e fagioli', '🫘', 3, 'sì', [['pasta', 50], ['legumi', 125], ['passata', 80], ['cipolla', 30]],
+      ['Soffriggi la cipolla tritata, aggiungi i fagioli scolati e la passata con un bicchiere d\'acqua e cuoci 10 minuti.', 'Schiaccia metà dei fagioli, aggiungi la pasta e acqua quanto basta e cuoci finché è al dente.', 'Dividi nei contenitori e lascia raffreddare prima di chiudere.'],
+      'Si addensa in frigo: riscaldandola aggiungi un goccio d\'acqua.'),
+    pasto('Zuppa di ceci e verdure', '🥣', 3, 'sì', [['legumi', 125], ['patate', 100], ['carote', 50], ['cipolla', 30]],
+      ['Taglia verdure e patate a cubetti e soffriggi la cipolla.', 'Aggiungi patate, carote, ceci scolati e acqua a coprire; cuoci 25 minuti.', 'Frulla in parte per renderla cremosa e dividi nei contenitori.']),
+    pasto('Polpette al sugo', '🧆', 3, 'sì', [['macinato', 120], ['uova', .5], ['pane', 20], ['parmigiano', 10], ['passata', 150]],
+      ['Mescola macinato, uova, pane ammollato e strizzato, parmigiano, sale e pepe e forma le polpette.', 'Scalda la passata con un goccio d\'acqua, aggiungi le polpette e cuoci coperte 15–20 minuti, girandole una volta: devono essere cotte dentro.', 'Lascia raffreddare e dividi nei contenitori.']),
+    pasto('Frittata di zucchine e patate', '🍳', 3, 'no', [['uova', 2], ['zucchine', 120], ['patate', 100], ['cipolla', 20]],
+      ['Taglia verdure e patate a cubetti e cuocile in padella con olio finché sono tenere (10–12 minuti).', 'Sbatti le uova con sale, uniscile alle verdure e cuoci a fuoco basso, coperta, 6–7 minuti per lato.', 'Lascia raffreddare, taglia a spicchi e metti nei contenitori.'],
+      'È ottima anche fredda, in ufficio, senza bisogno di riscaldarla.'),
+    pasto('Pasta fredda tonno e pomodori', '🥗', 2, 'no', [['pasta', 80], ['tonno', .5], ['pomodori', 100], ['mozzarella', 40]],
+      ['Cuoci la pasta al dente, scolala e raffreddala sotto l\'acqua fredda.', 'Condiscila con tonno sgocciolato, pomodori a cubetti, mozzarella a dadini, olio e sale.', 'Dividi nei contenitori e metti in frigo.'],
+      'Si mangia fredda: vale per un paio di giorni al massimo.'),
+    pasto('Pollo, riso e piselli', '🍚', 1, 'sì', [['pollo', 150], ['riso', 80], ['piselli', 60], ['cipolla', 20]],
+      ['Taglia il pollo a pezzetti e rosolalo in padella con la cipolla finché non è più rosa; mettilo da parte.', 'Cuoci il riso e i piselli in acqua salata, scola e mescola con il pollo.', 'Dividi in porzioni e raffreddale in fretta (entro 1 ora), poi in frigo o in freezer.'],
+      'Il riso cotto va raffreddato presto e mangiato entro 1 giorno: per gli altri giorni congela subito le porzioni.'),
+    pasto('Parmigiana veloce di melanzane', '🍆', 3, 'sì', [['melanzane', 250], ['passata', 100], ['mozzarella', 60], ['parmigiano', 10]],
+      ['Accendi il forno a 200 °C. Taglia le melanzane a fette, spennellale d\'olio e cuocile in teglia 15 minuti, girandole a metà.', 'Scalda la passata con sale. In una pirofila alterna strati di sugo, melanzane, mozzarella e parmigiano.', 'Cuoci 20 minuti, lascia raffreddare e taglia in porzioni.']),
+    pasto('Crema di zucchine e patate', '🥒', 3, 'sì', [['zucchine', 200], ['patate', 120], ['cipolla', 30]],
+      ['Taglia tutto a pezzetti e soffriggi la cipolla.', 'Aggiungi zucchine e patate, copri d\'acqua e cuoci 20 minuti.', 'Frulla fino a una crema, aggiusta di sale e dividi nei contenitori.'],
+      'Con del pane tostato è un pasto completo.'),
+    pasto('Insalata di ceci e tonno', '🥗', 2, 'no', [['legumi', 125], ['tonno', .5], ['pomodori', 80], ['cipolla', 20]],
+      ['Sciacqua e scola i ceci.', 'Mescola con tonno, pomodori a cubetti e cipolla a fettine sottili.', 'Dividi nei contenitori e condisci al momento di mangiare, con olio, sale e limone.']),
+    pasto('Salsiccia, peperoni e patate', '🌭', 3, 'in parte', [['salsiccia', 120], ['peperoni', 120], ['patate', 150], ['cipolla', 20]],
+      ['Taglia patate e peperoni a pezzi e la salsiccia a rondelle.', 'Cuoci tutto in una teglia a 200 °C con olio e sale per 35–40 minuti, girando a metà: la salsiccia deve essere cotta fino al centro.', 'Lascia raffreddare e dividi nei contenitori.'])
+  ];
+  const MP_CONSIGLI = [
+    ['🧊', 'Raffredda prima di chiudere', 'Lascia i contenitori aperti per circa mezz\'ora, poi mettili in frigo entro 2 ore dalla cottura.'],
+    ['📅', 'In frigo 3 giorni', 'I pasti cotti si tengono 3 giorni (4 al massimo). I pasti degli ultimi giorni della settimana mettili subito in freezer.'],
+    ['❄️', 'Congelare', 'In porzioni singole, in contenitori o sacchetti adatti, con scritto cosa c\'è e la data. Si tengono 2–3 mesi.'],
+    ['🌡️', 'Scongelare e riscaldare', 'Scongela in frigo la sera prima, riscalda fino a farlo ben caldo (fumante) e una volta sola. Non ricongelare.'],
+    ['🍚', 'Attenzione al riso', 'Il riso cotto va raffreddato in fretta e in frigo, e mangiato entro 1 giorno. Per i giorni dopo, congelalo.'],
+    ['🥗', 'Le insalate si condiscono dopo', 'Metti il condimento al momento di mangiare, altrimenti le verdure si ammosciano.'],
+    ['🥡', 'Contenitori', 'Quelli di vetro con coperchio ermetico vanno bene per frigo, freezer e microonde. Ne bastano tanti quanti sono i pasti della settimana.'],
+    ['💶', 'Come risparmiare di più', 'Cucina nel giorno libero, compra di stagione e nei volantini, congela la carne in offerta e usa i legumi: costano poco e saziano.']
+  ];
+
+  function mealprep(cfg) {
+    const CH = 'calendario-avvento:mealprep:' + (cfg.id || 'mealprep');
+    let d = { n: 5, piano: {}, prezzi: {}, fuori: 9, ho: {}, storico: [] };
+    try {
+      const r = JSON.parse(localStorage.getItem(CH) || 'null');
+      if (r) d = { n: Math.max(1, Math.min(21, Number(r.n) || 5)), piano: r.piano || {}, prezzi: r.prezzi || {}, fuori: Number(r.fuori) || 9, ho: r.ho || {}, storico: Array.isArray(r.storico) ? r.storico : [] };
+    } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* ignora */ } };
+    const euro = x => x.toFixed(2).replace('.', ',') + ' €';
+    const prezzo = k => (d.prezzi[k] != null && d.prezzi[k] !== '' ? Number(d.prezzi[k]) : MP_PREZZI[k][3]) || 0;
+    const costoQ = (k, q) => MP_PREZZI[k][2] === 'pz' ? Math.ceil(q - 1e-9) * prezzo(k) : q / 1000 * prezzo(k);
+    const costoPorzione = p => p.ing.reduce((s, [k, q]) => s + (MP_PREZZI[k][2] === 'pz' ? q * prezzo(k) : q / 1000 * prezzo(k)), 0);
+    const quante = () => Object.values(d.piano).reduce((s, x) => s + x, 0);
+    function totali() {
+      const somma = {};
+      MP_PASTI.forEach((p, i) => { const n = d.piano[i] || 0; if (n) p.ing.forEach(([k, q]) => { somma[k] = (somma[k] || 0) + q * n; }); });
+      let costo = 0, costoTot = 0;
+      for (const [k, q] of Object.entries(somma)) { const c = costoQ(k, q); costoTot += c; if (!d.ho[k]) costo += c; }
+      return { somma, costo, costoTot };
+    }
+    const fmtQ = (k, q) => MP_PREZZI[k][2] === 'pz' ? `${Math.ceil(q - 1e-9)} ${Math.ceil(q - 1e-9) === 1 ? 'scatoletta/pezzo' : (k === 'uova' ? 'uova' : 'scatolette/pezzi')}`.replace('scatoletta/pezzo', k === 'uova' ? 'uovo' : 'scatoletta').replace('scatolette/pezzi', k === 'uova' ? 'uova' : 'scatolette') : q >= 1000 ? (q / 1000).toFixed(2).replace(/0$/, '').replace('.', ',') + ' kg' : Math.round(q / 10) * 10 + ' g';
+
+    const radice = el('div', { class: 'mp' });
+    const barra = el('div', { class: 'estr-tab cs-tab' });
+    const corpo = el('div', { class: 'mp-corpo' });
+    let scheda = 'piano';
+    const btn = (t, f, cls = 'bottone') => { const b = el('button', { class: cls, type: 'button', testo: t }); b.addEventListener('click', f); return b; };
+    const TAB = [['piano', '🗓️ Piano'], ['spesa', '🛒 Spesa'], ['soldi', '💶 Risparmio'], ['consigli', '💡 Consigli']];
+    function ridisegna() {
+      barra.replaceChildren(...TAB.map(([k, t]) => { const b = btn(t, () => { scheda = k; ridisegna(); }, 'bottone secondario mp-t' + (scheda === k ? ' acceso' : '')); return b; }));
+      corpo.replaceChildren(scheda === 'piano' ? piano() : scheda === 'spesa' ? spesa() : scheda === 'soldi' ? soldi() : consigli());
+    }
+    const stepper = (valore, minimo, massimo, cambia, etichetta) => {
+      const v = el('span', { class: 'mp-v', testo: String(valore), 'aria-live': 'polite' });
+      return el('span', { class: 'mp-step', role: 'group', 'aria-label': etichetta },
+        btn('−', () => { if (valore > minimo) cambia(valore - 1); }, 'bottone secondario mp-sb'), v, btn('+', () => { if (valore < massimo) cambia(valore + 1); }, 'bottone secondario mp-sb'));
+    };
+
+    /* ---------- piano ---------- */
+    function piano() {
+      const tot = quante(), t = totali(), wrap = el('div', {});
+      wrap.append(el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Scegli quanti pasti preparare per la settimana (per esempio i pranzi da portare al lavoro) e distribuiscili tra le ricette: ti calcolo la spesa e quanto risparmi.' }));
+      wrap.append(el('div', { class: 'mp-riga' }, el('span', { class: 'mp-lbl', testo: 'Pasti da preparare' }), stepper(d.n, 1, 21, v => { d.n = v; salva(); ridisegna(); }, 'Numero di pasti')));
+      const stato = tot === d.n ? '✅ Piano completo!' : tot < d.n ? `Ne mancano ${d.n - tot}` : `Ne hai ${tot - d.n} in più`;
+      wrap.append(el('p', { class: 'cuori-record', testo: `Scelti ${tot} su ${d.n} · ${stato}${tot ? ` · spesa circa ${euro(t.costo)}` : ''}` }));
+      wrap.append(el('div', { class: 'cs-riga-az', style: 'justify-content:center' },
+        btn('🎲 Fammi un piano', fammiUnPiano), btn('🗑️ Svuota', () => { d.piano = {}; salva(); ridisegna(); }, 'bottone secondario')));
+      MP_PASTI.forEach((p, i) => {
+        const n = d.piano[i] || 0;
+        const det = el('details', { class: 'mp-pasto' + (n ? ' scelto' : '') });
+        det.append(el('summary', {}, el('span', { class: 'cu-t', testo: `${p.e} ${p.n}` }), el('span', { class: 'cu-s', testo: `${euro(costoPorzione(p))} a porzione · frigo ${p.giorni} ${p.giorni === 1 ? 'giorno' : 'giorni'} · ${p.cong === 'sì' ? 'si congela' : p.cong === 'no' ? 'non si congela' : 'si congela in parte'}` })));
+        det.append(el('p', { class: 'cu-h', testo: 'Per 1 porzione' }), el('ul', {}, ...p.ing.map(([k, q]) => el('li', { testo: `${MP_PREZZI[k][0]}: ${MP_PREZZI[k][2] === 'pz' ? q + (k === 'uova' ? ' uova' : ' scatoletta') : q + ' g'}` }))));
+        det.append(el('p', { class: 'cu-h', testo: 'Come si prepara (tutte le porzioni insieme)' }), el('ol', {}, ...p.p.map(x => el('li', { testo: x }))));
+        if (p.c) det.append(el('p', { class: 'cu-cons', testo: '💡 ' + p.c }));
+        wrap.append(el('div', { class: 'mp-riga mp-ricetta' }, det, el('div', { class: 'mp-conta' }, stepper(n, 0, d.n, v => { if (v) d.piano[i] = v; else delete d.piano[i]; salva(); ridisegna(); }, 'Porzioni di ' + p.n), el('span', { class: 'mp-porz', testo: 'porzioni' }))));
+      });
+      return wrap;
+    }
+    function fammiUnPiano() {
+      const idx = mescola(MP_PASTI.map((_, i) => i)).slice(0, d.n >= 8 ? 3 : 2), quote = idx.map((_, k) => Math.floor(d.n / idx.length) + (k < d.n % idx.length ? 1 : 0));
+      d.piano = {}; idx.forEach((i, k) => { if (quote[k]) d.piano[i] = quote[k]; }); salva(); ridisegna();
+    }
+
+    /* ---------- spesa ---------- */
+    function spesa() {
+      const wrap = el('div', {}), t = totali(), chiavi = Object.keys(t.somma);
+      if (!chiavi.length) return el('p', { class: 'gioco-info', testo: 'Scegli prima qualche ricetta nel Piano: qui comparirà la lista della spesa, già divisa per reparto.' });
+      wrap.append(el('p', { class: 'gioco-info', testo: 'Spunta quello che hai già in casa: lo tolgo dal conto. Sale, olio e pepe sono dati per scontati.' }));
+      ['Dispensa', 'Frigo', 'Verdura', 'Carne'].forEach(rep => {
+        const ks = chiavi.filter(k => MP_PREZZI[k][1] === rep); if (!ks.length) return;
+        wrap.append(el('h3', { class: 'cu-h3', testo: ({ Dispensa: '🥫 Dispensa', Frigo: '🧀 Frigo', Verdura: '🥦 Verdura', Carne: '🥩 Carne' })[rep] }));
+        ks.forEach(k => {
+          const cb = el('input', { type: 'checkbox', 'aria-label': 'Ce l\'ho già: ' + MP_PREZZI[k][0] }); cb.checked = !!d.ho[k];
+          cb.addEventListener('change', () => { if (cb.checked) d.ho[k] = true; else delete d.ho[k]; salva(); ridisegna(); });
+          wrap.append(el('label', { class: 'cs-voce mp-voce' + (d.ho[k] ? ' fatta' : '') }, cb, el('span', { class: 'cs-t' }, el('span', { testo: `${MP_PREZZI[k][0]} — ${fmtQ(k, t.somma[k])}` }), el('span', { class: 'cs-n', testo: d.ho[k] ? 'ce l\'hai già' : '≈ ' + euro(costoQ(k, t.somma[k])) }))));
+        });
+      });
+      wrap.append(el('p', { class: 'mp-totale', testo: `Totale da comprare: circa ${euro(t.costo)}` + (t.costoTot !== t.costo ? `  (${euro(t.costoTot)} se non avessi niente in casa)` : '') }));
+      const msg = el('p', { class: 'gioco-info' });
+      wrap.append(el('div', { class: 'cs-riga-az', style: 'justify-content:center' }, btn('📋 Copia la lista', () => copia(msg))), msg);
+      return wrap;
+    }
+    function testoLista() {
+      const t = totali(); const righe = ['Spesa meal prep:'];
+      Object.keys(t.somma).filter(k => !d.ho[k]).forEach(k => righe.push(`- ${MP_PREZZI[k][0]}: ${fmtQ(k, t.somma[k])}`));
+      return righe.join('\n');
+    }
+    function copia(msg) {
+      const testo = testoLista(), ok = () => { msg.textContent = 'Lista copiata! Incollala dove vuoi (Note, Promemoria…).'; }, ko = () => { msg.textContent = 'Non riesco a copiarla: selezionala e copiala a mano.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(testo).then(ok, ko);
+      else { const a = el('textarea', { style: 'position:fixed;opacity:0' }); a.value = testo; document.body.append(a); a.select(); try { document.execCommand('copy'); ok(); } catch (e) { ko(); } a.remove(); }
+    }
+
+    /* ---------- risparmio ---------- */
+    function soldi() {
+      const wrap = el('div', {}), tot = quante(), t = totali();
+      const fuori = el('input', { class: 'estr-campo mp-num', type: 'number', inputmode: 'decimal', min: '0', step: '0.5', value: String(d.fuori), 'aria-label': 'Quanto spendi per un pasto fuori' });
+      fuori.addEventListener('change', () => { d.fuori = Math.max(0, Number(String(fuori.value).replace(',', '.')) || 0); salva(); ridisegna(); });
+      wrap.append(el('p', { class: 'gioco-info', testo: 'Confronto quanto spendi preparando i pasti con quanto spenderesti mangiando fuori.' }),
+        el('label', { class: 'mp-riga' }, el('span', { class: 'mp-lbl', testo: 'Un pasto fuori costa circa (€)' }), fuori));
+      if (!tot) wrap.append(el('p', { class: 'gioco-info', testo: 'Scegli prima qualche ricetta nel Piano per vedere il risparmio.' }));
+      else {
+        const ris = tot * d.fuori - t.costo, perPasto = t.costo / tot;
+        wrap.append(el('div', { class: 'mp-box' },
+          el('p', { testo: `${tot} pasti preparati: circa ${euro(t.costo)} di spesa` }),
+          el('p', { testo: `Ogni pasto ti costa circa ${euro(perPasto)} invece di ${euro(d.fuori)}` }),
+          el('p', { class: 'mp-grande', testo: ris >= 0 ? `Risparmi circa ${euro(ris)} questa settimana` : `Questa settimana spendi ${euro(-ris)} in più che fuori` }),
+          ris > 0 ? el('p', { class: 'cs-n', testo: `In un mese (4 settimane): circa ${euro(ris * 4)}` }) : null));
+        const fatto = el('p', { class: 'gioco-info' });
+        wrap.append(el('div', { class: 'cs-riga-az', style: 'justify-content:center' }, btn('✅ Ho fatto il meal prep!', () => {
+          d.storico.push({ d: new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'numeric' }), p: tot, costo: Math.round(t.costo * 100) / 100, fuori: d.fuori }); salva(); ridisegna();
+        })), fatto);
+      }
+      if (d.storico.length) {
+        const tutto = d.storico.reduce((s, x) => s + (x.p * x.fuori - x.costo), 0);
+        wrap.append(el('h3', { class: 'cu-h3', testo: '📈 Finora' }), el('p', { class: 'mp-grande', testo: `Hai risparmiato circa ${euro(tutto)} in ${d.storico.length} ${d.storico.length === 1 ? 'settimana' : 'settimane'}` }),
+          el('ul', { class: 'mp-storico' }, ...[...d.storico].reverse().map(x => el('li', { testo: `${x.d}: ${x.p} pasti, spesa ${euro(x.costo)}, risparmio ${euro(x.p * x.fuori - x.costo)}` }))),
+          btn('↩️ Togli l\'ultima', () => { d.storico.pop(); salva(); ridisegna(); }, 'bottone secondario'));
+      }
+      const det = el('details', { class: 'mp-prezzi' }, el('summary', { testo: '💶 Cambia i prezzi' }), el('p', { class: 'gioco-info', testo: 'Sono stime medie: scrivi i prezzi che trovi nel tuo supermercato (euro al kg, o al pezzo dove indicato).' }));
+      Object.entries(MP_PREZZI).forEach(([k, v]) => {
+        const inp = el('input', { class: 'estr-campo mp-num', type: 'number', inputmode: 'decimal', min: '0', step: '0.1', value: String(prezzo(k)), 'aria-label': 'Prezzo ' + v[0] });
+        inp.addEventListener('change', () => { const x = Number(String(inp.value).replace(',', '.')); if (isFinite(x) && x >= 0) d.prezzi[k] = x; salva(); });
+        det.append(el('label', { class: 'mp-riga' }, el('span', { class: 'mp-lbl', testo: `${v[0]} (€/${v[2] === 'pz' ? 'pezzo' : 'kg'})` }), inp));
+      });
+      det.append(btn('Rimetti i prezzi di base', () => { d.prezzi = {}; salva(); ridisegna(); }, 'bottone secondario'));
+      wrap.append(det);
+      return wrap;
+    }
+
+    /* ---------- consigli ---------- */
+    function consigli() {
+      return el('div', {}, el('p', { class: 'gioco-info', testo: 'Indicazioni generali di buon senso per conservare i pasti preparati.' }),
+        ...MP_CONSIGLI.map(([e, t, x]) => el('div', { class: 'mp-cons' }, el('span', { class: 'mp-e', testo: e }), el('div', {}, el('strong', { testo: t }), el('p', { testo: x })))));
+    }
+
+    radice.append(barra, corpo);
+    ridisegna();
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -4525,5 +4723,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto, lanterne, cucina } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto, lanterne, cucina, mealprep } };
 })();

@@ -104,6 +104,13 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
+   gioco: "mealprep"  → MEAL PREP. Per chi lavora spesso fuori casa e vuole risparmiare. Scheda "Piano": si sceglie quanti pasti preparare per la settimana
+                       e li si distribuisce tra 12 ricette adatte a essere preparate in anticipo (con quante porzioni, quanto si conserva in frigo, se si
+                       congela e come si prepara in batch); "Fammi un piano" ne propone uno a caso. Scheda "Spesa": lista già divisa per reparto con le
+                       quantità sommate e il costo, con "ce l'ho già" e "Copia la lista". Scheda "Risparmio": confronto con il pranzo fuori (prezzo
+                       modificabile), risparmio settimanale/mensile e un contatore delle settimane fatte. Scheda "Consigli": come conservare i pasti.
+                       Ricette, quantità e PREZZI (stime medie) sono una BOZZA scritta da Claude (nel codice: MP_PASTI e MP_PREZZI in giochi.js).
+                       Facoltativo: suggerimento: "testo sopra il piano"
    gioco: "lanterne"  → LANTERNE NEL CIELO. Un cielo notturno (luna, stelle, un gatto sulla collina) in cui si scrive un desiderio (anche una sola
                        parola, anche nessuna) e si lascia salire una lanterna con il desiderio scritto sotto. I desideri restano salvati: le
                        lanterne già lasciate continuano a fluttuare in cielo e toccandole si rilegge il desiderio. Non serve alcun contenuto.
@@ -175,6 +182,11 @@ const IMPOSTAZIONI = {
   semeOrdine: 2026,                  // cambia questo numero per ottenere un'altra disposizione
   vistaIniziale: "caselle",          // "caselle" (griglia) o "albero" (palline sull'albero): lui poi può cambiare dal pulsante
   introAlPrimoAvvio: true,           // true = il messaggio della casella 0 si apre da solo la prima volta (se è stato scritto)
+  // CANCELLO D'INGRESSO: prima di entrare si deve rispondere a una domanda (utile perché il sito è pubblico). Per cambiare la risposta:
+  //   powershell -File strumenti\genera-chiave.ps1 -Risposta "la nuova risposta"   e incolla qui sotto l'hash stampato.
+  // Non conta maiuscole, accenti e spazi. Resta ricordato sul telefono. Per toglierlo: accesso: null.
+  // ATTENZIONE: tiene fuori chi capita per caso, ma non è una vera cassaforte (chi sa leggere il codice può comunque guardare).
+  accesso: { domanda: "Chi sei?", hash: "7e1239fbeecbe224b8a24d8e629626064a05c777e756147e4edfaecf38a16abc", aiuto: "Per aprire il calendario dimmi chi sei.", errore: "Mmm… non credo di conoscerti. Riprova!" },
   sbloccaTutto: true,                // PROVA: true = tutte le caselle aperte subito. METTI false PRIMA DI REGALARLO!
   messaggioFinale: ""  // compare dopo che apri l'ultima casella
 };
@@ -1151,7 +1163,7 @@ const GIORNI = [
   { giorno: 16, titolo: "", tipo: "gioco", gioco: "biscotto" },
   { giorno: 17, titolo: "", tipo: "gioco", gioco: "lanterne" },
   { giorno: 18, titolo: "", tipo: "gioco", gioco: "cucina" },
-  { giorno: 19, titolo: "" },
+  { giorno: 19, titolo: "", tipo: "gioco", gioco: "mealprep" },
   { giorno: 20, titolo: "" },
   { giorno: 21, titolo: "" },
   { giorno: 22, titolo: "" },

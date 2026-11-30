@@ -20,9 +20,23 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
+  <!-- Cancello: se ha già risposto bene su questo telefono, si entra senza rivedere la domanda -->
+  <script>try { if (localStorage.getItem('calendario-avvento:accesso')) document.documentElement.classList.add('socio'); } catch (e) {}</script>
 </head>
 <body>
   <canvas id="neve" aria-hidden="true"></canvas>
+
+  <!-- Cancello d'ingresso (si imposta in contenuti.js -> IMPOSTAZIONI.accesso) -->
+  <div id="cancello" class="cancello" role="dialog" aria-modal="true" aria-labelledby="cancello-domanda">
+    <form class="cancello-box" autocomplete="off" novalidate>
+      <p class="cancello-emoji" aria-hidden="true">🎄</p>
+      <h2 id="cancello-domanda" class="cancello-domanda">Chi sei?</h2>
+      <p id="cancello-aiuto" class="cancello-aiuto"></p>
+      <input id="cancello-campo" class="cancello-campo" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="La tua risposta" placeholder="Scrivi qui…">
+      <p id="cancello-msg" class="cancello-msg" role="alert"></p>
+      <button type="submit" class="cancello-vai">Entra</button>
+    </form>
+  </div>
 
   <button type="button" id="app-intero" class="app-intero" aria-pressed="false" aria-label="Schermo intero del calendario" title="Schermo intero">⛶</button>
 
@@ -73,6 +87,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="contenuti.js"></script>
+  <script src="cancello.js"></script>
   <script src="giochi.js"></script>
   <script src="app.js"></script>
 </body>
