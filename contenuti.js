@@ -219,10 +219,10 @@ const IMPOSTAZIONI = {
 const RUBRICA = {
   titolo: "24 cose che amo di te",
   voci: [
-    "", "", "", "", "", "",     //  1 – 6
-    "", "", "", "", "", "",     //  7 – 12
-    "", "", "", "", "", "",     // 13 – 18
-    "", "", "", "", "", ""      // 19 – 24
+    "Il tuo umorismo", "Quando sorridi e non riesci a nasconderlo", "Come ti piaccia creare cose con le mani", "Max", "Come riesci a darti da fare oltre le difficoltà", "Come ti vesti bene",     //  1 – 6
+    "I tuoi abbracci", "Quando cucini", "La tua voglia di conoscere", "Le tue chiamate in cui compari in modi sempre bizzarri", "Quanto sei altruista", "Come non hai paura di esprimerti",     //  7 – 12
+    "Il rapporto con i tuoi amici", "Le tue idee imprevedibili", "Ace", "Quando non contieni la felicità", "Come tu piaccia a tutti quelli che conosco", "Il tuo viso",     // 13 – 18
+    "Il fatto che pensi sempre agli altri e non riesci a non farlo", "Il tuo sorriso", "La tua empatia", "Quando mi guardi negli occhi", "Quanto mi vuoi bene", "Tutto tu"     // 19 – 24
   ]
 };
 
