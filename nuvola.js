@@ -21,6 +21,10 @@
 
   // ACCESSO AUTOMATICO (consigliato): se in IMPOSTAZIONI.firebase ci sono 'utente' e 'password', l'app entra da sola con quell'account
   // (e lo crea al primo avvio): lui non vede nessun accesso. La password sta nel codice del sito, quindi i dati non vanno considerati segreti.
+  // SENZA ACCESSO (il più semplice): se in IMPOSTAZIONI.firebase c'è 'spazio' (una parola qualunque, es. "avvento-2026"), non serve nessun account: i dati
+  // stanno in un'area fissa del database che le regole (firestore-senza-accesso.rules) lasciano aperta. Chiunque conosca la configurazione potrebbe leggerla
+  // o sovrascriverla: va bene solo perché i dati non sono sensibili.
+  const aperto = !!conf.spazio;
   const auto = conf.utente && conf.password ? { e: String(conf.utente), p: String(conf.password) } : null; let provato = false;
   let adattatore = null, utente = null, coda = new Set(), applicando = false, timer = 0, retry = 0, stato = 'fuori', ultimo = 0, messaggio = '';
 
@@ -109,23 +113,23 @@
       a.addEventListener('click', () => vai((x, y) => adattatore.accedi(x, y))); c.addEventListener('click', () => vai((x, y) => adattatore.crea(x, y)));
       box.append(email, pw, msg, a, c, el('p', 'nuvola-nota', 'La password la gestisce Firebase: nel calendario non viene salvata.'));
     } else {
-      box.append(auto ? el('p', null, 'Il salvataggio online è attivo.') : el('p', null, `Collegato come ${utente.email || 'utente'}.`),
+      box.append(auto || aperto ? el('p', null, 'Il salvataggio online è attivo.') : el('p', null, `Collegato come ${utente.email || 'utente'}.`),
         el('p', 'nuvola-stato', stato === 'ok' ? `✅ Tutto salvato${ultimo ? ' alle ' + new Date(ultimo).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : ''}.` : stato === 'lavoro' ? '⏳ Sto salvando…' : stato === 'errore' ? '⚠️ ' + (messaggio || 'Problema di salvataggio.') : ''));
       if (messaggio && stato !== 'errore') box.append(el('p', 'nuvola-msg', messaggio));
       const s = el('button', 'nuvola-b', 'Salva e controlla ora'), x = el('button', 'nuvola-b nuvola-b2', 'Esci'); s.type = x.type = 'button';
       s.addEventListener('click', () => sincronizza(false)); x.addEventListener('click', () => adattatore.esci());
-      box.append(s); if (!auto) box.append(x, el('p', 'nuvola-nota', 'Uscendo, i dati restano sul telefono: non vengono cancellati.'));
+      box.append(s); if (!auto && !aperto) box.append(x, el('p', 'nuvola-nota', 'Uscendo, i dati restano sul telefono: non vengono cancellati.'));
     }
     pannello.replaceChildren(box);
   }
 
   /* ---------- Firebase ---------- */
   async function creaAdattatoreFirebase() {
-    const [app, auth, fs] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${FB}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${FB}/firebase-auth.js`), import(`https://www.gstatic.com/firebasejs/${FB}/firebase-firestore.js`)]);
-    const a = app.initializeApp(conf), au = auth.getAuth(a), db = fs.getFirestore(a);
+    const [app, auth, fs] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${FB}/firebase-app.js`), aperto ? null : import(`https://www.gstatic.com/firebasejs/${FB}/firebase-auth.js`), import(`https://www.gstatic.com/firebasejs/${FB}/firebase-firestore.js`)]);
+    const a = app.initializeApp(conf), au = aperto ? null : auth.getAuth(a), db = fs.getFirestore(a), nulla = async () => {};
     return {
-      osserva: cb => auth.onAuthStateChanged(au, u => cb(u ? { uid: u.uid, email: u.email } : null)),
-      accedi: (e, p) => auth.signInWithEmailAndPassword(au, e, p), crea: (e, p) => auth.createUserWithEmailAndPassword(au, e, p), esci: () => auth.signOut(au),
+      osserva: cb => aperto ? cb({ uid: String(conf.spazio), email: null }) : auth.onAuthStateChanged(au, u => cb(u ? { uid: u.uid, email: u.email } : null)),
+      accedi: aperto ? nulla : (e, p) => auth.signInWithEmailAndPassword(au, e, p), crea: aperto ? nulla : (e, p) => auth.createUserWithEmailAndPassword(au, e, p), esci: aperto ? nulla : () => auth.signOut(au),
       leggiTutto: async uid => (await fs.getDocs(fs.collection(db, 'utenti', uid, 'chiavi'))).docs.map(d => ({ k: decodeURIComponent(d.id), v: d.data().v == null ? null : d.data().v, t: d.data().t || 0 })),
       scrivi: (uid, k, v, t) => fs.setDoc(fs.doc(db, 'utenti', uid, 'chiavi', encodeURIComponent(k)), { v: v == null ? null : v, t })
     };

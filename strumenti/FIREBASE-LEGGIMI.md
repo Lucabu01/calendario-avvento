@@ -10,15 +10,17 @@ Il piano gratuito di Firebase ("Spark") basta e avanza: non serve la carta di cr
 1. Vai su https://console.firebase.google.com e accedi col tuo account Google.
 2. **Aggiungi progetto** → un nome qualsiasi (es. `calendario-avvento`) → puoi disattivare Google Analytics → **Crea**.
 
-## 2. Attiva l'accesso con email e password
+## 2. (Solo se vuoi un account) Attiva l'accesso con email e password
+**Se scegli la versione SENZA ACCESSO (la più semplice) salta questo punto.**
 1. Menu a sinistra: **Build → Authentication → Inizia**.
 2. Scheda **Metodo di accesso** → **Email/password** → attiva (solo la prima levetta) → **Salva**.
 
 ## 3. Crea il database
 1. **Build → Firestore Database → Crea database**.
 2. Località: `eur3 (europe-west)` va bene. Modalità: **produzione**.
-3. Scheda **Regole**: cancella tutto e incolla il contenuto del file `firestore.rules` (nella cartella principale del calendario) → **Pubblica**.
-   Queste regole fanno sì che ognuno possa leggere e scrivere solo i propri dati.
+3. Scheda **Regole**: cancella tutto e incolla il contenuto di uno di questi due file (nella cartella principale del calendario) → **Pubblica**:
+   - `firestore-senza-accesso.rules` per la versione **senza accesso** (nessun account, più semplice);
+   - `firestore.rules` per la versione con account (ognuno legge e scrive solo i propri dati).
 
 ## 4. Prendi la configurazione
 1. **Impostazioni progetto** (ingranaggio) → **Le tue app** → icona web `</>` → un nome → **Registra app** (non serve Firebase Hosting).
@@ -29,11 +31,20 @@ Il piano gratuito di Firebase ("Spark") basta e avanza: non serve la carta di cr
    ```
    (Questi valori NON sono segreti: sono fatti per stare nel sito. La sicurezza la danno le regole del punto 3.)
 
-## 5. Domini autorizzati
+## 5. Domini autorizzati (solo per le versioni con account: nella versione senza accesso si salta)
 **Authentication → Impostazioni → Domini autorizzati** → aggiungi quello del sito, es. `tuonome.github.io`
 (`localhost` c'è già, per le prove).
 
-## 6. L'account di lui (automatico: lui non deve fare niente)
+## 6. Come si collega (scegli UNA delle tre versioni)
+### Versione A: SENZA ACCESSO (la più semplice)
+Nella configurazione del punto 4 aggiungi `spazio`, una parola qualunque che deve coincidere con quella scritta nelle regole (di base `avvento-2026`):
+```js
+firebase: { apiKey: "...", authDomain: "...", projectId: "...", appId: "...", spazio: "avvento-2026" },
+```
+Nessun account e nessuna password. I dati stanno in un'area fissa del database; chiunque conosca la configurazione (che è nel sito pubblico) potrebbe leggerla o sovrascriverla.
+Il piano gratuito non può addebitare costi: se qualcuno esagerasse con le scritture, il servizio si fermerebbe e basta.
+
+### Versione B: account automatico (lui non deve fare niente)
 Nella configurazione del punto 4 aggiungi due righe, con una email qualunque (non serve che esista) e una password lunga a caso:
 ```js
 firebase: { apiKey: "...", authDomain: "...", projectId: "...", appId: "...",
@@ -42,7 +53,9 @@ firebase: { apiKey: "...", authDomain: "...", projectId: "...", appId: "...",
 Al primo avvio l'app crea da sola quell'account e da quel momento entra in automatico: lui non vede nessun "accedi" e i dati si salvano da soli.
 Su un telefono nuovo entra con lo stesso account e ritrova tutto.
 La password resta scritta nel codice del sito (che è pubblico): per questo non vanno messi dati sensibili.
-(Se invece preferisci un accesso normale, lascia fuori `utente` e `password`: lui vedrà un pannello ☁️ con "Accedi / Crea un account".)
+
+### Versione C: accesso normale
+Lascia fuori `utente`, `password` e `spazio`: lui vedrà un pannello ☁️ con "Accedi / Crea un account".
 
 ## Cose da sapere
 - Il bottone ☁️ (in alto a sinistra) compare solo dopo il cancello "Chi sei?" e solo se la configurazione è stata inserita. Mostra ☁️✓ quando è tutto salvato.

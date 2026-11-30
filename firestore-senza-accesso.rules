@@ -1,0 +1,15 @@
+rules_version = '2';
+// Regole di Firestore per la versione SENZA ACCESSO (nessun account): lasciano leggere e scrivere un'unica area fissa del database.
+// L'id dell'area ("avvento-2026" qui sotto) deve essere identico a 'spazio' in contenuti.js -> IMPOSTAZIONI.firebase.
+// Non si può cancellare nulla, e ogni voce è limitata a testo di dimensione ragionevole. Chiunque conosca la configurazione del sito potrebbe
+// comunque leggere o sovrascrivere quei dati: va bene solo perché non sono dati sensibili.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /utenti/avvento-2026/chiavi/{chiave} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['v', 't'])
+                            && request.resource.data.t is number
+                            && (request.resource.data.v == null || (request.resource.data.v is string && request.resource.data.v.size() < 200000));
+    }
+  }
+}
