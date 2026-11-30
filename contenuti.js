@@ -104,6 +104,15 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
+   gioco: "lanterne"  → LANTERNE NEL CIELO. Un cielo notturno (luna, stelle, un gatto sulla collina) in cui si scrive un desiderio (anche una sola
+                       parola, anche nessuna) e si lascia salire una lanterna con il desiderio scritto sotto. I desideri restano salvati: le
+                       lanterne già lasciate continuano a fluttuare in cielo e toccandole si rilegge il desiderio. Non serve alcun contenuto.
+                       Facoltativo: suggerimento: "testo sopra il cielo"
+   gioco: "cucina"    → COSA CUCINO. Si toccano gli ingredienti che si hanno in casa (dispensa, frigo, verdura, carne): l'app mostra le ricette che
+                       si possono fare adesso, quelle a cui manca 1 o 2 ingredienti (con scritto quali) e l'elenco di tutte, con ingredienti e passaggi.
+                       "Scegli tu per me" propone una ricetta a caso tra quelle possibili. Sempre in casa: acqua, sale, olio, pepe. Le 37 ricette di base
+                       (per 1 persona) sono una BOZZA scritta da Claude, da rileggere e correggere (nel codice: CUCINA_RICETTE in giochi.js).
+                       Facoltativo: suggerimento: "testo sopra gli ingredienti"
    gioco: "biscotto"  → BISCOTTO DELLA FORTUNA. Un biscotto che si spezza con un tocco e fa uscire un bigliettino con un messaggio (e sei "numeri
                        fortunati" a caso). Si possono aprire biscotti all'infinito: i messaggi non si ripetono finché non sono finiti tutti, e quelli
                        già letti restano in una "raccolta" da rileggere. I 36 messaggi di base sono una BOZZA scritta da Claude, da rileggere e correggere:
@@ -1139,8 +1148,8 @@ const GIORNI = [
   { giorno: 14, titolo: "", tipo: "gioco", gioco: "casanuova" },
   { giorno: 15, titolo: "", tipo: "gioco", gioco: "relax", nome: "Max" },
   { giorno: 16, titolo: "", tipo: "gioco", gioco: "biscotto" },
-  { giorno: 17, titolo: "" },
-  { giorno: 18, titolo: "" },
+  { giorno: 17, titolo: "", tipo: "gioco", gioco: "lanterne" },
+  { giorno: 18, titolo: "", tipo: "gioco", gioco: "cucina" },
   { giorno: 19, titolo: "" },
   { giorno: 20, titolo: "" },
   { giorno: 21, titolo: "" },

@@ -771,3 +771,32 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .fc-raccolta summary { cursor: pointer; font-weight: 700; color: var(--rosso-scuro); padding: 8px 0; }
 .fc-raccolta ol { margin: 4px 0 8px; padding-left: 22px; }
 .fc-raccolta li { margin: 8px 0; font-size: .9rem; line-height: 1.35; color: #3a2a1a; }
+
+/* ---- gioco "lanterne" (desideri che salgono nel cielo) ---- */
+.lan { text-align: center; }
+.lan-box { width: min(100%, 360px); margin: 0 auto; border-radius: 16px; overflow: hidden; border: 2px solid var(--oro); background: #0b1230; line-height: 0; }
+.lan-canvas { display: block; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.lan-didascalia { min-height: 1.5em; margin: 10px 0 4px; font-family: Georgia, serif; font-style: italic; color: var(--rosso-scuro); }
+.lan-form { display: grid; gap: 8px; width: min(100%, 360px); margin: 6px auto 0; }
+
+/* ---- gioco "cucina" (cosa cucino con quello che ho in casa) ---- */
+.cu { text-align: left; }
+.cu-gruppo { margin: 8px 0; border: 2px solid rgba(212, 169, 74, .55); border-radius: 12px; background: #fffaf0; padding: 4px 10px; }
+.cu-gruppo > summary, .cu-tutte > summary { cursor: pointer; font-weight: 700; color: var(--rosso-scuro); padding: 8px 0; }
+.cu-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 10px; }
+.cu-chip { border: 2px solid rgba(212, 169, 74, .7); background: #fff; color: #4a3a2a; border-radius: 999px; padding: 8px 12px; font: inherit; font-size: .88rem; cursor: pointer; }
+.cu-chip[aria-pressed="true"] { background: var(--rosso); border-color: var(--rosso); color: #fff; font-weight: 700; }
+.cu .cuori-record { text-align: center; margin: 10px 0 6px; }
+.cu-sez { margin-top: 14px; }
+.cu-h3 { margin: 0 0 6px; color: var(--rosso-scuro); font-size: 1.05rem; }
+.cu-ric { margin: 8px 0; border: 2px solid rgba(46, 125, 70, .45); border-radius: 12px; background: #fffdf5; padding: 2px 12px; }
+.cu-ric.cu-manca { border-color: rgba(212, 169, 74, .55); background: #fffaf0; }
+.cu-ric > summary { cursor: pointer; padding: 10px 0; list-style: none; display: grid; gap: 2px; }
+.cu-ric > summary::-webkit-details-marker { display: none; }
+.cu-t { font-weight: 700; color: #3a2a1a; }
+.cu-s { font-size: .8rem; color: #7a6a5a; }
+.cu-h { margin: 8px 0 2px; font-weight: 700; font-size: .85rem; color: var(--rosso-scuro); text-transform: uppercase; letter-spacing: .5px; }
+.cu-ric ul, .cu-ric ol { margin: 2px 0 6px; padding-left: 22px; font-size: .92rem; line-height: 1.4; color: #3a2a1a; }
+.cu-ric li { margin: 5px 0; }
+.cu-cons { margin: 6px 0 10px; font-size: .88rem; color: #6a4a2a; background: rgba(212, 169, 74, .2); padding: 8px 10px; border-radius: 10px; }
+.cu-tutte { margin-top: 16px; }

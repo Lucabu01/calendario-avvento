@@ -3819,6 +3819,328 @@ const AV = (() => {
     return radice;
   }
 
+  /* ----------------------------------------------------------------- LANTERNE NEL CIELO */
+  function lanterne(cfg) {
+    const CH = 'calendario-avvento:lanterne:' + (cfg.id || 'lanterne');
+    let desideri = [];
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (Array.isArray(r)) desideri = r.filter(x => x && typeof x.t === 'string').slice(-40); } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(desideri)); } catch (e) { /* ignora */ } };
+
+    const radice = el('div', { class: 'lan' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Scrivi un desiderio (anche solo una parola) e lascia salire la lanterna. Tocca una lanterna per rileggere il suo desiderio.' });
+    const cv = el('canvas', { class: 'lan-canvas', 'aria-label': 'Cielo notturno con le lanterne' }), ctx = cv.getContext('2d');
+    const box = el('div', { class: 'lan-box' }, cv);
+    const didascalia = el('p', { class: 'lan-didascalia', 'aria-live': 'polite' });
+    const campo = el('input', { class: 'estr-campo', type: 'text', maxlength: '60', placeholder: 'Il tuo desiderio…', 'aria-label': 'Il tuo desiderio', style: 'width:100%;box-sizing:border-box' });
+    const bVia = el('button', { class: 'bottone', type: 'button', testo: '🏮 Lascia andare la lanterna' });
+    const form = el('div', { class: 'lan-form' }, campo, bVia);
+
+    let W = 320, H = 420, dpr = 1, raf = 0, ultimo = 0, vivo = true, ro = null, t = 0, tDid = 0;
+    const lanterne = [], stelle = [];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const seme = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+    function creaStelle() { stelle.length = 0; for (let i = 0; i < 70; i++) stelle.push({ x: Math.random(), y: Math.random() * .8, r: rnd(.5, 1.5), f: rnd(0, 6.28), v: rnd(.6, 1.8) }); }
+    function nuovaLanterna(testo, opzioni = {}) {
+      const L = { x: opzioni.x ?? rnd(.08, .92), y: opzioni.y ?? rnd(.1, 1.05), s: opzioni.s ?? rnd(.55, 1), v: rnd(.012, .028), fase: rnd(0, 6.28), sw: rnd(.4, 1), testo: testo || '', mostra: opzioni.mostra || 0, extra: opzioni.extra || 0, ambient: !testo, alpha: opzioni.alpha ?? 1 };
+      lanterne.push(L); return L;
+    }
+    function inizia() {
+      lanterne.length = 0; creaStelle();
+      for (let i = 0; i < 7; i++) nuovaLanterna('', { alpha: .55, s: rnd(.35, .7) });                    // lanterne "di compagnia"
+      desideri.forEach((d, i) => nuovaLanterna(d.t, { x: .08 + seme(i) * .84, y: .08 + seme(i + 50) * .9, s: .5 + seme(i + 9) * .45, alpha: .8 }));
+    }
+    function dimensiona() {
+      const w = Math.max(240, Math.floor(box.clientWidth || cv.parentElement.clientWidth || 320)); W = w; H = Math.round(w * 1.3);
+      dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    }
+
+    function disegnaLanterna(L) {
+      const cx = L.x * W + Math.sin(t * L.sw + L.fase) * 8 * L.s, cy = L.y * H, w = 30 * L.s, h = 40 * L.s, f = .82 + .18 * Math.sin(t * 7 + L.fase * 3) * Math.sin(t * 3.1 + L.fase);
+      const a = L.alpha;
+      ctx.save(); ctx.globalAlpha = a;
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, w * 3.2); g.addColorStop(0, `rgba(255,190,90,${.5 * f})`); g.addColorStop(1, 'rgba(255,150,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, w * 3.2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx - w * .42, cy - h / 2); ctx.lineTo(cx + w * .42, cy - h / 2); ctx.quadraticCurveTo(cx + w * .62, cy, cx + w * .32, cy + h / 2); ctx.lineTo(cx - w * .32, cy + h / 2); ctx.quadraticCurveTo(cx - w * .62, cy, cx - w * .42, cy - h / 2); ctx.closePath();
+      const c = ctx.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); c.addColorStop(0, `rgba(255,236,170,${f})`); c.addColorStop(.6, `rgba(255,170,70,${f})`); c.addColorStop(1, `rgba(230,110,40,${f})`);
+      ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = 'rgba(120,60,20,.7)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = 'rgba(90,40,15,.85)'; ctx.fillRect(cx - w * .42, cy - h / 2 - 2, w * .84, 3); ctx.fillRect(cx - w * .32, cy + h / 2 - 1, w * .64, 3);
+      ctx.restore();
+      if (L.mostra > 0 && L.testo) {                                                                       // il desiderio appena lasciato resta scritto per un po'
+        ctx.save(); ctx.globalAlpha = Math.min(1, L.mostra / 2); ctx.fillStyle = '#fff6d8'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4;
+        ctx.font = `italic ${Math.round(14 * (W / 320))}px Georgia, serif`; ctx.textAlign = 'center';
+        const parole = L.testo.split(' '); let riga = '', y = cy + h / 2 + 22; const righe = [];
+        for (const p of parole) { const prova = riga ? riga + ' ' + p : p; if (ctx.measureText(prova).width > W * .7 && riga) { righe.push(riga); riga = p; } else riga = prova; }
+        if (riga) righe.push(riga); righe.forEach((r, k) => ctx.fillText(r, Math.max(W * .36, Math.min(W * .64, cx)), y + k * 17));
+        ctx.restore();
+      }
+    }
+    function disegnaScena() {
+      const sf = ctx.createLinearGradient(0, 0, 0, H); sf.addColorStop(0, '#0b1230'); sf.addColorStop(.55, '#26224f'); sf.addColorStop(1, '#4b2f55');
+      ctx.fillStyle = sf; ctx.fillRect(0, 0, W, H);
+      for (const s of stelle) { ctx.globalAlpha = .45 + .45 * Math.sin(t * s.v + s.f); ctx.fillStyle = '#fff6d8'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff6d8'; ctx.beginPath(); ctx.arc(W * .8, H * .13, 20, 0, 7); ctx.fill(); ctx.fillStyle = '#26224f'; ctx.beginPath(); ctx.arc(W * .8 + 8, H * .13 - 5, 17, 0, 7); ctx.fill();
+      for (const L of lanterne) disegnaLanterna(L);
+      // colline e gatto che guarda in su
+      ctx.fillStyle = '#120d22'; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H * .9); ctx.quadraticCurveTo(W * .25, H * .84, W * .5, H * .91); ctx.quadraticCurveTo(W * .78, H * .96, W, H * .88); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      const gx = W * .22, gy = H * .865, k = W / 320;
+      ctx.beginPath(); ctx.ellipse(gx, gy, 11 * k, 14 * k, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(gx, gy - 17 * k, 8 * k, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(gx - 8 * k, gy - 21 * k); ctx.lineTo(gx - 6 * k, gy - 31 * k); ctx.lineTo(gx - 1 * k, gy - 24 * k); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(gx + 8 * k, gy - 21 * k); ctx.lineTo(gx + 6 * k, gy - 31 * k); ctx.lineTo(gx + 1 * k, gy - 24 * k); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 4 * k; ctx.strokeStyle = '#120d22'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(gx + 9 * k, gy + 10 * k); ctx.quadraticCurveTo(gx + 26 * k, gy + 8 * k, gx + 24 * k, gy - 6 * k); ctx.stroke();
+    }
+    function passo(now) {
+      if (!vivo) return; const dt = Math.min(.05, (now - ultimo) / 1000 || .016); ultimo = now; t += dt;
+      for (const L of lanterne) {
+        const rapida = L.extra > 0 ? 1 + L.extra * 5 : 1; L.y -= L.v * dt * rapida; if (L.extra > 0) L.extra = Math.max(0, L.extra - dt * .25);
+        if (L.mostra > 0) L.mostra -= dt;
+        if (L.y < -.1) { L.y = 1.08; L.x = L.ambient ? rnd(.08, .92) : L.x; }
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); disegnaScena();
+      raf = requestAnimationFrame(passo);
+    }
+    function mostra(testo) { didascalia.textContent = testo; clearTimeout(tDid); tDid = setTimeout(() => { didascalia.textContent = ''; }, 5000); }
+    cv.addEventListener('pointerdown', e => {
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let migliore = null, md = 1e9;
+      for (const L of lanterne) { if (!L.testo) continue; const cx = L.x * W, cy = L.y * H, d = Math.hypot(x - cx, y - cy); if (d < md) { md = d; migliore = L; } }
+      if (migliore && md < 46) mostra('🏮 «' + migliore.testo + '»');
+    });
+    function lascia() {
+      const testo = campo.value.trim().slice(0, 60); bVia.disabled = true; setTimeout(() => { bVia.disabled = false; }, 1500);
+      const L = nuovaLanterna(testo, { x: .5, y: .82, s: .95, mostra: testo ? 9 : 0, extra: 1 }); L.ambient = !testo; L.alpha = 1;
+      if (testo) { desideri.push({ t: testo, d: Date.now() }); desideri = desideri.slice(-40); salva(); }
+      campo.value = ''; if (lanterne.length > 70) { const i = lanterne.findIndex(x => x.ambient); if (i >= 0) lanterne.splice(i, 1); }
+    }
+    bVia.addEventListener('click', lascia);
+    campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lascia(); } });
+
+    radice.append(info, box, didascalia, form);
+    // parte quando la scheda è nella pagina e ha una larghezza
+    dimensiona(); inizia(); raf = requestAnimationFrame(passo);
+    if (window.ResizeObserver) { ro = new ResizeObserver(() => { dimensiona(); }); ro.observe(box); }
+    inPulizia(() => { vivo = false; cancelAnimationFrame(raf); clearTimeout(tDid); if (ro) ro.disconnect(); });
+    return radice;
+  }
+
+  /* ----------------------------------------------------------------- COSA CUCINO */
+  // BOZZA: le ricette sono scritte da Claude (semplici, per 1 persona) e vanno rilette. Sempre in casa: acqua, sale, olio, pepe.
+  const CUCINA_ING = [
+    ['Dispensa', [['pasta', '🍝', 'Pasta'], ['riso', '🍚', 'Riso'], ['farina', '🌾', 'Farina'], ['pane', '🍞', 'Pane'], ['passata', '🍅', 'Passata di pomodoro'], ['tonno', '🐟', 'Tonno in scatola'], ['legumi', '🫘', 'Fagioli o ceci in scatola'], ['zucchero', '🍬', 'Zucchero'], ['lievito', '🧁', 'Lievito per dolci'], ['piselli', '🟢', 'Piselli']]],
+    ['Frigo', [['uova', '🥚', 'Uova'], ['latte', '🥛', 'Latte'], ['burro', '🧈', 'Burro'], ['parmigiano', '🧀', 'Parmigiano'], ['mozzarella', '🧀', 'Mozzarella'], ['prosciutto', '🥓', 'Prosciutto cotto'], ['pancetta', '🥓', 'Pancetta o guanciale']]],
+    ['Verdura e frutta', [['pomodori', '🍅', 'Pomodori'], ['cipolla', '🧅', 'Cipolla'], ['aglio', '🧄', 'Aglio'], ['patate', '🥔', 'Patate'], ['zucchine', '🥒', 'Zucchine'], ['peperoni', '🫑', 'Peperoni'], ['spinaci', '🥬', 'Spinaci'], ['funghi', '🍄', 'Funghi'], ['melanzane', '🍆', 'Melanzane'], ['limone', '🍋', 'Limone'], ['basilico', '🌿', 'Basilico'], ['prezzemolo', '🌿', 'Prezzemolo'], ['peperoncino', '🌶️', 'Peperoncino']]],
+    ['Carne', [['pollo', '🍗', 'Petto di pollo'], ['macinato', '🥩', 'Carne macinata'], ['salsiccia', '🌭', 'Salsiccia']]]
+  ];
+  // ricetta(titolo, emoji, tempo, [ingredienti necessari], [ingredienti facoltativi], [quantità], [passi], consiglio)
+  const ricetta = (n, e, t, i, o, q, p, c) => ({ n, e, t, i, o, q, p, c: c || '' });
+  const CUCINA_RICETTE = [
+    ricetta('Pasta aglio, olio e peperoncino', '🌶️', '15 min', ['pasta', 'aglio'], ['peperoncino', 'prezzemolo'],
+      ['80–100 g di pasta', '1–2 spicchi d\'aglio', 'olio, sale', 'peperoncino, se ti piace'],
+      ['Cuoci la pasta in acqua salata.', 'Intanto scalda 4 cucchiai d\'olio a fuoco basso con l\'aglio a fettine e il peperoncino, senza farlo scurire: se brucia diventa amaro.', 'Scola la pasta tenendo mezzo bicchiere d\'acqua di cottura, versala in padella e saltala 1 minuto, aggiungendo un po\' d\'acqua.'],
+      'L\'acqua di cottura rende la salsa cremosa.'),
+    ricetta('Pasta al pomodoro', '🍅', '20 min', ['pasta', 'passata'], ['cipolla', 'aglio', 'basilico', 'parmigiano'],
+      ['80–100 g di pasta', '200 g di passata', 'mezza cipolla o 1 spicchio d\'aglio', 'olio, sale'],
+      ['Soffriggi la cipolla tritata (o l\'aglio) in 3 cucchiai d\'olio per 3 minuti a fuoco dolce.', 'Aggiungi la passata e un pizzico di sale e cuoci 10–12 minuti a fuoco basso.', 'Cuoci la pasta, scolala e uniscila al sugo con basilico e parmigiano, se li hai.'],
+      'Un pizzico di zucchero toglie l\'acidità della passata.'),
+    ricetta('Pasta al tonno', '🐟', '20 min', ['pasta', 'tonno', 'passata'], ['aglio', 'prezzemolo', 'peperoncino'],
+      ['80–100 g di pasta', '1 scatoletta di tonno', '150 g di passata', '1 spicchio d\'aglio', 'olio, sale'],
+      ['Soffriggi l\'aglio in 2 cucchiai d\'olio per 1 minuto, poi aggiungi la passata e cuoci 8 minuti.', 'Spegni il fuoco, unisci il tonno sgocciolato e mescola: il tonno non va cotto troppo.', 'Cuoci la pasta, scolala e saltala nel sugo con un po\' di prezzemolo.']),
+    ricetta('Carbonara', '🥚', '25 min', ['pasta', 'uova', 'pancetta', 'parmigiano'], [],
+      ['100 g di pasta', '2 uova (o 1 uovo + 1 tuorlo)', '50 g di pancetta o guanciale a dadini', '30 g di parmigiano (o pecorino) grattugiato', 'pepe nero'],
+      ['Cuoci la pasta in acqua con pochissimo sale: pancetta e formaggio sono già salati.', 'Rosola la pancetta in padella senza olio finché è croccante, poi spegni il fuoco.', 'In una ciotola sbatti le uova con il formaggio e molto pepe.', 'Scola la pasta tenendo un po\' d\'acqua, versala nella padella con la pancetta (fuoco spento) e unisci la crema d\'uovo mescolando in fretta, con un cucchiaio d\'acqua di cottura alla volta, finché è cremosa.'],
+      'Mai sul fuoco acceso quando metti le uova, altrimenti diventano una frittata.'),
+    ricetta('Pasta burro e parmigiano', '🧈', '12 min', ['pasta', 'burro', 'parmigiano'], [],
+      ['80–100 g di pasta', '20 g di burro', '3 cucchiai di parmigiano'],
+      ['Cuoci la pasta al dente e tieni un mestolo d\'acqua di cottura.', 'Scolala e rimettila nella pentola con burro, parmigiano e un po\' d\'acqua di cottura.', 'Mescola energicamente per 1 minuto finché diventa cremosa.'],
+      'Un po\' di pepe nero macinato sopra, e sei a posto.'),
+    ricetta('Pasta con le zucchine', '🥒', '20 min', ['pasta', 'zucchine'], ['aglio', 'parmigiano'],
+      ['80–100 g di pasta', '1 zucchina media', '1 spicchio d\'aglio', 'olio, sale, parmigiano (se vuoi)'],
+      ['Taglia la zucchina a rondelle sottili.', 'Scalda 3 cucchiai d\'olio con l\'aglio, aggiungi le zucchine e cuoci 8–10 minuti mescolando, finché sono dorate e tenere.', 'Cuoci la pasta, scolala tenendo un po\' d\'acqua e saltala in padella con le zucchine e il parmigiano.'],
+      'Schiaccia qualche rondella con la forchetta per fare una cremina.'),
+    ricetta('Pasta limone e parmigiano', '🍋', '15 min', ['pasta', 'limone', 'burro', 'parmigiano'], [],
+      ['80–100 g di pasta', '1 limone (scorza e succo di mezzo)', '20 g di burro', '3 cucchiai di parmigiano'],
+      ['Cuoci la pasta al dente e tieni un po\' d\'acqua di cottura.', 'In padella sciogli il burro con la scorza grattugiata (solo la parte gialla) e il succo di mezzo limone.', 'Aggiungi la pasta scolata e un po\' d\'acqua di cottura, spegni il fuoco, unisci il parmigiano e mescola finché è cremosa.']),
+    ricetta('Pasta e fagioli veloce', '🫘', '25 min', ['pasta', 'legumi'], ['passata', 'cipolla', 'aglio'],
+      ['1 scatola di fagioli (circa 250 g)', '60 g di pasta corta', 'mezza cipolla', '100 g di passata', 'olio, sale'],
+      ['Soffriggi la cipolla tritata in olio per 3 minuti.', 'Aggiungi i fagioli scolati, la passata e mezzo bicchiere d\'acqua e cuoci 10 minuti.', 'Schiaccia metà dei fagioli con la forchetta per rendere la zuppa cremosa.', 'Aggiungi la pasta e un bicchiere d\'acqua e cuoci finché è al dente, mescolando e allungando con acqua se serve.']),
+    ricetta('Pasta con la salsiccia', '🌭', '25 min', ['pasta', 'salsiccia'], ['cipolla', 'passata', 'parmigiano'],
+      ['80–100 g di pasta', '1 salsiccia', 'mezza cipolla', '100 g di passata, se ne hai', 'olio, sale'],
+      ['Togli la pelle alla salsiccia e sbriciolala in padella con un filo d\'olio e la cipolla a fettine.', 'Cuoci 8–10 minuti, poi aggiungi la passata (se la usi) e cuoci altri 5 minuti.', 'Cuoci la pasta, scolala e saltala nel condimento.'],
+      'La salsiccia deve essere ben cotta, senza parti rosa.'),
+    ricetta('Ragù veloce', '🥩', '40 min', ['pasta', 'macinato', 'passata'], ['cipolla', 'aglio', 'parmigiano'],
+      ['100 g di pasta', '100 g di carne macinata', '150 g di passata', 'mezza cipolla', 'olio, sale'],
+      ['Soffriggi la cipolla in olio per 3 minuti, poi aggiungi la carne e rosolala sbriciolandola, finché non è più rosa.', 'Unisci la passata, un pizzico di sale e mezzo bicchiere d\'acqua e cuoci 25 minuti a fuoco basso, mescolando ogni tanto.', 'Cuoci la pasta e condiscila.']),
+    ricetta('Pasta fredda tonno e pomodori', '🍝', '20 min', ['pasta', 'tonno', 'pomodori'], ['mozzarella', 'limone', 'basilico'],
+      ['80–100 g di pasta', '1 scatoletta di tonno', '1 pomodoro', 'olio, sale'],
+      ['Cuoci la pasta, scolala e raffreddala sotto l\'acqua fredda.', 'Condiscila con tonno sgocciolato, pomodoro a cubetti, olio e sale (e basilico o mozzarella, se hai).']),
+    ricetta('Riso bianco burro e parmigiano', '🍚', '20 min', ['riso', 'burro', 'parmigiano'], [],
+      ['80 g di riso', '15 g di burro', '2 cucchiai di parmigiano', 'sale'],
+      ['Cuoci il riso in acqua salata per il tempo scritto sulla confezione (di solito 12–15 minuti).', 'Scolalo, rimettilo nella pentola con burro e parmigiano e mescola.']),
+    ricetta('Riso con uova e piselli', '🍚', '20 min', ['riso', 'uova'], ['piselli', 'prosciutto', 'cipolla'],
+      ['80 g di riso', '1 uovo', '2 cucchiai di piselli, se ne hai', 'olio, sale, salsa di soia se ce l\'hai'],
+      ['Cuoci il riso e scolalo (viene meglio se è avanzato del giorno prima).', 'Scalda un filo d\'olio in padella e cuoci i piselli 3 minuti.', 'Spostali da un lato, strapazza l\'uovo e poi unisci il riso: salta a fuoco vivo 3–4 minuti con un pizzico di sale.']),
+    ricetta('Insalata di riso', '🥗', '25 min', ['riso', 'tonno', 'pomodori'], ['mozzarella', 'prosciutto', 'piselli', 'limone'],
+      ['80 g di riso', '1 scatoletta di tonno', '1 pomodoro', 'olio, sale'],
+      ['Cuoci il riso, scolalo, raffreddalo sotto l\'acqua fredda e scolalo bene.', 'Aggiungi il tonno sgocciolato, il pomodoro a cubetti (e mozzarella o prosciutto a dadini, se hai) e condisci con olio e sale.']),
+    ricetta('Frittata', '🍳', '15 min', ['uova'], ['parmigiano', 'patate', 'zucchine', 'cipolla', 'prosciutto', 'spinaci'],
+      ['2–3 uova', '2 cucchiai di parmigiano', 'sale, pepe, olio', 'quello che vuoi dentro: zucchine, patate lessate, prosciutto, spinaci…'],
+      ['Sbatti le uova con sale, pepe e parmigiano. Se usi verdure crude, cuocile prima in padella con un po\' d\'olio finché sono tenere.', 'Scalda un filo d\'olio in una padella antiaderente e versa il composto.', 'Cuoci a fuoco basso, coperta, per 5–6 minuti. Gira la frittata con l\'aiuto di un piatto e cuoci l\'altro lato 2–3 minuti.']),
+    ricetta('Uova strapazzate su pane tostato', '🍞', '10 min', ['uova', 'pane'], ['burro'],
+      ['2 uova', '1–2 fette di pane', '10 g di burro', 'sale, pepe'],
+      ['Tosta il pane.', 'Sciogli il burro in padella a fuoco basso, versa le uova sbattute con un pizzico di sale e mescola piano con una spatola finché sono cremose.', 'Servi sul pane tostato.'],
+      'Toglile dal fuoco un attimo prima che siano pronte: finiscono di cuocere nel piatto caldo.'),
+    ricetta('Omelette prosciutto e formaggio', '🥓', '10 min', ['uova', 'prosciutto'], ['mozzarella', 'parmigiano', 'burro'],
+      ['2–3 uova', '2 fette di prosciutto cotto', '30 g di mozzarella o parmigiano', 'burro o olio, sale, pepe'],
+      ['Sbatti le uova con sale e pepe e versale in una padella antiaderente con un filo di burro o olio.', 'Quando sono quasi rapprese, metti prosciutto e formaggio su metà e richiudi a mezzaluna.', 'Cuoci ancora 1 minuto.']),
+    ricetta('Pane alla francese', '🍞', '10 min', ['pane', 'uova', 'latte'], ['zucchero', 'burro'],
+      ['2 fette di pane', '1 uovo', '50 ml di latte', '1 cucchiaino di zucchero', 'burro'],
+      ['Sbatti l\'uovo con latte e zucchero in un piatto fondo.', 'Immergi le fette di pane 20 secondi per lato.', 'Cuoci in padella con un po\' di burro a fuoco medio 2–3 minuti per lato, finché sono dorate.']),
+    ricetta('Toast prosciutto e formaggio', '🥪', '8 min', ['pane', 'prosciutto', 'mozzarella'], ['burro'],
+      ['2 fette di pane', '2 fette di prosciutto cotto', '40 g di mozzarella (o formaggio a fette)', 'un po\' di burro'],
+      ['Spalma un velo di burro fuori dal pane. Dentro metti prosciutto e formaggio.', 'Cuoci in padella a fuoco medio 2–3 minuti per lato, finché è dorato e il formaggio si scioglie.'],
+      'Asciuga bene la mozzarella con carta, altrimenti fa acqua.'),
+    ricetta('Pizzette di pane', '🍕', '15 min', ['pane', 'passata', 'mozzarella'], ['basilico', 'prosciutto'],
+      ['2 fette di pane', '3–4 cucchiai di passata', '60 g di mozzarella a pezzetti', 'olio, sale, origano'],
+      ['Accendi il forno a 200 °C. Metti il pane su una teglia con carta forno.', 'Su ogni fetta metti passata con un pizzico di sale, mozzarella e un filo d\'olio.', 'Cuoci 8–10 minuti, finché il formaggio fonde.']),
+    ricetta('Bruschette', '🍞', '10 min', ['pane', 'pomodori'], ['aglio', 'basilico'],
+      ['2 fette di pane', '1–2 pomodori', '1 spicchio d\'aglio', 'olio, sale, basilico'],
+      ['Tosta il pane e strofina sopra uno spicchio d\'aglio.', 'Taglia i pomodori a cubetti, condiscili con olio, sale e basilico e distribuiscili sul pane.']),
+    ricetta('Caprese', '🍅', '5 min', ['mozzarella', 'pomodori'], ['basilico'],
+      ['1 mozzarella', '2 pomodori', 'basilico', 'olio, sale, origano'],
+      ['Affetta pomodori e mozzarella e alternali nel piatto.', 'Condisci con olio, sale e basilico spezzettato.'],
+      'Con i pomodori maturi la differenza si sente: tienili fuori dal frigo.'),
+    ricetta('Insalata di tonno e fagioli', '🥗', '10 min', ['legumi', 'tonno'], ['cipolla', 'limone', 'prezzemolo'],
+      ['1 scatola di fagioli o ceci', '1 scatoletta di tonno', '1/4 di cipolla in fettine sottili, se ti piace', 'olio, limone, sale, pepe'],
+      ['Sciacqua i fagioli sotto l\'acqua e scolali.', 'Mescolali con il tonno sgocciolato e la cipolla.', 'Condisci con olio, limone, sale e pepe.'],
+      'Lasciala riposare 10 minuti: i sapori si legano.'),
+    ricetta('Zuppa di ceci', '🥣', '20 min', ['legumi', 'cipolla'], ['passata', 'pane', 'aglio'],
+      ['1 scatola di ceci', 'mezza cipolla', '1 cucchiaio di passata', 'olio, sale, pepe', 'pane per accompagnare'],
+      ['Soffriggi la cipolla in olio, aggiungi i ceci scolati, la passata e 2 bicchieri d\'acqua.', 'Cuoci 15 minuti, poi frulla o schiaccia con la forchetta metà dei ceci.', 'Servi con pane tostato e un filo d\'olio.']),
+    ricetta('Pollo al limone', '🍋', '20 min', ['pollo', 'limone'], ['farina', 'burro', 'prezzemolo'],
+      ['1 petto di pollo a fettine (150–200 g)', '1 limone (il succo)', '1 cucchiaio di farina', '10 g di burro o un filo d\'olio', 'sale'],
+      ['Infarina leggermente le fettine di pollo e scuotile.', 'Scalda il burro o l\'olio in padella e cuoci il pollo 3–4 minuti per lato, finché è dorato e dentro non è più rosa.', 'Versa il succo di limone e lascia sfumare 1 minuto girando le fette nel sughetto.'],
+      'Il pollo non deve essere rosa dentro: se hai dubbi, tagliane un pezzo e guarda.'),
+    ricetta('Pollo ai peperoni', '🫑', '25 min', ['pollo', 'peperoni'], ['cipolla', 'passata'],
+      ['1 petto di pollo a straccetti', '1 peperone', 'mezza cipolla', 'olio, sale'],
+      ['Rosola il pollo in un filo d\'olio per 5 minuti, finché non è più rosa, e mettilo da parte.', 'Nella stessa padella soffriggi cipolla e peperone a listarelle, coperti, per 10 minuti.', 'Rimetti il pollo, aggiungi sale e cuoci altri 5 minuti.']),
+    ricetta('Pollo e patate al forno', '🍗', '50 min', ['pollo', 'patate'], ['aglio', 'cipolla'],
+      ['1 petto di pollo a cubetti', '2 patate medie a spicchi', '1 spicchio d\'aglio', 'olio, sale, pepe, rosmarino se ne hai'],
+      ['Accendi il forno a 200 °C. Metti le patate in una teglia con olio, sale e aglio e cuoci 15 minuti.', 'Aggiungi il pollo, condiscilo e rimetti in forno per 20–25 minuti, girando una volta.', 'Controlla che il pollo sia cotto fino al centro.']),
+    ricetta('Polpette al sugo', '🧆', '40 min', ['macinato', 'uova', 'pane', 'passata'], ['parmigiano', 'aglio', 'prezzemolo', 'latte'],
+      ['150 g di carne macinata', '1 uovo', '1 fetta di pane ammollata nel latte (o acqua) e strizzata', '2 cucchiai di parmigiano', '200 g di passata', 'sale, pepe'],
+      ['Mescola macinato, uovo, pane strizzato, parmigiano, sale e pepe e forma palline grandi come una noce.', 'In una padella scalda la passata con un goccio d\'acqua e un pizzico di sale, a fuoco dolce.', 'Metti dentro le polpette e cuoci coperte 15–20 minuti, girandole una volta. Devono essere cotte dentro.']),
+    ricetta('Patate al forno', '🥔', '40 min', ['patate'], ['aglio'],
+      ['2–3 patate', 'olio, sale', 'rosmarino o aglio, se ne hai'],
+      ['Accendi il forno a 200 °C. Sbuccia le patate e tagliale a spicchi di circa 2 cm.', 'Asciugale, mettile in una teglia con olio e sale e cuocile 35–40 minuti, girandole a metà.'],
+      'Asciugale bene prima di condirle: diventano più croccanti.'),
+    ricetta('Purè di patate', '🥔', '30 min', ['patate', 'latte', 'burro'], ['parmigiano'],
+      ['2 patate (circa 300 g)', '50 ml di latte', '20 g di burro', 'sale, noce moscata se hai'],
+      ['Sbuccia le patate, tagliale a pezzi e lessale in acqua salata per circa 20 minuti, finché la forchetta entra facilmente.', 'Scolale e schiacciale finché sono calde.', 'Aggiungi burro e latte tiepido un po\' alla volta, mescolando, fino a una crema.']),
+    ricetta('Crema di zucchine', '🥒', '30 min', ['zucchine', 'patate'], ['cipolla', 'parmigiano'],
+      ['2 zucchine', '1 patata', 'mezza cipolla', 'olio, sale', 'circa mezzo litro d\'acqua'],
+      ['Taglia tutto a pezzetti. Soffriggi la cipolla in olio per 2 minuti, aggiungi zucchine e patata e copri appena con acqua.', 'Cuoci 20 minuti dal bollore.', 'Frulla con il frullatore a immersione (o schiaccia con la forchetta), aggiungi sale e un filo d\'olio crudo.']),
+    ricetta('Peperoni in padella', '🫑', '25 min', ['peperoni'], ['cipolla', 'aglio', 'passata'],
+      ['2 peperoni', 'mezza cipolla', 'olio, sale', '2 cucchiai di passata, se vuoi'],
+      ['Lava i peperoni, togli semi e filamenti e tagliali a listarelle.', 'Soffriggi la cipolla in olio, aggiungi i peperoni e il sale, copri e cuoci 15–20 minuti a fuoco medio-basso, mescolando ogni tanto.']),
+    ricetta('Parmigiana veloce di melanzane', '🍆', '50 min', ['melanzane', 'passata', 'mozzarella'], ['parmigiano', 'basilico'],
+      ['1 melanzana grande', '200 g di passata', '100 g di mozzarella', '2 cucchiai di parmigiano', 'olio, sale'],
+      ['Accendi il forno a 200 °C. Taglia la melanzana a fette da 1 cm, spennellale d\'olio, mettile in teglia con un pizzico di sale e cuocile 15 minuti, girandole a metà.', 'Scalda la passata con un po\' di sale per 5 minuti.', 'In una pirofila alterna strati di sugo, melanzane, mozzarella a pezzetti e parmigiano.', 'Cuoci 20 minuti.']),
+    ricetta('Spinaci saltati', '🥬', '10 min', ['spinaci'], ['aglio', 'parmigiano', 'uova'],
+      ['200 g di spinaci (freschi o surgelati)', '1 spicchio d\'aglio', 'olio, sale'],
+      ['Se sono freschi, lavali bene; se sono surgelati, usali così.', 'Scalda l\'olio con l\'aglio, aggiungi gli spinaci e il sale e cuoci 5–8 minuti, mescolando, finché sono morbidi e senza acqua.']),
+    ricetta('Funghi trifolati', '🍄', '15 min', ['funghi', 'aglio'], ['prezzemolo', 'limone'],
+      ['200 g di funghi champignon', '1 spicchio d\'aglio', 'olio, sale', 'prezzemolo'],
+      ['Pulisci i funghi con un panno umido (non lavarli: assorbono acqua) e affettali.', 'Scalda l\'olio con l\'aglio, aggiungi i funghi a fiamma vivace, senza coperchio, e saltali 8–10 minuti.', 'Aggiungi sale a fine cottura e il prezzemolo.']),
+    ricetta('Pancakes', '🥞', '25 min', ['farina', 'uova', 'latte', 'lievito'], ['zucchero', 'burro'],
+      ['120 g di farina', '1 uovo', '150 ml di latte', '1 cucchiaio di zucchero', '1 cucchiaino di lievito', '1 pizzico di sale', 'burro per la padella'],
+      ['Mescola farina, zucchero, lievito e sale. In un\'altra ciotola sbatti uovo e latte.', 'Versa i liquidi nella farina e mescola poco: qualche grumo piccolo va bene.', 'Scalda una padella con un velo di burro, versa un mestolino di pastella e cuoci finché si formano le bollicine (circa 2 minuti), poi gira e cuoci ancora 1 minuto.'],
+      'Non mescolare troppo: i pancakes vengono più soffici.'),
+    ricetta('Crêpes', '🥞', '25 min', ['farina', 'uova', 'latte'], ['burro', 'zucchero', 'limone'],
+      ['100 g di farina', '2 uova', '250 ml di latte', '10 g di burro fuso', '1 pizzico di sale'],
+      ['Sbatti uova e latte, poi aggiungi la farina un po\' alla volta, il sale e il burro fuso: deve venire una pastella liscia e liquida.', 'Se puoi, lasciala riposare 15 minuti.', 'Scalda una padella antiaderente appena unta, versa un mestolino ruotando la padella e cuoci 1 minuto per lato.', 'Farcisci con zucchero e limone, o con quello che ti piace.'])
+  ];
+
+  function cucina(cfg) {
+    const RIC = Array.isArray(cfg.ricette) && cfg.ricette.length ? cfg.ricette : CUCINA_RICETTE;
+    const CH = 'calendario-avvento:cucina:' + (cfg.id || 'cucina');
+    const possiedo = new Set();
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (Array.isArray(r)) r.forEach(k => possiedo.add(k)); } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify([...possiedo])); } catch (e) { /* ignora */ } };
+    const nomi = {}; CUCINA_ING.forEach(([, l]) => l.forEach(([k, e, n]) => { nomi[k] = `${e} ${n}`; }));
+    const aperte = new Set();
+
+    const radice = el('div', { class: 'cu' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Tocca quello che hai in casa: ti dico cosa puoi cucinare. In casa ci sono sempre acqua, sale, olio e pepe. Le quantità sono per 1 persona.' });
+    const contatore = el('p', { class: 'cuori-record' });
+    const gruppi = el('div', { class: 'cu-gruppi' });
+    const risultati = el('div', { class: 'cu-ris' });
+    const btn = (t, f, cls = 'bottone') => { const b = el('button', { class: cls, type: 'button', testo: t }); b.addEventListener('click', f); return b; };
+
+    CUCINA_ING.forEach(([titolo, lista], gi) => {
+      const det = el('details', { class: 'cu-gruppo' }, el('summary', { testo: titolo }));
+      if (gi === 0) det.open = true;
+      const box = el('div', { class: 'cu-chips' });
+      lista.forEach(([k, e, n]) => {
+        const c = el('button', { class: 'cu-chip', type: 'button', 'aria-pressed': possiedo.has(k) ? 'true' : 'false', 'data-k': k, testo: `${e} ${n}` });
+        c.addEventListener('click', () => { if (possiedo.has(k)) possiedo.delete(k); else possiedo.add(k); c.setAttribute('aria-pressed', possiedo.has(k) ? 'true' : 'false'); salva(); disegna(); });
+        box.append(c);
+      });
+      det.append(box); gruppi.append(det);
+    });
+
+    const manca = r => r.i.filter(k => !possiedo.has(k));
+    const bonus = r => r.o.filter(k => possiedo.has(k)).length;
+    function scheda(r, idx) {
+      const m = manca(r);
+      const det = el('details', { class: 'cu-ric' + (m.length ? ' cu-manca' : '') });
+      det.open = aperte.has(idx);
+      det.addEventListener('toggle', () => { if (det.open) aperte.add(idx); else aperte.delete(idx); });
+      det.append(el('summary', {}, el('span', { class: 'cu-t', testo: `${r.e} ${r.n}` }), el('span', { class: 'cu-s', testo: m.length ? `${r.t} · ti manca: ${m.map(k => nomi[k] || k).join(', ')}` : `${r.t} · hai tutto!` })));
+      det.append(el('p', { class: 'cu-h', testo: 'Ti serve' }), el('ul', {}, ...r.q.map(x => el('li', { testo: x }))));
+      det.append(el('p', { class: 'cu-h', testo: 'Come si fa' }), el('ol', {}, ...r.p.map(x => el('li', { testo: x }))));
+      if (r.c) det.append(el('p', { class: 'cu-cons', testo: '💡 ' + r.c }));
+      return det;
+    }
+    function sezione(titolo, voci) {
+      if (!voci.length) return null;
+      return el('div', { class: 'cu-sez' }, el('h3', { class: 'cu-h3', testo: titolo }), ...voci.map(([r, i]) => scheda(r, i)));
+    }
+    function disegna() {
+      contatore.textContent = possiedo.size ? `Hai segnato ${possiedo.size} ${possiedo.size === 1 ? 'cosa' : 'cose'}` : 'Non hai ancora segnato niente';
+      const tutte = RIC.map((r, i) => [r, i]);
+      const sub = [];
+      if (possiedo.size) {
+        const fatte = tutte.filter(([r]) => !manca(r).length).sort((a, b) => bonus(b[0]) - bonus(a[0]));
+        const una = tutte.filter(([r]) => manca(r).length === 1).sort((a, b) => bonus(b[0]) - bonus(a[0]));
+        const due = tutte.filter(([r]) => manca(r).length === 2);
+        sub.push(sezione(`✅ Puoi cucinarlo adesso (${fatte.length})`, fatte));
+        if (!fatte.length) sub.push(el('p', { class: 'gioco-info', testo: 'Con quello che hai segnato non esce ancora una ricetta completa. Guarda qui sotto cosa ti manca, o segna altro.' }));
+        sub.push(sezione(`🛒 Ti manca una cosa sola (${una.length})`, una));
+        sub.push(sezione(`🛒 Ti mancano due cose (${due.length})`, due));
+      }
+      const det = el('details', { class: 'cu-tutte' }, el('summary', { testo: `📖 Tutte le ricette (${RIC.length})` }), ...tutte.map(([r, i]) => scheda(r, i)));
+      risultati.replaceChildren(...sub.filter(Boolean), det);
+    }
+    function scegli() {
+      const tutte = RIC.map((r, i) => [r, i]);
+      let pool = possiedo.size ? tutte.filter(([r]) => !manca(r).length) : [];
+      if (!pool.length) pool = possiedo.size ? tutte.filter(([r]) => manca(r).length === 1) : tutte;
+      if (!pool.length) pool = tutte;
+      const [r, i] = pool[Math.floor(Math.random() * pool.length)];
+      aperte.clear(); aperte.add(i); disegna();
+      const nodo = risultati.querySelector('.cu-ric[open]'); if (nodo) nodo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      void r;
+    }
+    const azioni = el('div', { class: 'cs-riga-az', style: 'justify-content:center' },
+      btn('🎲 Scegli tu per me', scegli),
+      btn('🗑️ Svuota la lista', () => { possiedo.clear(); salva(); gruppi.querySelectorAll('.cu-chip').forEach(c => c.setAttribute('aria-pressed', 'false')); disegna(); }, 'bottone secondario'));
+
+    radice.append(info, gruppi, contatore, azioni, risultati);
+    disegna();
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -4053,5 +4375,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto, lanterne, cucina } };
 })();
