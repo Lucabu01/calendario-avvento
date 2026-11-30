@@ -629,4 +629,4 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .let-corpo { font-family: var(--let-corpo); font-size: 1.3rem; line-height: 1.6; white-space: pre-line; }
 .let-vuota { text-align: center; opacity: .6; }
 .let-firma { font-family: var(--let-titolo); font-size: 2.3rem; line-height: 1.2; text-align: right; color: var(--rosso); margin-top: 18px; }
-@media (prefers-reduced-motion: reduce) { .let-riga, .let-foglio, .let-sigillo { animation: none; opacity: 1; } .apri .let-patta, .apri .let-carta { animation: none; transition: none; } }
+/* la lettera si muove sempre, anche con "riduci movimento" attivo: è voluto */

@@ -3001,7 +3001,7 @@ const AV = (() => {
       if (paragrafi.length) paragrafi.forEach(p => righe.push(el('p', { class: 'let-corpo let-riga', testo: p })));
       else righe.push(el('p', { class: 'let-corpo let-riga let-vuota', testo: 'La lettera è ancora da scrivere… ✍️' }));
       if (cfg.firma) righe.push(el('p', { class: 'let-firma let-riga', testo: cfg.firma }));
-      righe.forEach((r, i) => r.style.animationDelay = (riduciMovimento ? 0 : .5 + i * .55) + 's');
+      righe.forEach((r, i) => r.style.animationDelay = (.5 + i * .55) + 's');
       const chiudi = el('button', { class: 'bottone secondario', type: 'button', testo: '✉️ Richiudi la busta' });
       chiudi.addEventListener('click', richiudi);
       foglio.replaceChildren(el('div', { class: 'let-fregio', testo: '❦' }), ...righe, el('div', { style: 'text-align:center;margin-top:18px' }, chiudi));
@@ -3012,8 +3012,8 @@ const AV = (() => {
       riempi();
       timer.push(setTimeout(() => {
         busta.hidden = true; foglio.hidden = false; scena.classList.add('letta');
-        foglio.scrollIntoView({ block: 'nearest', behavior: riduciMovimento ? 'auto' : 'smooth' });
-      }, riduciMovimento ? 50 : 1900));
+        foglio.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 1900));
     }
     function richiudi() {
       foglio.hidden = true; busta.hidden = false; scena.classList.remove('apri', 'letta'); sigillo.disabled = false; invito.textContent = cfg.invito || 'Tocca il sigillo per aprire ✉️';
