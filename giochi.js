@@ -2868,6 +2868,119 @@ const AV = (() => {
     return el('div', { class: 'gat' }, info, el('div', { class: 'gat-testa' }, righe, cvN), box, comandi);
   }
 
+  /* ------------------------------------------------------ QUIZ SU DI LUI (lo scrive lui, lo fai tu) */
+  // Due parti nella stessa casella: "Modifica il quiz" (lui scrive domande sui suoi gusti, con le risposte giuste) e "Fai il quiz"
+  // (le domande arrivano mescolate e si vede quanto ci si ricorda!). Domande a scelta (2-4 risposte, una giusta) oppure a risposta
+  // libera (una sola risposta scritta, confrontata senza badare a maiuscole e accenti). Tutto resta salvato sul telefono; c'è anche
+  // un codice da copiare/incollare per portare il quiz su un altro telefono.
+  function quizlui(cfg) {
+    const CH = 'calendario-avvento:quizlui:' + (cfg.id || 'quiz');
+    const SUGG = cfg.suggerimenti || ['Qual è il suo colore preferito?', 'Qual è il suo cibo preferito?', 'Cosa ordina sempre in pizzeria?', 'Qual è il suo film preferito?',
+      'Qual è la sua canzone del momento?', 'Dove sogna di andare in vacanza?', 'Qual è il suo animale preferito?', 'Com\'è la sua colazione perfetta?',
+      'Qual è la sua stagione preferita?', 'Qual è la cosa che dimentica sempre?'];
+    const VERDETTI = cfg.verdetti || [[100, 'Perfetto! Altro che dimenticone 😎'], [70, 'Quasi quasi! Qualche dimenticanza, ma ci sei 💛'], [40, 'Hmm… il dimenticone colpisce ancora 😅'], [0, 'Dimenticone confermato 🫠 (si rimedia con tante coccole)']];
+    const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const valida = x => x && typeof x.q === 'string' && x.q.trim() && Array.isArray(x.o) && x.o.length >= 1 && x.o.every(o => typeof o === 'string' && o.trim());
+    let d = { domande: [], record: 0 };
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r && Array.isArray(r.domande)) d = { domande: r.domande.filter(valida).map(x => ({ q: x.q.trim(), o: x.o.map(o => o.trim()), c: x.o.length > 1 ? Math.min(Math.max(0, x.c | 0), x.o.length - 1) : 0 })), record: Number(r.record) || 0 }; } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* ignora */ } };
+    const radice = el('div', { class: 'qz' });
+    const vista = (...n) => { radice.replaceChildren(...n); radice.scrollIntoView({ block: 'nearest' }); };
+    const btn = (t, f, cls = 'bottone') => { const b = el('button', { class: cls, type: 'button', testo: t }); b.addEventListener('click', f); return b; };
+
+    /* ---------- schermata iniziale ---------- */
+    function home() {
+      const n = d.domande.length;
+      vista(
+        el('p', { class: 'gioco-info', testo: cfg.intro || 'Un quiz su di lui: lo scrive lui, lo fai tu. Vediamo se ti ricordi tutto!' }),
+        el('p', { class: 'cuori-record', testo: n ? `Domande: ${n}  ·  Record: ${d.record}/${n}` : 'Ancora nessuna domanda: comincia da "Modifica il quiz".' }),
+        el('div', { class: 'estr-bottoni' }, btn('✏️ Modifica il quiz', editor, 'bottone secondario'), (() => { const b = btn('🎯 Fai il quiz', gioca); b.disabled = !n; return b; })()),
+        el('div', { style: 'text-align:center;margin-top:10px' }, btn('📋 Copia il quiz', copia, 'posti-togli'), el('span', { testo: '  ·  ' }), btn('📥 Incolla un quiz', importa, 'posti-togli')));
+    }
+
+    /* ---------- editor ---------- */
+    function editor(msg) {
+      const lista = el('div', { class: 'qz-lista' });
+      d.domande.forEach((x, i) => {
+        const risp = x.o.length === 1 ? `✍️ risposta libera: ${x.o[0]}` : x.o.map((o, j) => (j === x.c ? '✅ ' : '▫️ ') + o).join('\n');
+        const t = btn('Togli', () => { if (!confirm('Togliere questa domanda?')) return; d.domande.splice(i, 1); salva(); editor(); }, 'posti-togli');
+        lista.append(el('div', { class: 'qz-card' }, el('div', { class: 'qz-q', testo: `${i + 1}. ${x.q}` }), el('div', { class: 'qz-r', testo: risp }), t));
+      });
+      const dom = el('input', { class: 'estr-campo', type: 'text', maxlength: '120', placeholder: 'La domanda (es. Qual è il mio colore preferito?)', style: 'width:100%;box-sizing:border-box' });
+      const chips = el('div', { class: 'posti-chip-riga' }, SUGG.filter(s => !d.domande.some(x => x.q === s)).slice(0, 6).map(s => { const c = el('button', { class: 'posti-chip', type: 'button', testo: s }); c.addEventListener('click', () => { dom.value = s; dom.focus(); }); return c; }));
+      const righe = [0, 1, 2, 3].map(i => {
+        const r = el('input', { type: 'radio', name: 'qz-giusta', value: String(i) }); if (i === 0) r.checked = true;
+        const t = el('input', { class: 'estr-campo', type: 'text', maxlength: '80', placeholder: i === 0 ? 'Risposta giusta' : 'Altra risposta (facoltativa)', style: 'flex:1;min-width:0' });
+        return { r, t, riga: el('label', { class: 'qz-opt' }, r, t) };
+      });
+      const err = el('p', { class: 'gioco-info', testo: msg || '' });
+      const aggiungi = btn('➕ Aggiungi la domanda', () => {
+        const q = dom.value.trim(), o = righe.map((x, i) => ({ t: x.t.value.trim(), i })).filter(x => x.t), sel = righe.findIndex(x => x.r.checked);
+        if (!q) { err.textContent = 'Scrivi la domanda.'; return; }
+        if (!o.length) { err.textContent = 'Scrivi almeno la risposta giusta.'; return; }
+        if (o.length > 1 && !o.some(x => x.i === sel)) { err.textContent = 'Seleziona (il pallino) la risposta giusta, scritta in una casella piena.'; return; }
+        d.domande.push({ q, o: o.map(x => x.t), c: o.length > 1 ? o.findIndex(x => x.i === sel) : 0 }); salva(); editor('✅ Domanda aggiunta!');
+      });
+      vista(el('p', { class: 'gioco-info', testo: 'Scrivi le domande sui tuoi gusti. Con 2–4 risposte è a scelta (il pallino segna quella giusta); con una sola è a risposta libera.' }),
+        lista, el('div', { class: 'qz-form' }, el('p', { class: 'qz-tit', testo: 'Nuova domanda' }), dom, chips, righe.map(x => x.riga), err, aggiungi),
+        el('div', { style: 'text-align:center;margin-top:10px' }, btn('← Fatto', home, 'bottone secondario')));
+    }
+
+    /* ---------- si gioca ---------- */
+    function gioca() {
+      const ord = mescola(d.domande.map((_, i) => i)); let k = 0, giuste = 0;
+      function domanda() {
+        const x = d.domande[ord[k]], testa = el('p', { class: 'cuori-record', testo: `Domanda ${k + 1} di ${ord.length}  ·  Giuste: ${giuste}` });
+        const fb = el('div', { class: 'qz-fb' });
+        const chiudi = ok => {
+          if (ok) giuste++;
+          fb.replaceChildren(el('p', { class: ok ? 'qz-ok' : 'qz-no', testo: ok ? '✅ Giusto!' : `❌ Era: ${x.o[x.c]}` }), btn(k + 1 < ord.length ? 'Avanti →' : 'Vedi il risultato', () => { k++; k < ord.length ? domanda() : fine(); }));
+          if (ok) festa();
+        };
+        let cmd;
+        if (x.o.length > 1) {
+          const giusta = x.o[x.c];
+          cmd = el('div', { class: 'qz-opzioni' }, mescola(x.o).map(o => { const b = btn(o, () => { for (const q of cmd.children) q.disabled = true; b.classList.add(o === giusta ? 'qz-giusta' : 'qz-sbagliata'); chiudi(o === giusta); }, 'bottone secondario'); return b; }));
+        } else {
+          const campo = el('input', { class: 'estr-campo', type: 'text', placeholder: 'La tua risposta', maxlength: '80', style: 'width:100%;box-sizing:border-box' });
+          const vai = btn('Rispondi', () => { if (!campo.value.trim()) return; campo.disabled = vai.disabled = true; const a = norm(campo.value), g = norm(x.o[0]); chiudi(a === g || (g.length > 3 && (a.includes(g) || g.includes(a)) && Math.abs(a.length - g.length) <= 3)); });
+          campo.addEventListener('keydown', e => { if (e.key === 'Enter') vai.click(); });
+          cmd = el('div', { class: 'qz-opzioni' }, campo, vai);
+        }
+        vista(testa, el('div', { class: 'qz-dom', testo: x.q }), cmd, fb);
+      }
+      function fine() {
+        const n = ord.length, pct = Math.round(100 * giuste / n), nuovo = giuste > d.record;
+        if (nuovo) { d.record = giuste; salva(); }
+        if (pct === 100) festa();
+        vista(el('p', { class: 'qz-dom', testo: `${giuste} su ${n}` }), el('p', { class: 'gioco-info', testo: (VERDETTI.find(v => pct >= v[0]) || VERDETTI[VERDETTI.length - 1])[1] }),
+          el('p', { class: 'cuori-record', testo: nuovo ? '🏆 Nuovo record!' : `Record: ${d.record}/${n}` }),
+          el('div', { class: 'estr-bottoni' }, btn('🔁 Rifai il quiz', gioca), btn('← Indietro', home, 'bottone secondario')));
+      }
+      domanda();
+    }
+
+    /* ---------- copia / incolla (per usare il quiz su un altro telefono) ---------- */
+    const codifica = () => btoa(unescape(encodeURIComponent(JSON.stringify(d.domande))));
+    function copia() {
+      if (!d.domande.length) { alert('Il quiz è ancora vuoto.'); return; }
+      const c = codifica();
+      (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => alert('Codice copiato! Incollalo con "Incolla un quiz" sull\'altro telefono.'))
+        .catch(() => { importa(c, true); });
+    }
+    function importa(testo, soloMostra) {
+      const area = el('textarea', { class: 'estr-campo', rows: '5', placeholder: 'Incolla qui il codice del quiz', style: 'width:100%;box-sizing:border-box' }); if (typeof testo === 'string') area.value = testo;
+      const err = el('p', { class: 'gioco-info', testo: soloMostra ? 'Copia il codice qui sotto (tieni premuto → Seleziona tutto → Copia).' : 'Attenzione: il quiz importato sostituisce quello di adesso.' });
+      vista(err, area, el('div', { class: 'estr-bottoni' }, soloMostra ? null : btn('Importa', () => {
+        try { const arr = JSON.parse(decodeURIComponent(escape(atob(area.value.trim())))); const buone = arr.filter(valida); if (!buone.length) throw 0; d.domande = buone.map(x => ({ q: x.q.trim(), o: x.o.map(o => o.trim()), c: x.o.length > 1 ? Math.min(Math.max(0, x.c | 0), x.o.length - 1) : 0 })); salva(); home(); }
+        catch (e) { err.textContent = 'Codice non valido: controlla di averlo copiato tutto.'; }
+      }), btn('← Indietro', home, 'bottone secondario')));
+    }
+
+    home();
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -3102,5 +3215,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui } };
 })();

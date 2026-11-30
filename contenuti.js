@@ -86,6 +86,11 @@
                        Si completano le righe (i gatti fanno "Miao!"), la velocità aumenta ogni 10 righe. Comandi: tasti freccia/spazio, bottoni
                        sotto, oppure sul campo: trascina per spostare, tocca per girare, scatta in giù per far cadere. Il record resta sul telefono.
                        Facoltativo: suggerimento: "testo sopra il gioco"
+   gioco: "quizlui"  → Quiz su di lui: nella casella c'è una piccola piattaforma. LUI scrive le domande sui propri gusti con le risposte giuste
+                       ("Modifica il quiz": a scelta con 2-4 risposte e il pallino sulla giusta, oppure a risposta libera con una sola risposta);
+                       poi TU fai il quiz ("Fai il quiz", domande mescolate) e vedi quanti ne ricordi. Tutto resta sul telefono; "Copia il quiz" /
+                       "Incolla un quiz" portano il quiz su un altro telefono. Facoltativi: intro: "testo", suggerimenti: ["domande suggerite..."],
+                       verdetti: [[100,"..."],[70,"..."],[40,"..."],[0,"..."]] (percentuale minima → frase)
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -1090,7 +1095,7 @@ const GIORNI = [
     // Foto: media/fratelli/ospite-1.jpg ... ospite-10.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
     fratelli: [ { nome: "Max" }, { nome: "Ace" }, { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
   { giorno: 10, titolo: "", tipo: "gioco", gioco: "gattini" },
-  { giorno: 11, titolo: "" },
+  { giorno: 11, titolo: "", tipo: "gioco", gioco: "quizlui" },
   { giorno: 12, titolo: "" },
   { giorno: 13, titolo: "" },
   { giorno: 14, titolo: "" },
