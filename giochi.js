@@ -4697,7 +4697,7 @@ const AV = (() => {
   // Una foto (di Max) trasformata in lettere, punti o nella parola MAX; si può cambiare foto e salvare come sfondo dell'iPhone (1170 x 2532).
   function ritratto(cfg) {
     const CH = 'calendario-avvento:ritratto:' + (cfg.id || 'ritratto');
-    const PAROLA = String(cfg.parola || 'MAX').toUpperCase().replace(/\s+/g, '') || 'MAX';
+    const NOME = String(cfg.nome || 'Max'), PAROLA = String(cfg.parola || NOME).toUpperCase().replace(/\s+/g, '') || 'MAX';
     const RAMPA = ' .:-=+*#%@', FONT = '"SF Mono", Menlo, Consolas, "Courier New", monospace';
     const COLORI = { oro: ['Oro', '#e8c067'], verde: ['Verde', '#6dff9b'], bianco: ['Bianco', '#f4f1e6'], vero: ['Colori veri', null] };
     const STILI = { lettere: 'Lettere', parola: PAROLA, punti: 'Punti' };
@@ -4827,7 +4827,7 @@ const AV = (() => {
       const g = x.createLinearGradient(0, 0, 0, SH * .24); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, SW, SH * .24);   // l'orologio si legge meglio
       c.toBlob(async blob => {
         if (!blob) return;
-        const file = new File([blob], 'max-sfondo.png', { type: 'image/png' });
+        const file = new File([blob], `${NOME.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-sfondo.png`, { type: 'image/png' });
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sfondo' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
         uscita.replaceChildren(el('img', { src: URL.createObjectURL(blob), alt: 'Sfondo', style: 'max-width:60%;border-radius:10px;border:2px solid var(--oro)' }),
           el('p', { class: 'gioco-info', testo: 'Tieni premuto sull\'immagine e scegli «Aggiungi a Foto», poi imposta come sfondo.' }));
@@ -4842,19 +4842,19 @@ const AV = (() => {
     function ridisegnaComandi() {
       const inv = el('label', { class: 'rit-riga rit-inv' }, el('input', { type: 'checkbox' }), el('span', { class: 'mp-lbl', testo: 'Inverti chiari e scuri' })); inv.querySelector('input').checked = o.inverti;
       inv.querySelector('input').addEventListener('change', e => { o.inverti = e.target.checked; salva(); disegna(); });
-      const mostra = el('label', { class: 'rit-riga rit-inv' }, el('input', { type: 'checkbox' }), el('span', { class: 'mp-lbl', testo: 'Mostra Max' })); mostra.querySelector('input').checked = o.max;
+      const mostra = el('label', { class: 'rit-riga rit-inv' }, el('input', { type: 'checkbox' }), el('span', { class: 'mp-lbl', testo: `Mostra ${NOME}` })); mostra.querySelector('input').checked = o.max;
       mostra.querySelector('input').addEventListener('change', e => { o.max = e.target.checked; salva(); disegna(); });
       const rimescola = el('button', { class: 'bottone secondario', type: 'button', testo: '🎲 Cambia disposizione' }); rimescola.addEventListener('click', () => { o.seme = Math.floor(Math.random() * 1e6) + 1; salva(); disegna(); });
-      comandi.replaceChildren(segm('Stile', STILI, o.stile, v => { o.stile = v; }), segm('Colore', COLORI, o.colore, v => { o.colore = v; }),
+      comandi.replaceChildren(...[segm('Stile', STILI, o.stile, v => { o.stile = v; }), segm('Colore', COLORI, o.colore, v => { o.colore = v; }),
         segm('Sfondo', { no: 'Liscio', cs: '♥ ★ Cuori e stelle' }, o.deco, v => { o.deco = v; }), o.deco === 'cs' ? el('div', { style: 'text-align:center' }, rimescola) : null,
-        cursore('Dettaglio', 30, 120, o.dett, v => { o.dett = v; }), cursore('Luce', -50, 50, o.luce, v => { o.luce = v; }), inv, mostra);
+        cursore('Dettaglio', 30, 120, o.dett, v => { o.dett = v; }), cursore('Luce', -50, 50, o.luce, v => { o.luce = v; }), inv, mostra].filter(Boolean));
     }
     const file = el('input', { type: 'file', accept: 'image/*', hidden: '' });
     file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; o.fx = .5; o.fy = .5; carica(URL.createObjectURL(f), false); uscita.replaceChildren(); });
     const azioni = el('div', { class: 'cs-riga-az', style: 'justify-content:center' },
       el('button', { class: 'bottone', type: 'button', testo: '📱 Salva come sfondo', onclick: salvaSfondo }),
       el('button', { class: 'bottone secondario', type: 'button', testo: '📷 Usa un\'altra foto', onclick: () => file.click() }),
-      el('button', { class: 'bottone secondario', type: 'button', testo: '🐱 Rimetti Max', onclick: () => { o.fx = .5; o.fy = .5; carica(cfg.foto || 'media/max.png', true); uscita.replaceChildren(); } }));
+      el('button', { class: 'bottone secondario', type: 'button', testo: `🐾 Rimetti ${NOME}`, onclick: () => { o.fx = .5; o.fy = .5; carica(cfg.foto || 'media/max.png', true); uscita.replaceChildren(); } }));
 
     // tocco / trascinamento sulla foto = sceglie il centro dell'inquadratura dello sfondo
     let giu = false;

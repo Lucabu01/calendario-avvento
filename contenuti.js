@@ -109,7 +109,7 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        salvata) o rimettere Max. Il riquadro tratteggiato sulla foto è la parte che finisce nello SFONDO dell'iPhone (1170 x 2532, con
                        la parte alta più scura per leggere l'orologio): si sposta toccando la foto, poi "Salva come sfondo" (foglio di condivisione di iOS).
                        Sfondo "Cuori e stelle": cuori e stelle fatti di caratteri, grandi e piccoli, sparsi dietro a Max (tasto «Cambia disposizione» per rimescolarli; si può anche togliere Max e
-                       tenere solo cuori e stelle). Facoltativo: deco: "cs" (parte già con i cuori e le stelle), foto: "media/max.png", sfondo: "adatta" (lo sfondo usa tutto il ritratto, per i ritagli senza sfondo; senza, usa un'inquadratura verticale), inverti: true, dett: 85, parola: "MAX" (le lettere ripetute nello stile «parola»), suggerimento: "testo sopra la foto"
+                       tenere solo cuori e stelle). Facoltativo: id (per tenere separate le impostazioni se il gioco compare in due caselle), nome: "Max" (chi è nella foto: appare nei tasti), deco: "cs" (parte già con i cuori e le stelle), foto: "media/max.png", sfondo: "adatta" (lo sfondo usa tutto il ritratto, per i ritagli senza sfondo; senza, usa un'inquadratura verticale), inverti: true, dett: 85, parola: "MAX" (le lettere ripetute nello stile «parola»), suggerimento: "testo sopra la foto"
    gioco: "mealprep"  → MEAL PREP. Per chi lavora spesso fuori casa e vuole risparmiare. Scheda "Settimana": si scelgono giorni e pasti da preparare (pranzi, cene) e
                        "Genera la mia settimana" propone i piatti, scegliendo tra 29 ricette adatte a essere preparate in anticipo, in modo che la settimana
                        sia equilibrata e che ogni pasto sia ancora buono il giorno in cui lo si mangia (altrimenti segna "da congelare"). Ogni pasto si può
@@ -1182,7 +1182,7 @@ const GIORNI = [
   { giorno: 18, titolo: "", tipo: "gioco", gioco: "cucina" },
   { giorno: 19, titolo: "", tipo: "gioco", gioco: "mealprep" },
   { giorno: 20, titolo: "", tipo: "gioco", gioco: "ritratto", foto: "media/max.png", sfondo: "adatta", inverti: true, dett: 85, parola: "MAX" },
-  { giorno: 21, titolo: "" },
+  { giorno: 21, titolo: "", tipo: "gioco", gioco: "ritratto", id: "ace", nome: "Ace", foto: "media/ace.png", sfondo: "adatta", inverti: false, dett: 110, parola: "ACE" },
   { giorno: 22, titolo: "" },
   { giorno: 23, titolo: "" },
   { giorno: 24, titolo: "" },
