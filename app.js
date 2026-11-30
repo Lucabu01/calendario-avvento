@@ -227,12 +227,42 @@
     $('scheda-chiudi').focus({ preventScroll: true });
   }
   function chiudiScheda() {
+    schermoSchedaEsci();
     AV.pulisci();
     scheda.hidden = true;
     corpo.replaceChildren();
     document.body.classList.remove('scheda-aperta');
     aggiorna();
   }
+  /* ---------- Schermo intero (della scheda e dell'app) ----------
+     Dove il telefono/computer lo permette si usa lo schermo intero vero; su iPhone (Safari non lo offre per le pagine) si usa
+     una versione "a tutto campo": la scheda copre tutto lo schermo e il calendario nasconde titolo e scritte inutili. */
+  const FS = {
+    vero: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+    el: () => document.fullscreenElement || document.webkitFullscreenElement || null,
+    entra: e => { const f = e.requestFullscreen || e.webkitRequestFullscreen; return f ? f.call(e) : Promise.reject(); },
+    esci: () => { const f = document.exitFullscreen || document.webkitExitFullscreen; return f ? f.call(document) : Promise.resolve(); }
+  };
+  const bScheda = $('scheda-intero'), bApp = $('app-intero');
+  function segna() {
+    const s = scheda.classList.contains('piena'), a = document.body.classList.contains('app-piena');
+    bScheda.setAttribute('aria-pressed', String(s)); bScheda.textContent = s ? '⤡' : '⛶'; bScheda.title = s ? 'Esci dallo schermo intero' : 'Schermo intero';
+    bApp.setAttribute('aria-pressed', String(a)); bApp.textContent = a ? '⤡' : '⛶'; bApp.title = a ? 'Esci dallo schermo intero' : 'Schermo intero';
+  }
+  function alterna(elemento, bersaglio, classe) {
+    const attivo = bersaglio.classList.contains(classe);
+    bersaglio.classList.toggle(classe, !attivo);
+    if (!attivo && FS.vero) FS.entra(elemento).catch(() => { /* resta la versione a tutto campo */ });
+    else if (attivo && FS.el()) FS.esci().catch(() => {});
+    segna();
+  }
+  function schermoSchedaEsci() { if (scheda.classList.contains('piena')) { scheda.classList.remove('piena'); if (FS.el() === scheda) FS.esci().catch(() => {}); segna(); } }
+  bScheda.addEventListener('click', () => alterna(scheda, scheda, 'piena'));
+  bApp.addEventListener('click', () => alterna(document.documentElement, document.body, 'app-piena'));
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => {   // uscita con Esc o gesto di sistema
+    if (!FS.el()) { scheda.classList.remove('piena'); document.body.classList.remove('app-piena'); segna(); }
+  });
+
   $('scheda-chiudi').addEventListener('click', chiudiScheda);
   scheda.querySelector('[data-chiudi]').addEventListener('click', chiudiScheda);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scheda.hidden) chiudiScheda(); });

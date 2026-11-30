@@ -24,6 +24,8 @@
 <body>
   <canvas id="neve" aria-hidden="true"></canvas>
 
+  <button type="button" id="app-intero" class="app-intero" aria-pressed="false" aria-label="Schermo intero del calendario" title="Schermo intero">⛶</button>
+
   <main id="app">
     <header class="testata">
       <p class="sopra">✨ 1 – 24 dicembre ✨</p>
@@ -60,6 +62,7 @@
   <div id="scheda" class="scheda" hidden>
     <div class="scheda-sfondo" data-chiudi></div>
     <section class="scheda-pannello" role="dialog" aria-modal="true" aria-labelledby="scheda-titolo">
+      <button type="button" class="scheda-intero" id="scheda-intero" aria-pressed="false" aria-label="Schermo intero" title="Schermo intero">⛶</button>
       <button type="button" class="scheda-chiudi" id="scheda-chiudi" aria-label="Chiudi">✕</button>
       <p class="scheda-data" id="scheda-data"></p>
       <h2 class="scheda-titolo" id="scheda-titolo"></h2>

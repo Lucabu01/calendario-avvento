@@ -226,7 +226,7 @@ h1 {
   background: rgba(0, 0, 0, .08); color: #3a2a1a; font-size: 1.1rem; cursor: pointer;
 }
 .scheda-data { margin: 0; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--rosso); }
-.scheda-titolo { margin: 4px 40px 14px 0; font-family: var(--font-titolo); font-size: 1.6rem; line-height: 1.15; color: var(--rosso-scuro); }
+.scheda-titolo { margin: 4px 90px 14px 0; font-family: var(--font-titolo); font-size: 1.6rem; line-height: 1.15; color: var(--rosso-scuro); }
 .scheda-corpo > * + * { margin-top: 18px; }
 
 /* ----- Blocchi di contenuto ----- */
@@ -551,3 +551,18 @@ div.media svg { display: block; width: 100%; height: auto; }
 .gat-comandi { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 .gat-b { width: 52px; height: 52px; border-radius: 14px; border: 2px solid var(--oro-scuro); background: linear-gradient(var(--rosso), var(--rosso-scuro)); color: var(--crema); font-size: 1.3rem; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 .gat-b:active { transform: translateY(2px); }
+
+/* ----- Schermo intero ----- */
+.scheda-intero {
+  position: absolute; top: 12px; right: 58px; width: 38px; height: 38px; border-radius: 50%; border: 0;
+  background: rgba(0, 0, 0, .08); color: #3a2a1a; font-size: 1.15rem; cursor: pointer;
+}
+.scheda.piena { align-items: stretch; }
+.scheda.piena .scheda-sfondo { display: none; }
+.scheda.piena .scheda-pannello { max-width: none; width: 100%; height: 100%; max-height: 100vh; max-height: 100dvh; border-radius: 0; padding-top: calc(env(safe-area-inset-top) + 22px); animation: none; }
+.scheda.piena .scheda-chiudi, .scheda.piena .scheda-intero { top: calc(env(safe-area-inset-top) + 12px); }
+.app-intero {
+  position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; z-index: 5; width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid rgba(232, 192, 103, .6); background: rgba(14, 42, 36, .6); color: var(--oro); font-size: 1.1rem; cursor: pointer;
+}
+body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { display: none; }
