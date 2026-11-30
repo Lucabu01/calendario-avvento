@@ -91,6 +91,13 @@
                        poi TU fai il quiz ("Fai il quiz", domande mescolate) e vedi quanti ne ricordi. Tutto resta sul telefono; "Copia il quiz" /
                        "Incolla un quiz" portano il quiz su un altro telefono. Facoltativi: intro: "testo", suggerimenti: ["domande suggerite..."],
                        verdetti: [[100,"..."],[70,"..."],[40,"..."],[0,"..."]] (percentuale minima → frase)
+   gioco: "lettera"  → una LETTERA da aprire: busta con sigillo (che batte) → si tocca → la patta si apre, la lettera esce e il testo compare riga
+                       per riga, scritto in un carattere da lettering (i corsivi calligrafici di iPhone/Mac: Snell Roundhand e Bradley Hand).
+                       { destinatario: "Amore mio,", testo: "primo paragrafo
+
+secondo paragrafo (una riga vuota = nuovo paragrafo)",
+                         firma: "Luca" }  Facoltativi: sigillo: "❤️" (emoji sul sigillo), invito: "Tocca il sigillo…". Finché il testo è vuoto
+                       dice "ancora da scrivere". Si può richiudere la busta e riaprirla.
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -1096,7 +1103,11 @@ const GIORNI = [
     fratelli: [ { nome: "Max" }, { nome: "Ace" }, { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
   { giorno: 10, titolo: "", tipo: "gioco", gioco: "gattini" },
   { giorno: 11, titolo: "", tipo: "gioco", gioco: "quizlui" },
-  { giorno: 12, titolo: "" },
+  { giorno: 12, titolo: "", tipo: "gioco", gioco: "lettera", sigillo: "❤️",
+    destinatario: "",     // es. "Amore mio,"
+    testo: "",            // la lettera: una riga vuota tra un paragrafo e l'altro
+    firma: ""             // es. "Tuo Luca"
+  },
   { giorno: 13, titolo: "" },
   { giorno: 14, titolo: "" },
   { giorno: 15, titolo: "" },

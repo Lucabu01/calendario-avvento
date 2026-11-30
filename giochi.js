@@ -2981,6 +2981,50 @@ const AV = (() => {
     return radice;
   }
 
+  /* ------------------------------------------------------------ LETTERA (busta animata) */
+  // Una busta con il sigillo: si tocca, la patta si apre, la lettera esce e si legge riga per riga, scritta in un carattere da
+  // "lettering" (corsivi calligrafici dell'iPhone/Mac). Il testo si scrive in contenuti.js (vedi la guida in cima a quel file).
+  function lettera(cfg) {
+    const paragrafi = String(cfg.testo || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+    const scena = el('div', { class: 'let-scena' });
+    const sigillo = el('button', { class: 'let-sigillo', type: 'button', 'aria-label': 'Apri la lettera', testo: cfg.sigillo || '❤️' });
+    const carta = el('div', { class: 'let-carta' }, el('div', { class: 'let-carta-righe' }));
+    const busta = el('div', { class: 'let-busta' }, el('div', { class: 'let-dietro' }), carta, el('div', { class: 'let-davanti' }), el('div', { class: 'let-patta' }), sigillo);
+    const invito = el('p', { class: 'gioco-info', testo: cfg.invito || 'Tocca il sigillo per aprire ✉️' });
+    const foglio = el('article', { class: 'let-foglio' }); foglio.hidden = true;
+    const timer = [];
+    inPulizia(() => timer.forEach(clearTimeout));
+
+    function riempi() {
+      const righe = [];
+      if (cfg.destinatario) righe.push(el('p', { class: 'let-dest let-riga', testo: cfg.destinatario }));
+      if (paragrafi.length) paragrafi.forEach(p => righe.push(el('p', { class: 'let-corpo let-riga', testo: p })));
+      else righe.push(el('p', { class: 'let-corpo let-riga let-vuota', testo: 'La lettera è ancora da scrivere… ✍️' }));
+      if (cfg.firma) righe.push(el('p', { class: 'let-firma let-riga', testo: cfg.firma }));
+      righe.forEach((r, i) => r.style.animationDelay = (riduciMovimento ? 0 : .5 + i * .55) + 's');
+      const chiudi = el('button', { class: 'bottone secondario', type: 'button', testo: '✉️ Richiudi la busta' });
+      chiudi.addEventListener('click', richiudi);
+      foglio.replaceChildren(el('div', { class: 'let-fregio', testo: '❦' }), ...righe, el('div', { style: 'text-align:center;margin-top:18px' }, chiudi));
+    }
+    function apri() {
+      if (scena.classList.contains('apri')) return;
+      scena.classList.add('apri'); sigillo.disabled = true; invito.textContent = '';
+      riempi();
+      timer.push(setTimeout(() => {
+        busta.hidden = true; foglio.hidden = false; scena.classList.add('letta');
+        foglio.scrollIntoView({ block: 'nearest', behavior: riduciMovimento ? 'auto' : 'smooth' });
+      }, riduciMovimento ? 50 : 1900));
+    }
+    function richiudi() {
+      foglio.hidden = true; busta.hidden = false; scena.classList.remove('apri', 'letta'); sigillo.disabled = false; invito.textContent = cfg.invito || 'Tocca il sigillo per aprire ✉️';
+      busta.scrollIntoView({ block: 'nearest' });
+    }
+    sigillo.addEventListener('click', apri);
+    busta.addEventListener('click', apri);
+    scena.append(busta, foglio);
+    return el('div', { class: 'let' }, invito, scena);
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -3215,5 +3259,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera } };
 })();
