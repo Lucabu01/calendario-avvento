@@ -196,7 +196,8 @@ const IMPOSTAZIONI = {
   // Aggiungi anche utente: "una-email-qualunque@esempio.it", password: "una-password-lunga" per l'ACCESSO AUTOMATICO: lui non vede nessun accesso, l'app
   // entra da sola con quell'account (lo crea al primo avvio). La password sta nel codice del sito: va bene perché i dati non sono sensibili.
   // (con null il bottone ☁️ non compare e l'app salva solo sul telefono)
-  firebase: null,
+  firebase: { apiKey: "AIzaSyABWAJFrN9blCgC2YkjosJMtWYJTB4iM94", authDomain: "avvento-babi.firebaseapp.com", projectId: "avvento-babi",
+              appId: "1:160037025601:web:f5a278d958d4fc2d3193c0", spazio: "avvento-2026" },   // versione SENZA ACCESSO (vedi strumenti/FIREBASE-LEGGIMI.md)
   sbloccaTutto: true,                // PROVA: true = tutte le caselle aperte subito. METTI false PRIMA DI REGALARLO!
   messaggioFinale: ""  // compare dopo che apri l'ultima casella
 };
