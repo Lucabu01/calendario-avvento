@@ -241,168 +241,15 @@ const INTRO = {
 // Per riempirne una aggiungi tipo e campi, ad esempio:
 //   { giorno: 5, titolo: "Il titolo", tipo: "messaggio", testo: "Il tuo messaggio" },
 const GIORNI = [
-  { giorno: 1, titolo: "", tipo: "gioco", gioco: "cuori", vite: 3, obiettivo: 20 },
-  { giorno: 2, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180, faccia: "" },
-  { giorno: 3, titolo: "", tipo: "gioco", gioco: "albero" },
-  { giorno: 4, titolo: "", tipo: "gioco", gioco: "camino" },
-  { giorno: 5, titolo: "", tipo: "gioco", gioco: "buoni2048" },
-  { giorno: 6, titolo: "", tipo: "gioco", gioco: "estrazione", invito: "Ci annoiamo? Tira a sorte!", voci: [
-    // BOZZA delle pagine "Come si fa": ricette e passaggi scritti da Claude, da rileggere e correggere (quantità, tempi, gusti).
-    // pagina: { tempo, per, ingredienti: [[disegnetto, "testo"], ...], passi: [[disegnetto, "testo"], ...], consiglio }
-    { icona: "🏠", testo: "Casetta di pan di zenzero", pagina: {
-      tempo: "circa 3 ore (+ 1 ora di riposo)", per: "1 casetta", titoloIngredienti: "Ti serve",
-      ingredienti: [["farina", "500 g di farina 00"], ["burro", "150 g di burro morbido"], ["zucchero", "150 g di zucchero di canna"], ["miele", "100 g di miele"], ["uovo", "1 uovo"], ["zenzero", "2 cucchiaini di zenzero in polvere"], ["cannella", "1 cucchiaino di cannella in polvere"], ["chiodi", "½ cucchiaino di chiodi di garofano in polvere"], ["cucchiaino", "1 cucchiaino di bicarbonato e un pizzico di sale"], ["cartoncino", "cartoncino per fare i cartamodelli"], ["uovo", "Per la ghiaccia: 1 albume (meglio pastorizzato)"], ["zucchero", "Per la ghiaccia: 250 g di zucchero a velo"], ["limone", "Per la ghiaccia: qualche goccia di limone"], ["caramelle", "caramelle, gocce di cioccolato, codette"]],
-      passi: [
-        ["ciotola", "Lavora il burro morbido con lo zucchero e il miele, poi aggiungi l'uovo."],
-        ["ciotola", "Unisci la farina con le spezie, il bicarbonato e il sale. Impasta fino a un panetto liscio."],
-        ["frigo", "Avvolgi il panetto nella pellicola e lascialo riposare in frigo almeno 1 ora."],
-        ["pezzi", "Disegna i cartamodelli su cartoncino: 2 pareti lunghe 16×9 cm, 2 pareti corte 12×9 cm con una punta a triangolo alta 5 cm sopra, e 2 falde del tetto 17×9 cm."],
-        ["mattarello", "Stendi l'impasto a 5 mm di spessore, appoggia i cartamodelli e ritaglia i pezzi con un coltellino."],
-        ["forno", "Cuoci a 180 °C per 10–15 minuti (i pezzi grandi ci mettono di più), finché i bordi sono dorati. Lascia raffreddare del tutto: da caldi i pezzi si deformano."],
-        ["sac", "Prepara la ghiaccia: monta l'albume con lo zucchero a velo e il limone fino a una crema densa e mettila in un sac à poche (o in un sacchetto con la punta tagliata)."],
-        ["casetta", "Incolla le pareti una alla volta con la ghiaccia e aspetta 15 minuti prima di mettere il tetto."],
-        ["caramelle", "Decora come vuoi con caramelle, codette e un po' di ghiaccia come neve."]],
-      consiglio: "La ghiaccia è la colla: più è densa e meglio tiene. Se la casetta pencola, sostieni le pareti con delle lattine finché asciuga." } },
-    { icona: "🍪", testo: "Biscotti di Natale da decorare", pagina: {
-      tempo: "circa 1 ora e mezza", per: "circa 25 biscotti",
-      ingredienti: [["farina", "300 g di farina 00"], ["burro", "150 g di burro freddo"], ["zucchero", "100 g di zucchero a velo"], ["uovo", "1 uovo"], ["limone", "scorza di mezzo limone"], ["cucchiaino", "1 pizzico di sale"], ["zucchero", "Per la glassa: 200 g di zucchero a velo"], ["colore", "Per la glassa: 2–3 cucchiai di acqua o succo di limone e coloranti alimentari"], ["codette", "codette e granelli colorati"]],
-      passi: [
-        ["ciotola", "Lavora la farina con il burro a pezzetti e il sale con la punta delle dita, fino a ottenere delle briciole."],
-        ["uovo", "Aggiungi lo zucchero a velo, l'uovo e la scorza di limone e impasta in fretta: la frolla non va lavorata troppo."],
-        ["frigo", "Avvolgi nella pellicola e lascia riposare in frigo per 30 minuti."],
-        ["mattarello", "Stendi la frolla a 4–5 mm di spessore."],
-        ["formine", "Taglia con le formine: stelle, alberi, omini di pan di zenzero."],
-        ["forno", "Cuoci a 180 °C per 10–12 minuti, finché i bordi sono dorati. Lascia raffreddare su una griglia."],
-        ["sac", "Prepara la glassa: mescola lo zucchero a velo con l'acqua o il limone fino a una crema densa. Dividila in ciotoline e colorala."],
-        ["biscotto", "Decora con la glassa e le codette, poi aspetta 1 ora che asciughi."]],
-      consiglio: "Se la frolla si ammorbidisce mentre lavori, rimettila 10 minuti in frigo." } },
-    { icona: "🍷", testo: "Vin brulé o punch analcolico", pagina: {
-      tempo: "circa 20 minuti", per: "4 persone",
-      ingredienti: [["vino", "1 bottiglia (750 ml) di vino rosso corposo"], ["zucchero", "3 cucchiai di zucchero o di miele"], ["arancia", "1 arancia: scorza a strisce e qualche fetta"], ["cannella", "1 stecca di cannella"], ["chiodi", "3–4 chiodi di garofano"], ["anice", "1 anice stellato"], ["succo", "Versione analcolica: 750 ml di succo d'uva rossa o di melograno al posto del vino"]],
-      passi: [
-        ["pentola", "Versa il vino (o il succo) in una pentola con lo zucchero, la scorza d'arancia e le spezie."],
-        ["pentola", "Scalda a fuoco basso per 10–15 minuti, mescolando ogni tanto. Non deve bollire: l'alcol evapora e le bucce rendono il gusto amaro."],
-        ["versare", "Filtra con un colino e versa nelle tazze."],
-        ["tazza", "Servi caldo con una fettina d'arancia."]],
-      consiglio: "Per il punch analcolico aggiungi il succo di mezzo limone, così non risulta troppo dolce." } },
-    { icona: "🕯️", testo: "Candele da fare in casa", pagina: {
-      tempo: "circa 1 ora (+ 1 giorno di riposo)", per: "1 candela in barattolo da 200 ml", titoloIngredienti: "Materiali",
-      ingredienti: [["cera", "circa 180 g di cera di soia in scaglie"], ["pentola", "una pentola e una brocca di metallo (o un barattolo vuoto) per il bagnomaria"], ["stoppino", "1 stoppino con base metallica"], ["barattolo", "1 barattolo di vetro resistente al calore"], ["profumo", "10–15 g di olio profumato per candele (facoltativo)"], ["colore", "colorante per candele (facoltativo)"], ["termometro", "termometro da cucina (facoltativo)"], ["pennarello", "2 matite o stuzzicadenti per tenere dritto lo stoppino"]],
-      passi: [
-        ["barattolo", "Fissa lo stoppino sul fondo del barattolo con una goccia di colla a caldo o un pezzetto di biadesivo. Tienilo dritto appoggiando due matite sul bordo."],
-        ["pentola", "Sciogli la cera a bagnomaria (la brocca dentro la pentola con acqua calda), mai sul fuoco diretto, mescolando finché è tutta liquida e arriva a circa 80–85 °C."],
-        ["profumo", "Togli dal fuoco, aggiungi subito profumo e colore e mescola per 2 minuti. Poi lascia scendere la temperatura a circa 55–60 °C."],
-        ["versare", "Versa piano nel barattolo, lasciando 1 cm dal bordo e tenendo dritto lo stoppino."],
-        ["orologio", "Lascia solidificare 24 ore senza spostarla. Poi taglia lo stoppino a circa 5 mm."],
-        ["candela", "Aspetta almeno 2–3 giorni prima di accenderla (meglio una settimana): brucia meglio e profuma di più."]],
-      consiglio: "La cera calda scotta: non lasciarla mai incustodita, e usa una pentola che non userai più per cucinare." } },
-    { icona: "🎨", testo: "Palline di Natale da dipingere", pagina: {
-      tempo: "circa 1 ora (+ una notte per asciugare)", per: "quante ne volete", titoloIngredienti: "Materiali",
-      ingredienti: [["pallina", "palline di Natale lisce, bianche o trasparenti"], ["tavolozza", "colori acrilici (se le palline sono di vetro, adatti al vetro)"], ["pennello", "pennelli sottili e medi"], ["spugna", "una spugnetta per gli sfondi sfumati"], ["pennarello", "un pennarello oro o argento"], ["nastro", "nastro per appenderle"]],
-      passi: [
-        ["spugna", "Sgrassa la pallina con un panno e un po' d'alcol, così il colore tiene."],
-        ["tavolozza", "Dipingi lo sfondo: stendi il colore con la spugnetta, oppure versane un po' dentro la pallina e ruotala per sfumarlo."],
-        ["orologio", "Aspetta 30 minuti che asciughi."],
-        ["pennello", "Con il pennello sottile disegna fiocchi di neve, stelle, pupazzi o i vostri nomi."],
-        ["pennarello", "Aggiungi i dettagli con il pennarello oro."],
-        ["decorata", "Lascia asciugare una notte, poi attacca il nastro e appendila."]],
-      consiglio: "Scrivi la data sul retro: negli anni diventerà un ricordo da ritrovare ogni Natale." } },
-    { icona: "💌", testo: "Biglietti di auguri fatti a mano", pagina: {
-      tempo: "circa 30 minuti", per: "1 biglietto a testa", titoloIngredienti: "Materiali",
-      ingredienti: [["cartoncino", "1 cartoncino da piegare a metà (un A4 va bene)"], ["carta", "ritagli di carta colorata"], ["forbici", "forbici"], ["colla", "colla stick"], ["pennarello", "pennarelli"], ["penna", "una penna bella per il messaggio"], ["busta", "una busta"]],
-      passi: [
-        ["cartoncino", "Piega il cartoncino a metà e passa l'unghia sulla piega per renderla netta."],
-        ["forbici", "Ritaglia dalla carta colorata un albero, una stella o quello che ti viene in mente."],
-        ["colla", "Incolla le forme sulla copertina."],
-        ["pennarello", "Aggiungi i dettagli con i pennarelli: neve, lucine, una scritta."],
-        ["penna", "Apri il biglietto e scrivi dentro il messaggio."],
-        ["busta", "Firma, chiudi nella busta e scrivi il nome fuori."]],
-      consiglio: "Fatevi i biglietti di nascosto e scambiateli solo alla fine." } },
-    { icona: "✂️", testo: "Collage di cartoncini tagliati", nota: "forme irregolari di carta colorata, sovrapposte", pagina: {
-      tempo: "circa 1 ora", per: "in due", titoloIngredienti: "Materiali",
-      ingredienti: [["carta", "cartoncini di 5–8 colori"], ["cartoncino", "un foglio grande e scuro come base (A3 o A4)"], ["forbici", "forbici"], ["colla", "colla stick o vinilica"], ["penna", "una matita, solo per segnare dove mettere i pezzi"]],
-      passi: [
-        ["stella", "Scegliete il soggetto: un paesaggio invernale, un albero, una notte stellata, i vostri due profili."],
-        ["forbici", "Ritagliate a mano libera forme irregolari, senza righello e senza disegnare prima: si taglia direttamente nel colore."],
-        ["collage", "Provate a sovrapporle sul foglio senza incollare, dallo sfondo al primo piano, finché vi piace."],
-        ["colla", "Incollate partendo dal fondo."],
-        ["stella", "Aggiungete i dettagli piccoli (stelle, puntini, neve) con i ritagli avanzati."],
-        ["collage", "Firmate il collage e appendetelo."]],
-      consiglio: "Uno scarto non si butta: i ritagli avanzati diventano nuove forme." } },
-    { icona: "✨", testo: "Passeggiata a vedere le luminarie" },
-    { icona: "🧩", testo: "Puzzle guardando un film" },
-    { icona: "🎲", testo: "Gioco da tavolo o carte" },
-    { icona: "🎶", testo: "Playlist di Natale fatta in due", nota: "una canzone a testa, a turno" },
-    { icona: "📸", testo: "Fotografie finte da cartolina" },
-    // --- altre idee da fare con le mani (bozza delle pagine: da rileggere) ---
-    { icona: "🏺", testo: "Piattini per gli anelli e portacandele in argilla", pagina: {
-      tempo: "circa 1 ora (+ 2 giorni di asciugatura)", per: "2–3 pezzi", titoloIngredienti: "Materiali",
-      ingredienti: [["argilla", "200 g di argilla che asciuga all'aria (bianca o terracotta)"], ["mattarello", "un mattarello"], ["ciotola", "una ciotolina da usare come forma e una tazzina per tagliare i cerchi"], ["versare", "un po' d'acqua per lisciare"], ["cartavetrata", "carta vetrata fine"], ["tavolozza", "colori acrilici"], ["pennello", "un pennello"], ["candela", "una candelina (meglio a LED) per il portacandele"]],
-      passi: [
-        ["argilla", "Lavora un pezzo di argilla tra le mani finché è morbido."],
-        ["mattarello", "Stendilo a 5–6 mm di spessore."],
-        ["ciotola", "Piattino: ricopri la ciotolina con la pellicola (così l'argilla non si attacca), ritaglia un cerchio con la tazzina e adagialo dentro per dargli la forma incavata. Portacandele: modella una pallina, schiacciala e premi al centro la candelina per fare l'incavo."],
-        ["versare", "Liscia i bordi con le dita bagnate d'acqua."],
-        ["orologio", "Lascia asciugare 24–48 ore in un posto asciutto, girando il pezzo dopo 12 ore."],
-        ["cartavetrata", "Carteggia i bordi con la carta vetrata fine."],
-        ["tavolozza", "Dipingi con gli acrilici e aspetta che asciughino."]],
-      consiglio: "Quest'argilla non resiste all'acqua: il piattino è per gli anelli, non per lavarli. Per il portacandele è più sicura una candelina a LED." } },
-    { icona: "🍊", testo: "Zucchero profumato all'arancia o alla cannella", pagina: {
-      tempo: "circa 20 minuti (+ 2 giorni di riposo)", per: "1 barattolo", titoloIngredienti: "Ti serve",
-      ingredienti: [["zucchero", "200 g di zucchero semolato"], ["arancia", "la scorza di 1 arancia non trattata (versione all'arancia)"], ["cannella", "2 cucchiaini di cannella in polvere (versione alla cannella)"], ["grattugia", "una grattugia"], ["barattolo", "1 barattolo di vetro con il tappo"], ["nastro", "nastro e un'etichetta"]],
-      passi: [
-        ["grattugia", "Grattugia la scorza dell'arancia senza prendere la parte bianca, che è amara."],
-        ["ciotola", "Mescola la scorza (o la cannella) con lo zucchero, strofinandola tra le dita."],
-        ["orologio", "Stendi lo zucchero su un foglio e lascialo asciugare 1–2 ore, così non fa muffa."],
-        ["barattolo", "Versalo nel barattolo e chiudi."],
-        ["nastro", "Aggiungi il nastro e scrivi l'etichetta."]],
-      consiglio: "Aspetta 2–3 giorni: il profumo si diffonde in tutto lo zucchero. Ottimo nel tè e sui biscotti." } },
-    { icona: "🌿", testo: "Pot-pourri di bucce d'arancia e chiodi di garofano", pagina: {
-      tempo: "circa 20 minuti (+ 2 ore di forno)", per: "1 ciotola", titoloIngredienti: "Ti serve",
-      ingredienti: [["arancia", "2 arance non trattate (si usano le bucce)"], ["chiodi", "10–15 chiodi di garofano"], ["cannella", "2–3 stecche di cannella"], ["anice", "1 anice stellato"], ["rametto", "rametti di rosmarino o di pino"], ["profumo", "qualche goccia di olio essenziale (facoltativo)"], ["ciotola", "una ciotola o un sacchetto di tela"]],
-      passi: [
-        ["arancia", "Taglia le bucce delle arance a strisce larghe."],
-        ["forno", "Asciugale in forno a 80 °C per circa 2 ore, con lo sportello socchiuso, finché sono dure."],
-        ["ciotola", "Mescola le bucce con i chiodi di garofano, la cannella e l'anice."],
-        ["rametto", "Aggiungi i rametti."],
-        ["profumo", "Se vuoi, versa qualche goccia di olio essenziale."],
-        ["ciotola", "Metti tutto in una ciotola o in un sacchetto e appoggialo dove vuoi il profumo."]],
-      consiglio: "Non è commestibile: tienilo lontano da animali e bambini piccoli. Quando il profumo si spegne, mescola e aggiungi qualche goccia di olio essenziale." } },
-    { icona: "🍦", testo: "Gelato fatto in casa, senza gelatiera", pagina: {
-      tempo: "circa 15 minuti (+ 6 ore di freezer)", per: "4–6 coppette", titoloIngredienti: "Ti serve",
-      ingredienti: [["panna", "500 ml di panna fresca da montare, ben fredda"], ["lattina", "400 g di latte condensato zuccherato"], ["cucchiaino", "1 cucchiaino di estratto di vaniglia"], ["gelato", "il gusto: cacao amaro, frutta frullata, nocciole, biscotti sbriciolati…"], ["frusta", "uno sbattitore o una frusta"], ["contenitore", "un contenitore da freezer"]],
-      passi: [
-        ["frusta", "Monta la panna ben fredda fino a farla diventare soda."],
-        ["lattina", "Mescola il latte condensato con la vaniglia e il gusto che vuoi."],
-        ["ciotola", "Incorpora piano la panna montata con una spatola, dal basso verso l'alto, per non smontarla."],
-        ["contenitore", "Versa nel contenitore e livella."],
-        ["freezer", "Metti in freezer per almeno 6 ore."],
-        ["gelato", "Tiralo fuori 5 minuti prima di servirlo."]],
-      consiglio: "Per la frutta frulla 200 g di frutta e mescolala al latte condensato; per il cioccolato aggiungi 3 cucchiai di cacao amaro." } },
-    { icona: "🌈", testo: "Tie-dye su una maglietta", pagina: {
-      tempo: "circa 1 ora (+ 6–8 ore di posa)", per: "1 maglietta", titoloIngredienti: "Materiali",
-      ingredienti: [["maglietta", "1 maglietta bianca di cotone, lavata"], ["flacone", "un kit per tie-dye con tinture e bottigliette"], ["elastico", "elastici"], ["guanti", "guanti di gomma"], ["sacchetto", "sacchetti di plastica o pellicola"], ["carta", "un telo o dei giornali per proteggere il tavolo"]],
-      passi: [
-        ["versare", "Bagna la maglietta e strizzala bene: deve essere umida, non gocciolante."],
-        ["spirale", "Pizzica il centro e ruota a spirale fino a fare un disco."],
-        ["elastico", "Fermalo con 3–4 elastici, in modo da dividerlo in spicchi."],
-        ["flacone", "Metti i guanti e colora gli spicchi con le tinture, su entrambi i lati."],
-        ["sacchetto", "Avvolgi in un sacchetto e lascia in posa 6–8 ore."],
-        ["versare", "Sciacqua con acqua fredda finché l'acqua esce chiara, poi togli gli elastici."],
-        ["maglietta", "Lava a parte in lavatrice la prima volta e lascia asciugare."]],
-      consiglio: "Scegli colori vicini sulla ruota (blu, viola, rosa) per evitare il marrone fangoso dove si mescolano. Le tinture sporcano: usa vestiti vecchi e proteggi il tavolo. Segui sempre le istruzioni del kit: alcune tinture vogliono prima un bagno di soda." } },
-    { icona: "🌸", testo: "Stampa con la lavanda su una maglietta", nota: "i fiori battuti col martello lasciano forma e colore", pagina: {
-      tempo: "circa 1 ora", per: "1 maglietta", titoloIngredienti: "Materiali",
-      ingredienti: [["maglietta", "1 maglietta o borsa di cotone bianco"], ["lavanda", "lavanda fresca, con fiori e foglie"], ["martello", "un martello (meglio di gomma)"], ["carta", "carta da forno o un panno sottile"], ["nastroadesivo", "nastro di carta"], ["cartoncino", "un cartone da mettere dentro la maglietta"], ["ferro", "un ferro da stiro"], ["cucchiaino", "facoltativo: 1 cucchiaio di allume per un bagno che fissa meglio il colore"]],
-      passi: [
-        ["ferro", "Lava e stira la maglietta (facoltativo: prima fai un bagno di 30 minuti in 1 litro d'acqua con 1 cucchiaio di allume e falla asciugare), poi infila il cartone all'interno."],
-        ["lavanda", "Disponi la lavanda sul tessuto come un disegno: fiori, foglie, cuoricini."],
-        ["carta", "Copri con la carta da forno e fissala con il nastro."],
-        ["martello", "Batti con il martello su tutta la superficie, con colpi decisi, finché il colore passa."],
-        ["lavanda", "Togli la carta e stacca i fiori: resta la loro impronta."],
-        ["ferro", "Fissa il colore stirando il rovescio a temperatura media."]],
-      consiglio: "Il colore resta tenue, è un disegno delicato. I colori vegetali sbiadiscono: lava a mano in acqua fredda e non esporre al sole. Prova prima su un pezzo di stoffa." } }
-  ] },
+  { giorno: 1, titolo: "", tipo: "gioco", gioco: "albero" },
+  { giorno: 2, titolo: "", tipo: "gioco", gioco: "cuori", vite: 3, obiettivo: 20 },
+  { giorno: 3, titolo: "", tipo: "gioco", gioco: "cucina" },
+  { giorno: 4, titolo: "", tipo: "gioco", gioco: "relax", nome: "Max" },
+  { giorno: 5, titolo: "", tipo: "gioco", gioco: "tavolata",
+    // Le 10 palline in ordine di fusione (la prima è la più piccola): Max (gatto) e Ace (cane) mangiano a lato del tavolo, poi gli 8 seduti intorno. Nomi e foto da mettere insieme.
+    // Foto: media/fratelli/ospite-1.jpg ... ospite-10.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
+    fratelli: [ { nome: "Max" }, { nome: "Ace" }, { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
+  { giorno: 6, titolo: "", tipo: "gioco", gioco: "biscotto" },
   { giorno: 7, titolo: "", tipo: "gioco", gioco: "posti", citta: "Pisa", invito: "Dove ceniamo a Pisa?",
     categorie: ["Pizza", "Pesce", "Cucina toscana", "Sushi", "Hamburger", "Vegetariano", "Aperitivo", "Dolce", "Etnico"],
     zone: ["Centro", "Lungarno", "Piazza dei Miracoli", "Stazione", "Fuori città"],
@@ -1060,8 +907,186 @@ const GIORNI = [
         nota: "Cucina senegalese; un cliente cita il maffé (riso con carne); aperto 12:30–22 ogni giorno.",
         link: "https://www.google.com/maps/place/Ristorante+Senegalese+da+Mari/data=!4m2!3m1!1s0x12d591de79673961:0xf65f62f26d09e80f" }
     ] },
-  // Stessa lista della casella 7, ma per Livorno. "id" tiene separati i "provato", i voti e i posti aggiunti dal telefono rispetto a quelli di Pisa.
-  { giorno: 8, titolo: "", tipo: "gioco", gioco: "posti", id: "livorno", citta: "Livorno", invito: "Dove ceniamo a Livorno?",
+  { giorno: 8, titolo: "", tipo: "gioco", gioco: "ritratto", foto: "media/max.png", sfondo: "adatta", inverti: true, dett: 85, parola: "MAX" },
+  { giorno: 9, titolo: "", tipo: "gioco", gioco: "gattini" },
+  { giorno: 10, titolo: "", tipo: "gioco", gioco: "casanuova" },
+  { giorno: 11, titolo: "", tipo: "gioco", gioco: "camino" },
+  { giorno: 12, titolo: "", tipo: "gioco", gioco: "buoni2048" },
+  { giorno: 13, titolo: "", tipo: "gioco", gioco: "quizlui" },
+  { giorno: 14, titolo: "", tipo: "gioco", gioco: "zen" },
+  { giorno: 15, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180, faccia: "" },
+  { giorno: 16, titolo: "", tipo: "gioco", gioco: "estrazione", invito: "Ci annoiamo? Tira a sorte!", voci: [
+    // BOZZA delle pagine "Come si fa": ricette e passaggi scritti da Claude, da rileggere e correggere (quantità, tempi, gusti).
+    // pagina: { tempo, per, ingredienti: [[disegnetto, "testo"], ...], passi: [[disegnetto, "testo"], ...], consiglio }
+    { icona: "🏠", testo: "Casetta di pan di zenzero", pagina: {
+      tempo: "circa 3 ore (+ 1 ora di riposo)", per: "1 casetta", titoloIngredienti: "Ti serve",
+      ingredienti: [["farina", "500 g di farina 00"], ["burro", "150 g di burro morbido"], ["zucchero", "150 g di zucchero di canna"], ["miele", "100 g di miele"], ["uovo", "1 uovo"], ["zenzero", "2 cucchiaini di zenzero in polvere"], ["cannella", "1 cucchiaino di cannella in polvere"], ["chiodi", "½ cucchiaino di chiodi di garofano in polvere"], ["cucchiaino", "1 cucchiaino di bicarbonato e un pizzico di sale"], ["cartoncino", "cartoncino per fare i cartamodelli"], ["uovo", "Per la ghiaccia: 1 albume (meglio pastorizzato)"], ["zucchero", "Per la ghiaccia: 250 g di zucchero a velo"], ["limone", "Per la ghiaccia: qualche goccia di limone"], ["caramelle", "caramelle, gocce di cioccolato, codette"]],
+      passi: [
+        ["ciotola", "Lavora il burro morbido con lo zucchero e il miele, poi aggiungi l'uovo."],
+        ["ciotola", "Unisci la farina con le spezie, il bicarbonato e il sale. Impasta fino a un panetto liscio."],
+        ["frigo", "Avvolgi il panetto nella pellicola e lascialo riposare in frigo almeno 1 ora."],
+        ["pezzi", "Disegna i cartamodelli su cartoncino: 2 pareti lunghe 16×9 cm, 2 pareti corte 12×9 cm con una punta a triangolo alta 5 cm sopra, e 2 falde del tetto 17×9 cm."],
+        ["mattarello", "Stendi l'impasto a 5 mm di spessore, appoggia i cartamodelli e ritaglia i pezzi con un coltellino."],
+        ["forno", "Cuoci a 180 °C per 10–15 minuti (i pezzi grandi ci mettono di più), finché i bordi sono dorati. Lascia raffreddare del tutto: da caldi i pezzi si deformano."],
+        ["sac", "Prepara la ghiaccia: monta l'albume con lo zucchero a velo e il limone fino a una crema densa e mettila in un sac à poche (o in un sacchetto con la punta tagliata)."],
+        ["casetta", "Incolla le pareti una alla volta con la ghiaccia e aspetta 15 minuti prima di mettere il tetto."],
+        ["caramelle", "Decora come vuoi con caramelle, codette e un po' di ghiaccia come neve."]],
+      consiglio: "La ghiaccia è la colla: più è densa e meglio tiene. Se la casetta pencola, sostieni le pareti con delle lattine finché asciuga." } },
+    { icona: "🍪", testo: "Biscotti di Natale da decorare", pagina: {
+      tempo: "circa 1 ora e mezza", per: "circa 25 biscotti",
+      ingredienti: [["farina", "300 g di farina 00"], ["burro", "150 g di burro freddo"], ["zucchero", "100 g di zucchero a velo"], ["uovo", "1 uovo"], ["limone", "scorza di mezzo limone"], ["cucchiaino", "1 pizzico di sale"], ["zucchero", "Per la glassa: 200 g di zucchero a velo"], ["colore", "Per la glassa: 2–3 cucchiai di acqua o succo di limone e coloranti alimentari"], ["codette", "codette e granelli colorati"]],
+      passi: [
+        ["ciotola", "Lavora la farina con il burro a pezzetti e il sale con la punta delle dita, fino a ottenere delle briciole."],
+        ["uovo", "Aggiungi lo zucchero a velo, l'uovo e la scorza di limone e impasta in fretta: la frolla non va lavorata troppo."],
+        ["frigo", "Avvolgi nella pellicola e lascia riposare in frigo per 30 minuti."],
+        ["mattarello", "Stendi la frolla a 4–5 mm di spessore."],
+        ["formine", "Taglia con le formine: stelle, alberi, omini di pan di zenzero."],
+        ["forno", "Cuoci a 180 °C per 10–12 minuti, finché i bordi sono dorati. Lascia raffreddare su una griglia."],
+        ["sac", "Prepara la glassa: mescola lo zucchero a velo con l'acqua o il limone fino a una crema densa. Dividila in ciotoline e colorala."],
+        ["biscotto", "Decora con la glassa e le codette, poi aspetta 1 ora che asciughi."]],
+      consiglio: "Se la frolla si ammorbidisce mentre lavori, rimettila 10 minuti in frigo." } },
+    { icona: "🍷", testo: "Vin brulé o punch analcolico", pagina: {
+      tempo: "circa 20 minuti", per: "4 persone",
+      ingredienti: [["vino", "1 bottiglia (750 ml) di vino rosso corposo"], ["zucchero", "3 cucchiai di zucchero o di miele"], ["arancia", "1 arancia: scorza a strisce e qualche fetta"], ["cannella", "1 stecca di cannella"], ["chiodi", "3–4 chiodi di garofano"], ["anice", "1 anice stellato"], ["succo", "Versione analcolica: 750 ml di succo d'uva rossa o di melograno al posto del vino"]],
+      passi: [
+        ["pentola", "Versa il vino (o il succo) in una pentola con lo zucchero, la scorza d'arancia e le spezie."],
+        ["pentola", "Scalda a fuoco basso per 10–15 minuti, mescolando ogni tanto. Non deve bollire: l'alcol evapora e le bucce rendono il gusto amaro."],
+        ["versare", "Filtra con un colino e versa nelle tazze."],
+        ["tazza", "Servi caldo con una fettina d'arancia."]],
+      consiglio: "Per il punch analcolico aggiungi il succo di mezzo limone, così non risulta troppo dolce." } },
+    { icona: "🕯️", testo: "Candele da fare in casa", pagina: {
+      tempo: "circa 1 ora (+ 1 giorno di riposo)", per: "1 candela in barattolo da 200 ml", titoloIngredienti: "Materiali",
+      ingredienti: [["cera", "circa 180 g di cera di soia in scaglie"], ["pentola", "una pentola e una brocca di metallo (o un barattolo vuoto) per il bagnomaria"], ["stoppino", "1 stoppino con base metallica"], ["barattolo", "1 barattolo di vetro resistente al calore"], ["profumo", "10–15 g di olio profumato per candele (facoltativo)"], ["colore", "colorante per candele (facoltativo)"], ["termometro", "termometro da cucina (facoltativo)"], ["pennarello", "2 matite o stuzzicadenti per tenere dritto lo stoppino"]],
+      passi: [
+        ["barattolo", "Fissa lo stoppino sul fondo del barattolo con una goccia di colla a caldo o un pezzetto di biadesivo. Tienilo dritto appoggiando due matite sul bordo."],
+        ["pentola", "Sciogli la cera a bagnomaria (la brocca dentro la pentola con acqua calda), mai sul fuoco diretto, mescolando finché è tutta liquida e arriva a circa 80–85 °C."],
+        ["profumo", "Togli dal fuoco, aggiungi subito profumo e colore e mescola per 2 minuti. Poi lascia scendere la temperatura a circa 55–60 °C."],
+        ["versare", "Versa piano nel barattolo, lasciando 1 cm dal bordo e tenendo dritto lo stoppino."],
+        ["orologio", "Lascia solidificare 24 ore senza spostarla. Poi taglia lo stoppino a circa 5 mm."],
+        ["candela", "Aspetta almeno 2–3 giorni prima di accenderla (meglio una settimana): brucia meglio e profuma di più."]],
+      consiglio: "La cera calda scotta: non lasciarla mai incustodita, e usa una pentola che non userai più per cucinare." } },
+    { icona: "🎨", testo: "Palline di Natale da dipingere", pagina: {
+      tempo: "circa 1 ora (+ una notte per asciugare)", per: "quante ne volete", titoloIngredienti: "Materiali",
+      ingredienti: [["pallina", "palline di Natale lisce, bianche o trasparenti"], ["tavolozza", "colori acrilici (se le palline sono di vetro, adatti al vetro)"], ["pennello", "pennelli sottili e medi"], ["spugna", "una spugnetta per gli sfondi sfumati"], ["pennarello", "un pennarello oro o argento"], ["nastro", "nastro per appenderle"]],
+      passi: [
+        ["spugna", "Sgrassa la pallina con un panno e un po' d'alcol, così il colore tiene."],
+        ["tavolozza", "Dipingi lo sfondo: stendi il colore con la spugnetta, oppure versane un po' dentro la pallina e ruotala per sfumarlo."],
+        ["orologio", "Aspetta 30 minuti che asciughi."],
+        ["pennello", "Con il pennello sottile disegna fiocchi di neve, stelle, pupazzi o i vostri nomi."],
+        ["pennarello", "Aggiungi i dettagli con il pennarello oro."],
+        ["decorata", "Lascia asciugare una notte, poi attacca il nastro e appendila."]],
+      consiglio: "Scrivi la data sul retro: negli anni diventerà un ricordo da ritrovare ogni Natale." } },
+    { icona: "💌", testo: "Biglietti di auguri fatti a mano", pagina: {
+      tempo: "circa 30 minuti", per: "1 biglietto a testa", titoloIngredienti: "Materiali",
+      ingredienti: [["cartoncino", "1 cartoncino da piegare a metà (un A4 va bene)"], ["carta", "ritagli di carta colorata"], ["forbici", "forbici"], ["colla", "colla stick"], ["pennarello", "pennarelli"], ["penna", "una penna bella per il messaggio"], ["busta", "una busta"]],
+      passi: [
+        ["cartoncino", "Piega il cartoncino a metà e passa l'unghia sulla piega per renderla netta."],
+        ["forbici", "Ritaglia dalla carta colorata un albero, una stella o quello che ti viene in mente."],
+        ["colla", "Incolla le forme sulla copertina."],
+        ["pennarello", "Aggiungi i dettagli con i pennarelli: neve, lucine, una scritta."],
+        ["penna", "Apri il biglietto e scrivi dentro il messaggio."],
+        ["busta", "Firma, chiudi nella busta e scrivi il nome fuori."]],
+      consiglio: "Fatevi i biglietti di nascosto e scambiateli solo alla fine." } },
+    { icona: "✂️", testo: "Collage di cartoncini tagliati", nota: "forme irregolari di carta colorata, sovrapposte", pagina: {
+      tempo: "circa 1 ora", per: "in due", titoloIngredienti: "Materiali",
+      ingredienti: [["carta", "cartoncini di 5–8 colori"], ["cartoncino", "un foglio grande e scuro come base (A3 o A4)"], ["forbici", "forbici"], ["colla", "colla stick o vinilica"], ["penna", "una matita, solo per segnare dove mettere i pezzi"]],
+      passi: [
+        ["stella", "Scegliete il soggetto: un paesaggio invernale, un albero, una notte stellata, i vostri due profili."],
+        ["forbici", "Ritagliate a mano libera forme irregolari, senza righello e senza disegnare prima: si taglia direttamente nel colore."],
+        ["collage", "Provate a sovrapporle sul foglio senza incollare, dallo sfondo al primo piano, finché vi piace."],
+        ["colla", "Incollate partendo dal fondo."],
+        ["stella", "Aggiungete i dettagli piccoli (stelle, puntini, neve) con i ritagli avanzati."],
+        ["collage", "Firmate il collage e appendetelo."]],
+      consiglio: "Uno scarto non si butta: i ritagli avanzati diventano nuove forme." } },
+    { icona: "✨", testo: "Passeggiata a vedere le luminarie" },
+    { icona: "🧩", testo: "Puzzle guardando un film" },
+    { icona: "🎲", testo: "Gioco da tavolo o carte" },
+    { icona: "🎶", testo: "Playlist di Natale fatta in due", nota: "una canzone a testa, a turno" },
+    { icona: "📸", testo: "Fotografie finte da cartolina" },
+    // --- altre idee da fare con le mani (bozza delle pagine: da rileggere) ---
+    { icona: "🏺", testo: "Piattini per gli anelli e portacandele in argilla", pagina: {
+      tempo: "circa 1 ora (+ 2 giorni di asciugatura)", per: "2–3 pezzi", titoloIngredienti: "Materiali",
+      ingredienti: [["argilla", "200 g di argilla che asciuga all'aria (bianca o terracotta)"], ["mattarello", "un mattarello"], ["ciotola", "una ciotolina da usare come forma e una tazzina per tagliare i cerchi"], ["versare", "un po' d'acqua per lisciare"], ["cartavetrata", "carta vetrata fine"], ["tavolozza", "colori acrilici"], ["pennello", "un pennello"], ["candela", "una candelina (meglio a LED) per il portacandele"]],
+      passi: [
+        ["argilla", "Lavora un pezzo di argilla tra le mani finché è morbido."],
+        ["mattarello", "Stendilo a 5–6 mm di spessore."],
+        ["ciotola", "Piattino: ricopri la ciotolina con la pellicola (così l'argilla non si attacca), ritaglia un cerchio con la tazzina e adagialo dentro per dargli la forma incavata. Portacandele: modella una pallina, schiacciala e premi al centro la candelina per fare l'incavo."],
+        ["versare", "Liscia i bordi con le dita bagnate d'acqua."],
+        ["orologio", "Lascia asciugare 24–48 ore in un posto asciutto, girando il pezzo dopo 12 ore."],
+        ["cartavetrata", "Carteggia i bordi con la carta vetrata fine."],
+        ["tavolozza", "Dipingi con gli acrilici e aspetta che asciughino."]],
+      consiglio: "Quest'argilla non resiste all'acqua: il piattino è per gli anelli, non per lavarli. Per il portacandele è più sicura una candelina a LED." } },
+    { icona: "🍊", testo: "Zucchero profumato all'arancia o alla cannella", pagina: {
+      tempo: "circa 20 minuti (+ 2 giorni di riposo)", per: "1 barattolo", titoloIngredienti: "Ti serve",
+      ingredienti: [["zucchero", "200 g di zucchero semolato"], ["arancia", "la scorza di 1 arancia non trattata (versione all'arancia)"], ["cannella", "2 cucchiaini di cannella in polvere (versione alla cannella)"], ["grattugia", "una grattugia"], ["barattolo", "1 barattolo di vetro con il tappo"], ["nastro", "nastro e un'etichetta"]],
+      passi: [
+        ["grattugia", "Grattugia la scorza dell'arancia senza prendere la parte bianca, che è amara."],
+        ["ciotola", "Mescola la scorza (o la cannella) con lo zucchero, strofinandola tra le dita."],
+        ["orologio", "Stendi lo zucchero su un foglio e lascialo asciugare 1–2 ore, così non fa muffa."],
+        ["barattolo", "Versalo nel barattolo e chiudi."],
+        ["nastro", "Aggiungi il nastro e scrivi l'etichetta."]],
+      consiglio: "Aspetta 2–3 giorni: il profumo si diffonde in tutto lo zucchero. Ottimo nel tè e sui biscotti." } },
+    { icona: "🌿", testo: "Pot-pourri di bucce d'arancia e chiodi di garofano", pagina: {
+      tempo: "circa 20 minuti (+ 2 ore di forno)", per: "1 ciotola", titoloIngredienti: "Ti serve",
+      ingredienti: [["arancia", "2 arance non trattate (si usano le bucce)"], ["chiodi", "10–15 chiodi di garofano"], ["cannella", "2–3 stecche di cannella"], ["anice", "1 anice stellato"], ["rametto", "rametti di rosmarino o di pino"], ["profumo", "qualche goccia di olio essenziale (facoltativo)"], ["ciotola", "una ciotola o un sacchetto di tela"]],
+      passi: [
+        ["arancia", "Taglia le bucce delle arance a strisce larghe."],
+        ["forno", "Asciugale in forno a 80 °C per circa 2 ore, con lo sportello socchiuso, finché sono dure."],
+        ["ciotola", "Mescola le bucce con i chiodi di garofano, la cannella e l'anice."],
+        ["rametto", "Aggiungi i rametti."],
+        ["profumo", "Se vuoi, versa qualche goccia di olio essenziale."],
+        ["ciotola", "Metti tutto in una ciotola o in un sacchetto e appoggialo dove vuoi il profumo."]],
+      consiglio: "Non è commestibile: tienilo lontano da animali e bambini piccoli. Quando il profumo si spegne, mescola e aggiungi qualche goccia di olio essenziale." } },
+    { icona: "🍦", testo: "Gelato fatto in casa, senza gelatiera", pagina: {
+      tempo: "circa 15 minuti (+ 6 ore di freezer)", per: "4–6 coppette", titoloIngredienti: "Ti serve",
+      ingredienti: [["panna", "500 ml di panna fresca da montare, ben fredda"], ["lattina", "400 g di latte condensato zuccherato"], ["cucchiaino", "1 cucchiaino di estratto di vaniglia"], ["gelato", "il gusto: cacao amaro, frutta frullata, nocciole, biscotti sbriciolati…"], ["frusta", "uno sbattitore o una frusta"], ["contenitore", "un contenitore da freezer"]],
+      passi: [
+        ["frusta", "Monta la panna ben fredda fino a farla diventare soda."],
+        ["lattina", "Mescola il latte condensato con la vaniglia e il gusto che vuoi."],
+        ["ciotola", "Incorpora piano la panna montata con una spatola, dal basso verso l'alto, per non smontarla."],
+        ["contenitore", "Versa nel contenitore e livella."],
+        ["freezer", "Metti in freezer per almeno 6 ore."],
+        ["gelato", "Tiralo fuori 5 minuti prima di servirlo."]],
+      consiglio: "Per la frutta frulla 200 g di frutta e mescolala al latte condensato; per il cioccolato aggiungi 3 cucchiai di cacao amaro." } },
+    { icona: "🌈", testo: "Tie-dye su una maglietta", pagina: {
+      tempo: "circa 1 ora (+ 6–8 ore di posa)", per: "1 maglietta", titoloIngredienti: "Materiali",
+      ingredienti: [["maglietta", "1 maglietta bianca di cotone, lavata"], ["flacone", "un kit per tie-dye con tinture e bottigliette"], ["elastico", "elastici"], ["guanti", "guanti di gomma"], ["sacchetto", "sacchetti di plastica o pellicola"], ["carta", "un telo o dei giornali per proteggere il tavolo"]],
+      passi: [
+        ["versare", "Bagna la maglietta e strizzala bene: deve essere umida, non gocciolante."],
+        ["spirale", "Pizzica il centro e ruota a spirale fino a fare un disco."],
+        ["elastico", "Fermalo con 3–4 elastici, in modo da dividerlo in spicchi."],
+        ["flacone", "Metti i guanti e colora gli spicchi con le tinture, su entrambi i lati."],
+        ["sacchetto", "Avvolgi in un sacchetto e lascia in posa 6–8 ore."],
+        ["versare", "Sciacqua con acqua fredda finché l'acqua esce chiara, poi togli gli elastici."],
+        ["maglietta", "Lava a parte in lavatrice la prima volta e lascia asciugare."]],
+      consiglio: "Scegli colori vicini sulla ruota (blu, viola, rosa) per evitare il marrone fangoso dove si mescolano. Le tinture sporcano: usa vestiti vecchi e proteggi il tavolo. Segui sempre le istruzioni del kit: alcune tinture vogliono prima un bagno di soda." } },
+    { icona: "🌸", testo: "Stampa con la lavanda su una maglietta", nota: "i fiori battuti col martello lasciano forma e colore", pagina: {
+      tempo: "circa 1 ora", per: "1 maglietta", titoloIngredienti: "Materiali",
+      ingredienti: [["maglietta", "1 maglietta o borsa di cotone bianco"], ["lavanda", "lavanda fresca, con fiori e foglie"], ["martello", "un martello (meglio di gomma)"], ["carta", "carta da forno o un panno sottile"], ["nastroadesivo", "nastro di carta"], ["cartoncino", "un cartone da mettere dentro la maglietta"], ["ferro", "un ferro da stiro"], ["cucchiaino", "facoltativo: 1 cucchiaio di allume per un bagno che fissa meglio il colore"]],
+      passi: [
+        ["ferro", "Lava e stira la maglietta (facoltativo: prima fai un bagno di 30 minuti in 1 litro d'acqua con 1 cucchiaio di allume e falla asciugare), poi infila il cartone all'interno."],
+        ["lavanda", "Disponi la lavanda sul tessuto come un disegno: fiori, foglie, cuoricini."],
+        ["carta", "Copri con la carta da forno e fissala con il nastro."],
+        ["martello", "Batti con il martello su tutta la superficie, con colpi decisi, finché il colore passa."],
+        ["lavanda", "Togli la carta e stacca i fiori: resta la loro impronta."],
+        ["ferro", "Fissa il colore stirando il rovescio a temperatura media."]],
+      consiglio: "Il colore resta tenue, è un disegno delicato. I colori vegetali sbiadiscono: lava a mano in acqua fredda e non esporre al sole. Prova prima su un pezzo di stoffa." } }
+  ] },
+  { giorno: 17, titolo: "", tipo: "gioco", gioco: "lettera", sigillo: "❤️",
+    destinatario: "Caro Babi,",
+    testo: `Oggi ti tocca una letterina, perché se non sbaglio qui una certa coppia compie 5 mesi insieme. Sarò veloce, perché tutte le cose che provo sei sempre in un qualche modo riuscito miracolosamente a tirarmele fuori con dolcezza.
+
+Non ho mai conosciuto nessuno come te, non ho mai conosciuto nessuno di cui saprei scrivere 24 cose che mi piacciono, eppure in questo caso è risultato più che naturale. Dalla prima all'ultima sono tutte cose per cui vado fiero di te. Ce ne sono queste e tante altre, ma ce n'è una assai negativa che spesso le sovrasta tutte.
+
+Non riesci a riconoscere quanto vali. Io lo vedo e le persone intorno a te ugualmente, spero di riuscire con il tempo a trasmetterti anche solo una parte di ciò.
+
+Questa sera brindiamo a questo piccolo traguardo e auguriamoci di passare altrettanti momenti belli insieme altre mille volte, perché ce lo meritiamo.`,
+    firma: "Il TUO Luca"
+  },
+  { giorno: 18, titolo: "", tipo: "gioco", gioco: "lanterne" },
+  { giorno: 19, titolo: "", tipo: "gioco", gioco: "mealprep" },
+  // Stessa lista dell'altra casella «posti» (quella di Pisa), ma per Livorno. "id" tiene separati i "provato", i voti e i posti aggiunti dal telefono rispetto a quelli di Pisa.
+  { giorno: 20, titolo: "", tipo: "gioco", gioco: "posti", id: "livorno", citta: "Livorno", invito: "Dove ceniamo a Livorno?",
     categorie: ["Pizza", "Pesce", "Cucina toscana", "Sushi", "Hamburger", "Vegetariano", "Aperitivo", "Dolce", "Etnico"],
     zone: ["Centro", "Venezia", "Porto", "Lungomare", "Fuori città"],
     opzioni: {
@@ -1169,29 +1194,10 @@ const GIORNI = [
       {nome:"Surfer Joe Diner", indirizzo:"Terrazza Mascagni, 2", tipo:["Hamburger"], zona:"Lungomare", prezzo:"€", budget:15, atmosfera:["all'aperto","con vista"], serata:["veloce","serata lunga"], pratico:["serve prenotare","parcheggio vicino"], particolare:["musica dal vivo","vegetariano"], chiuso:["lunedì","martedì","mercoledì","giovedì"], pasti:["pranzo","cena"], tardi:true, orari:"dom 10–23; lun–gio 10–17; ven 10–23; sab 10–00", nota:"Burger, pancake e musica rock dal vivo in un diner americano con pavimento a scacchi, divanetti e vista mare.", link:"https://www.google.com/maps/place/Surfer+Joe+Diner/data=!4m2!3m1!1s0x12d5e9a1f791fa45:0x19c08a31e4866296"},
       {nome:"La Bell’Ardenza", indirizzo:"Via Oreste Franchini, 4/6", tipo:["Cucina toscana"], zona:"Fuori città", prezzo:"€€€", budget:45, atmosfera:[], serata:[], pratico:["serve prenotare"], particolare:[], chiuso:[], pasti:["cena"], tardi:false, orari:"dom 19–22:30; lun–gio 19–22; ven–sab 19–22:30", nota:"Voto 4,7 su 51 recensioni; a cena aperto tutti i giorni.", link:"https://www.google.com/maps/place/La+Bell%E2%80%99Ardenza/data=!4m2!3m1!1s0x12d5e9001741de75:0xf73df3c6e02a1839"}
     ] },
-  { giorno: 9, titolo: "", tipo: "gioco", gioco: "tavolata",
-    // Le 10 palline in ordine di fusione (la prima è la più piccola): Max (gatto) e Ace (cane) mangiano a lato del tavolo, poi gli 8 seduti intorno. Nomi e foto da mettere insieme.
-    // Foto: media/fratelli/ospite-1.jpg ... ospite-10.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
-    fratelli: [ { nome: "Max" }, { nome: "Ace" }, { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
-  { giorno: 10, titolo: "", tipo: "gioco", gioco: "gattini" },
-  { giorno: 11, titolo: "", tipo: "gioco", gioco: "quizlui" },
-  { giorno: 12, titolo: "", tipo: "gioco", gioco: "lettera", sigillo: "❤️",
-    destinatario: "",     // es. "Amore mio,"
-    testo: "",            // la lettera: una riga vuota tra un paragrafo e l'altro
-    firma: ""             // es. "Tuo Luca"
-  },
-  { giorno: 13, titolo: "", tipo: "gioco", gioco: "regalo", buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "Valido per una serata film: scegli tu, io non fiato.", firma: "" } },
-  { giorno: 14, titolo: "", tipo: "gioco", gioco: "casanuova" },
-  { giorno: 15, titolo: "", tipo: "gioco", gioco: "relax", nome: "Max" },
-  { giorno: 16, titolo: "", tipo: "gioco", gioco: "biscotto" },
-  { giorno: 17, titolo: "", tipo: "gioco", gioco: "lanterne" },
-  { giorno: 18, titolo: "", tipo: "gioco", gioco: "cucina" },
-  { giorno: 19, titolo: "", tipo: "gioco", gioco: "mealprep" },
-  { giorno: 20, titolo: "", tipo: "gioco", gioco: "ritratto", foto: "media/max.png", sfondo: "adatta", inverti: true, dett: 85, parola: "MAX" },
-  { giorno: 21, titolo: "", tipo: "gioco", gioco: "ritratto", id: "ace", nome: "Ace", foto: "media/ace.png", sfondo: "adatta", inverti: false, dett: 110, parola: "ACE" },
-  { giorno: 22, titolo: "", tipo: "gioco", gioco: "zen" },
+  { giorno: 21, titolo: "", tipo: "gioco", gioco: "regalo", buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "Valido per una serata film: scegli tu, io non fiato.", firma: "" } },
+  { giorno: 22, titolo: "", tipo: "gioco", gioco: "ritratto", id: "ace", nome: "Ace", foto: "media/ace.png", sfondo: "adatta", inverti: false, dett: 110, parola: "ACE" },
   { giorno: 23, titolo: "", tipo: "gioco", gioco: "bouquet", dedica: "" },     // dedica: una frase che compare in basso sulla cartolina (es. "Per te")
-  // CASELLA 24 (la Vigilia): la lettera finale, da scrivere. Funziona come la casella 12: finché "testo" è vuoto compare "La lettera è ancora da scrivere".
+  // CASELLA 24 (la Vigilia): la lettera finale, da scrivere. Funziona come la lettera della casella 17: finché "testo" è vuoto compare "La lettera è ancora da scrivere".
   { giorno: 24, titolo: "", tipo: "gioco", gioco: "lettera", sigillo: "🎄", invito: "L'ultima casella è per te: tocca il sigillo ✉️",
     destinatario: "",     // es. "Amore mio,"
     testo: "",            // la lettera: una riga vuota tra un paragrafo e l'altro
