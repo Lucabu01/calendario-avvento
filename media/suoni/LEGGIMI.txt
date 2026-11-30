@@ -3,3 +3,6 @@ Sono stati accorciati/uniti con una dissolvenza per poterli ripetere senza stacc
 
 pioggia.mp3  da "Rain (loopable)"        https://opengameart.org/content/rain-loopable
 fuoco.mp3    da "Fireplace Sound loop"   https://opengameart.org/content/fireplace-sound-loop
+
+Modifiche fatte ai file originali: tolto il rombo grave costante (filtro sotto 300 Hz per la pioggia e sotto 450 Hz per il fuoco) e,
+per la pioggia, aumentato un poco il contrasto tra i momenti piu' forti e quelli piu' deboli.

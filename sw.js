@@ -4,7 +4,7 @@
 
 importScripts('contenuti.js'); // per sapere quali foto/file scaricare in anticipo
 
-const CACHE = 'avvento-v22'; // cambia il numero se vuoi forzare la pulizia della cache
+const CACHE = 'avvento-v23'; // cambia il numero se vuoi forzare la pulizia della cache
 
 const BASE = [
   './', 'index.html', 'style.css', 'app.js', 'giochi.js', 'contenuti.js',
