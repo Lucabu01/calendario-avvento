@@ -3385,7 +3385,7 @@ const AV = (() => {
     { e: '🎵', t: 'Scegli tu la musica', n: 'Per tutta una serata, senza commenti.' },        // 16
     { e: '🍦', t: 'Gelato o aperitivo', n: 'Dove vuoi tu, offro io.' },                      // 32
     { e: '🍝', t: 'Cena cucinata da me', n: 'Scegli tu il menù.' },                           // 64
-    { e: '🦶', t: 'Massaggio di 10 minuti', n: 'Dove vuoi tu.' },                            // 128
+    { e: '💆', t: 'Massaggio di 10 minuti', n: 'Dove vuoi tu.' },                            // 128
     { e: '🍽️', t: 'Cena fuori', n: 'Scegli tu il posto, offro io.' },                        // 256
     { e: '🚗', t: 'Gita in giornata', n: 'Scegli tu dove.' },
     { e: '🧳', t: 'Weekend fuori', n: 'Scegli tu la meta.' },
