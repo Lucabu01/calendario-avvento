@@ -4869,6 +4869,269 @@ const AV = (() => {
     return radice;
   }
 
+  /* ----------------------------------------------------------------- GIARDINO ZEN */
+  // Sabbia da rastrellare col dito, sassi da spostare, un suono leggero. Niente punteggi, niente da vincere.
+  function zen(cfg) {
+    const CH = 'calendario-avvento:zen:' + (cfg.id || 'zen');
+    let d = { sassi: null, dita: 5, suono: true };
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) d = { sassi: Array.isArray(r.sassi) ? r.sassi.filter(s => s && isFinite(s.x) && isFinite(s.y)).slice(0, 8) : null, dita: [1, 3, 5, 7].includes(r.dita) ? r.dita : 5, suono: r.suono !== false }; } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* ignora */ } };
+    const lim = (x, a, b) => Math.max(a, Math.min(b, x));
+    const AR = .66;                                                           // larghezza / altezza del giardino
+    if (!d.sassi) d.sassi = [{ x: .30, y: .30, r: .085, f: 1.1 }, { x: .68, y: .52, r: .11, f: 2.4 }, { x: .38, y: .74, r: .065, f: 4.1 }];
+
+    const radice = el('div', { class: 'zn' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Trascina il dito sulla sabbia per rastrellarla, piano. Sposta i sassi dove vuoi. Respira.' });
+    const sabbia = el('canvas', { class: 'zn-sabbia', 'aria-label': 'Giardino zen: sabbia da rastrellare' }), sc = sabbia.getContext('2d');
+    const sassiC = el('canvas', { class: 'zn-sassi' }), pc = sassiC.getContext('2d');
+    const box = el('div', { class: 'zn-box' }, sabbia, sassiC);
+    const uscita = el('div', { style: 'text-align:center;margin-top:10px' });
+    let W = 330, H = 500, dpr = 1, base = null, vivo = true, ro = null;
+    const tratti = []; let punti = 0;                                         // tratti = rastrellate: { n, pts: [[x, y] normalizzati] }
+
+    /* ---------- sabbia di fondo (con granelli) ---------- */
+    function creaBase(w, h) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+      const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#dccaa3'); g.addColorStop(1, '#cdb88c'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      let sd = 1234567; const rnd = () => { sd = (sd * 1664525 + 1013904223) | 0; return ((sd >>> 0) / 4294967296); };
+      for (let i = 0; i < w * h / 55; i++) { x.fillStyle = rnd() < .5 ? 'rgba(255,248,230,.16)' : 'rgba(110,86,50,.14)'; x.fillRect(rnd() * w, rnd() * h, 1.2 + rnd() * 1.2, 1.2 + rnd() * 1.2); }
+      const v = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(60,40,15,.28)'); x.fillStyle = v; x.fillRect(0, 0, w, h);
+      return c;
+    }
+
+    /* ---------- il rastrello: righe parallele, scavate (ombra scura + luce chiara) ---------- */
+    const passoDita = w => w * .021;
+    function disegnaSegmento(c, w, h, a, b, na, nb, n) {                     // da a a b (px) con normali na, nb
+      const sp = passoDita(w);
+      for (let k = 0; k < n; k++) {
+        const off = (k - (n - 1) / 2) * sp, ax = a[0] + na[0] * off, ay = a[1] + na[1] * off, bx = b[0] + nb[0] * off, by = b[1] + nb[1] * off;
+        c.lineCap = 'round'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.strokeStyle = 'rgba(86,64,32,.55)'; c.lineWidth = sp * .46; c.stroke();
+        c.beginPath(); c.moveTo(ax + sp * .2, ay + sp * .2); c.lineTo(bx + sp * .2, by + sp * .2); c.strokeStyle = 'rgba(255,250,236,.55)'; c.lineWidth = sp * .2; c.stroke();
+      }
+    }
+    function giocaTratto(c, w, h, t, da) {                                    // ridisegna i segmenti del tratto da "da" in poi
+      let n0 = t.nn || [0, 1];
+      for (let i = Math.max(1, da); i < t.pts.length; i++) {
+        const a = [t.pts[i - 1][0] * w, t.pts[i - 1][1] * h], b = [t.pts[i][0] * w, t.pts[i][1] * h], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+        let nx = -dy / L, ny = dx / L; const sx = n0[0] * .72 + nx * .28, sy = n0[1] * .72 + ny * .28, M = Math.hypot(sx, sy) || 1, n1 = [sx / M, sy / M];
+        disegnaSegmento(c, w, h, a, b, n0, n1, t.n); n0 = n1;
+      }
+      t.nn = n0;
+    }
+    function ridisegnaTutto(c, w, h, conBase) {
+      if (conBase) c.drawImage(base, 0, 0, w, h);
+      for (const t of tratti) { t.nn = null; giocaTratto(c, w, h, t, 1); }
+    }
+
+    /* ---------- sassi ---------- */
+    function sasso(c, w, h, s) {
+      const cx = s.x * w, cy = s.y * h, R = s.r * w, N = 36, forma = [];
+      for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, rr = R * (1 + .07 * Math.sin(3 * a + s.f) + .045 * Math.sin(5 * a + s.f * 1.7)); forma.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * .78]); }
+      const path = () => { c.beginPath(); forma.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
+      c.save(); c.shadowColor = 'rgba(60,40,15,.45)'; c.shadowBlur = R * .45; c.shadowOffsetX = R * .14; c.shadowOffsetY = R * .2; path(); c.fillStyle = '#6e6c66'; c.fill(); c.restore();
+      const g = c.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R * 1.1); g.addColorStop(0, '#c4c1b8'); g.addColorStop(.55, '#8c8a83'); g.addColorStop(1, '#4f4e49');
+      path(); c.fillStyle = g; c.fill(); c.lineWidth = Math.max(1, R * .03); c.strokeStyle = 'rgba(40,38,34,.5)'; c.stroke();
+    }
+    function disegnaSassi() { pc.setTransform(dpr, 0, 0, dpr, 0, 0); pc.clearRect(0, 0, W, H); d.sassi.forEach(s => sasso(pc, W, H, s)); }
+    const sassoSotto = (px, py) => { for (let i = d.sassi.length - 1; i >= 0; i--) { const s = d.sassi[i], dx = px - s.x * W, dy = (py - s.y * H) / .78; if (Math.hypot(dx, dy) < s.r * W * 1.05) return i; } return -1; };
+
+    /* ---------- misure e ridisegno ---------- */
+    function dimensiona() {
+      const w = Math.max(240, Math.floor(box.clientWidth || 330)); if (w === W && base) return;
+      W = w; H = Math.round(W / AR); dpr = Math.min(window.devicePixelRatio || 1, 2);
+      for (const c of [sabbia, sassiC]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; }
+      base = creaBase(Math.round(W * dpr), Math.round(H * dpr)); sc.setTransform(1, 0, 0, 1, 0, 0); ridisegnaTutto(sc, sabbia.width, sabbia.height, true); disegnaSassi();
+    }
+
+    /* ---------- suono: un fruscio leggero che segue il gesto ---------- */
+    let ac = null, filtro = null, volume = null;
+    function audio() {
+      if (!d.suono) return;
+      if (!ac) {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+        ac = new C(); const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), dd = buf.getChannelData(0); for (let i = 0; i < len; i++) dd[i] = Math.random() * 2 - 1;
+        const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; filtro = ac.createBiquadFilter(); filtro.type = 'bandpass'; filtro.frequency.value = 1700; filtro.Q.value = .6;
+        volume = ac.createGain(); volume.gain.value = 0; s.connect(filtro); filtro.connect(volume); volume.connect(ac.destination); s.start();
+      }
+      if (ac.state === 'suspended') ac.resume();
+    }
+    const suonaVel = v => { if (!ac || !volume) return; const t = ac.currentTime; volume.gain.setTargetAtTime(d.suono ? Math.min(.14, v * .11) : 0, t, .05); filtro.frequency.setTargetAtTime(1200 + Math.min(1600, v * 900), t, .08); };
+    inPulizia(() => { vivo = false; if (ro) ro.disconnect(); try { if (ac) ac.close(); } catch (e) { /* ignora */ } });
+
+    /* ---------- gesti ---------- */
+    let modo = null, corrente = null, ultimo = null, sx = 0, sy = 0, sl = 0, tUlt = 0;
+    const pos = e => { const r = sabbia.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+    box.addEventListener('pointerdown', e => {
+      const [x, y] = pos(e); try { box.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ }
+      const i = sassoSotto(x, y);
+      if (i >= 0) { modo = 'sasso'; sx = i; sl = x - d.sassi[i].x * W; sy = y - d.sassi[i].y * H; d.sassi.push(d.sassi.splice(i, 1)[0]); sx = d.sassi.length - 1; disegnaSassi(); return; }
+      modo = 'rastrello'; audio(); corrente = { n: d.dita, pts: [[x / W, y / H]], nn: null }; tratti.push(corrente); ultimo = [x, y]; tUlt = performance.now();
+    });
+    box.addEventListener('pointermove', e => {
+      if (!modo) return; const [x, y] = pos(e);
+      if (modo === 'sasso') { const s = d.sassi[sx]; s.x = lim((x - sl) / W, .05, .95); s.y = lim((y - sy) / H, .04, .96); disegnaSassi(); return; }
+      const dist = Math.hypot(x - ultimo[0], y - ultimo[1]); if (dist < 3) return;
+      const t = performance.now(), v = dist / Math.max(8, t - tUlt); tUlt = t; suonaVel(v);
+      corrente.pts.push([x / W, y / H]); sc.setTransform(dpr, 0, 0, dpr, 0, 0); giocaTratto(sc, W, H, corrente, corrente.pts.length - 1); ultimo = [x, y]; punti++;
+    });
+    const fine = () => {
+      if (modo === 'sasso') salva(); else if (modo === 'rastrello') { suonaVel(0); if (corrente && corrente.pts.length < 2) tratti.pop(); if (punti > 9000) { while (tratti.length > 8 && punti > 6000) punti -= tratti.shift().pts.length; sc.setTransform(1, 0, 0, 1, 0, 0); ridisegnaTutto(sc, sabbia.width, sabbia.height, true); } }
+      modo = null; corrente = null;
+    };
+    box.addEventListener('pointerup', fine); box.addEventListener('pointercancel', fine);
+
+    /* ---------- comandi ---------- */
+    const btn = (t, f, cls = 'bottone secondario') => { const b = el('button', { class: cls, type: 'button', testo: t }); b.addEventListener('click', f); return b; };
+    const dita = el('div', { class: 'cu-chips', style: 'justify-content:center' });
+    function disegnaDita() { dita.replaceChildren(...[[1, '1 punta'], [3, 'Sottile'], [5, 'Medio'], [7, 'Largo']].map(([n, t]) => { const b = el('button', { class: 'cu-chip', type: 'button', 'aria-pressed': d.dita === n ? 'true' : 'false', testo: t }); b.addEventListener('click', () => { d.dita = n; salva(); disegnaDita(); }); return b; })); }
+    function onde() {
+      d.sassi.forEach(s => [1.45, 1.85, 2.25].forEach(k => {
+        const pts = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * 2 * Math.PI; pts.push([s.x + Math.cos(a) * s.r * k, s.y + Math.sin(a) * s.r * k * .78 * (W / H)]); }
+        const t = { n: 1, pts, nn: null }; tratti.push(t); sc.setTransform(dpr, 0, 0, dpr, 0, 0); giocaTratto(sc, W, H, t, 1); punti += pts.length;
+      }));
+    }
+    const bSuono = btn(d.suono ? '🔊 Suono' : '🔇 Suono', () => { d.suono = !d.suono; bSuono.textContent = d.suono ? '🔊 Suono' : '🔇 Suono'; if (d.suono) audio(); else suonaVel(0); salva(); });
+    const azioni = el('div', { class: 'cs-riga-az', style: 'justify-content:center' },
+      btn('🧹 Liscia la sabbia', () => { tratti.length = 0; punti = 0; sc.setTransform(1, 0, 0, 1, 0, 0); sc.drawImage(base, 0, 0, sabbia.width, sabbia.height); }),
+      btn('〰️ Onde intorno ai sassi', onde),
+      btn('🪨 Aggiungi un sasso', () => { if (d.sassi.length >= 7) return; d.sassi.push({ x: .2 + Math.random() * .6, y: .15 + Math.random() * .7, r: .05 + Math.random() * .06, f: Math.random() * 6 }); salva(); disegnaSassi(); }),
+      btn('Togli un sasso', () => { if (d.sassi.length > 1) { d.sassi.pop(); salva(); disegnaSassi(); } }), bSuono);
+
+    /* ---------- salva come sfondo: il giardino in un vassoio di legno, nello schermo dell'iPhone ---------- */
+    function salvaSfondo() {
+      const SW = 1170, SH = 2532, c = document.createElement('canvas'); c.width = SW; c.height = SH; const x = c.getContext('2d');
+      const g = x.createLinearGradient(0, 0, SW, SH); g.addColorStop(0, '#2b2018'); g.addColorStop(1, '#130e0a'); x.fillStyle = g; x.fillRect(0, 0, SW, SH);
+      const tw = SW * .88, th = tw / AR, tx = (SW - tw) / 2, ty = (SH - th) / 2 + SH * .03, cor = 40;
+      const rr = (px, py, pw, ph, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + pw, py, px + pw, py + ph, r); x.arcTo(px + pw, py + ph, px, py + ph, r); x.arcTo(px, py + ph, px, py, r); x.arcTo(px, py, px + pw, py, r); x.closePath(); };
+      x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 50; x.shadowOffsetY = 20; rr(tx - 26, ty - 26, tw + 52, th + 52, cor + 20); x.fillStyle = '#5a3f27'; x.fill(); x.restore();
+      rr(tx - 26, ty - 26, tw + 52, th + 52, cor + 20); const lg = x.createLinearGradient(tx, ty, tx + tw, ty + th); lg.addColorStop(0, '#7a5736'); lg.addColorStop(1, '#4a3320'); x.fillStyle = lg; x.fill();
+      x.save(); rr(tx, ty, tw, th, cor); x.clip();
+      const bw = Math.round(tw), bh = Math.round(th), sub = document.createElement('canvas'); sub.width = bw; sub.height = bh; const s2 = sub.getContext('2d');
+      s2.drawImage(creaBase(bw, bh), 0, 0); for (const t of tratti) { const cp = { n: t.n, pts: t.pts, nn: null }; giocaTratto(s2, bw, bh, cp, 1); } d.sassi.forEach(s => sasso(s2, bw, bh, s));
+      x.drawImage(sub, tx, ty); const ins = x.createLinearGradient(0, ty, 0, ty + 60); ins.addColorStop(0, 'rgba(0,0,0,.35)'); ins.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = ins; x.fillRect(tx, ty, tw, 60); x.restore();
+      const g2 = x.createLinearGradient(0, 0, 0, SH * .2); g2.addColorStop(0, 'rgba(0,0,0,.55)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(0, 0, SW, SH * .2);
+      c.toBlob(async blob => {
+        if (!blob) return; const file = new File([blob], 'giardino-zen.png', { type: 'image/png' });
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Giardino zen' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+        uscita.replaceChildren(el('img', { src: URL.createObjectURL(blob), alt: 'Il tuo giardino zen', style: 'max-width:60%;border-radius:10px;border:2px solid var(--oro)' }), el('p', { class: 'gioco-info', testo: 'Tieni premuto sull\'immagine e scegli «Aggiungi a Foto», poi imposta come sfondo.' }));
+      }, 'image/png');
+    }
+
+    radice.append(info, box, el('p', { class: 'cs-n zn-nota', testo: 'Rastrellare lentamente, respirando piano, aiuta a staccare.' }), el('p', { class: 'mp-h', testo: 'Rastrello' }), dita, azioni, el('div', { class: 'cs-riga-az', style: 'justify-content:center' }, btn('📱 Salva come sfondo', salvaSfondo, 'bottone')), uscita);
+    disegnaDita(); dimensiona();
+    if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (vivo) dimensiona(); }); ro.observe(box); }
+    return radice;
+  }
+
+  /* ----------------------------------------------------------------- BOUQUET IN ASCII */
+  // Una cartolina animata fatta di caratteri: un mazzo di fiori che ondeggia piano, con petali che cadono e piccoli luccichii.
+  function bouquet(cfg) {
+    const CH = 'calendario-avvento:bouquet:' + (cfg.id || 'bouquet');
+    const PALETTE = { colori: 'Colori', oro: 'Oro', rosa: 'Rosa' };
+    let o = { tavolozza: 'colori', seme: 3 };
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) o = { tavolozza: PALETTE[r.tavolozza] ? r.tavolozza : 'colori', seme: Math.floor(Number(r.seme)) || 3 }; } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(o)); } catch (e) { /* ignora */ } };
+    const lim = (x, a, b) => Math.max(a, Math.min(b, x));
+    const FONT = '"SF Mono", Menlo, Consolas, "Courier New", monospace', BG = '#0d1210';
+    const radice = el('div', { class: 'bq' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Un mazzo di fiori fatto di lettere. Toccalo per far cadere dei petali.' });
+    const tela = el('canvas', { class: 'bq-tela', 'aria-label': 'Un mazzo di fiori animato, fatto di caratteri' }), ctx = tela.getContext('2d');
+    const box = el('div', { class: 'bq-box' }, tela);
+    const uscita = el('div', { style: 'text-align:center;margin-top:10px' });
+    const AR = .68; let W = 330, H = 485, dpr = 1, raf = 0, vivo = true, ro = null, t0 = performance.now(), ultimo = 0, t = 0, petali = [], lampi = [];
+
+    /* ---------- composizione (coordinate normalizzate 0..1; R in frazioni della larghezza) ---------- */
+    const MIX = { colori: ['#ff5d73', '#ff9bb3', '#ffe27a', '#f4f1e6', '#b79bff', '#ff8a4d'], oro: ['#e8c067', '#f3d58a', '#d9a94a'], rosa: ['#ff7a9c', '#ffb3c7', '#ff5d85', '#ffd1dc'] };
+    function composizione() {
+      let sd = o.seme | 0; const rnd = () => { sd = (sd + 0x6D2B79F5) | 0; let x = Math.imul(sd ^ (sd >>> 15), 1 | sd); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+      const pal = MIX[o.tavolozza], tipi = ['rosa', 'margherita', 'giglio', 'rosa', 'margherita'];
+      const posti = [[.30, .33, .095], [.50, .24, .10], [.70, .33, .095], [.38, .43, .115], [.62, .43, .115], [.50, .49, .12], [.22, .46, .06], [.78, .46, .06], [.45, .36, .065]];
+      return posti.map(([u, v, R], i) => ({ u, v, R: R * 1.12, tipo: i >= 6 ? 'bocciolo' : tipi[Math.floor(rnd() * tipi.length)], col: pal[Math.floor(rnd() * pal.length)], fase: rnd() * 6.28 }));
+    }
+    let fiori = composizione();
+    const filler = []; { let sd = 99; const rn = () => { sd = (sd * 1664525 + 1013904223) | 0; return (sd >>> 0) / 4294967296; }; for (let i = 0; i < 46; i++) { const a = rn() * Math.PI * 2, r = .30 + rn() * .12; filler.push({ u: .5 + Math.cos(a) * r, v: .40 + Math.sin(a) * r * .72, f: rn() * 6 }); } }
+
+    /* ---------- disegno su griglia di caratteri ---------- */
+    const mix = (h, k) => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = c => Math.round(c + (255 - c) * k); return `rgb(${f(r)},${f(g)},${f(b)})`; };
+    function scena(c, w, h, cols, rows, tt, soloFermo) {
+      const cw = w / cols, ch = h / rows; c.fillStyle = BG; c.fillRect(0, 0, w, h);
+      const car = new Array(cols * rows).fill(null);
+      const put = (q, r, k, col, a = 1) => { q = Math.round(q); r = Math.round(r); if (q >= 0 && q < cols && r >= 0 && r < rows) car[r * cols + q] = [k, col, a]; };
+      const sw = soloFermo ? 0 : 1, G = [cols * .5, rows * .70];
+      // carta del mazzo
+      for (let r = Math.round(G[1]); r < rows - 1; r++) {
+        const m = (r - G[1]) * .62 + 1, ex = (r - G[1]) / (rows - G[1]);
+        for (let q = Math.floor(G[0] - m); q <= Math.ceil(G[0] + m); q++) { const dentro = Math.abs(q - G[0]) <= m; if (!dentro) continue; const bordo = Math.abs(Math.abs(q - G[0]) - m) < 1; put(q, r, bordo ? (q < G[0] ? '/' : '\\') : ((q + r) % 2 ? ':' : '.'), ex > .5 ? '#c9a36b' : '#d8b57c', bordo ? 1 : .85); }
+      }
+      const rb = Math.round(G[1]) + 3; for (let q = Math.round(G[0]) - 4; q <= Math.round(G[0]) + 4; q++) put(q, rb, '=', '#e0475b'); put(G[0] - 1, rb - 1, '(', '#e0475b'); put(G[0] + 1, rb - 1, ')', '#e0475b'); put(G[0], rb, '@', '#ff7a8c'); put(G[0] - 2, rb + 1, '/', '#e0475b'); put(G[0] + 2, rb + 1, '\\', '#e0475b');
+      // gambi e foglie
+      const pos = fiori.map(f => ({ ...f, x: f.u * cols + Math.sin(tt * .7 + f.fase) * 1.1 * sw, y: f.v * rows + Math.cos(tt * .5 + f.fase) * .35 * sw }));
+      pos.forEach((f, i) => {
+        const x0 = f.x, y0 = f.y + f.R * cols * .45, x1 = G[0] + (f.u - .5) * 3, y1 = G[1], n = Math.max(2, Math.round(Math.abs(y1 - y0)));
+        for (let s = 0; s <= n; s++) { const k = s / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, pend = (x1 - x0) / ((y1 - y0) || 1) / 2, k2 = Math.abs(pend) < .25 ? '|' : pend > 0 ? '\\' : '/'; put(x, y, k2, '#3fae5a', .95); if (s === Math.floor(n * .45) && i % 2 === 0) put(x + (x1 > x0 ? 1 : -1), y, x1 > x0 ? ')' : '(', '#58c873'); if (s === Math.floor(n * .65) && i % 2) put(x + (x1 > x0 ? -1 : 1), y, x1 > x0 ? '(' : ')', '#58c873'); }
+      });
+      // fiorellini di riempimento
+      filler.forEach((p, i) => { const x = p.u * cols + Math.sin(tt * .9 + p.f) * .6 * sw, y = p.v * rows; put(x, y, i % 3 ? 'o' : '.', i % 2 ? '#f4f1e6' : '#cfd8ff', .8); });
+      // le teste dei fiori
+      pos.forEach(f => {
+        const R = f.R * cols * (1 + .03 * Math.sin(tt * 1.3 + f.fase) * sw), cx = f.x, cy = f.y, rot = (f.tipo === 'margherita' ? tt * .18 : f.tipo === 'rosa' ? tt * .22 : 0) * sw + f.fase;
+        const c1 = f.col, c2 = mix(f.col, .45), oro = '#ffcf4a';
+        for (let r = Math.floor(cy - R * .6); r <= Math.ceil(cy + R * .6); r++) for (let q = Math.floor(cx - R * 1.1); q <= Math.ceil(cx + R * 1.1); q++) {
+          const dx = q + .5 - cx, dy = (r + .5 - cy) * 2, rr = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + rot; if (rr > R * 1.05) continue;
+          if (f.tipo === 'margherita') { const b = R * (.55 + .45 * Math.pow(Math.abs(Math.cos(4.5 * a)), .7)); if (rr < R * .27) put(q, r, '@', oro); else if (rr <= b) put(q, r, rr / b > .72 ? 'o' : '0', rr / b > .72 ? c2 : c1); }
+          else if (f.tipo === 'rosa') { const b = R * (.92 + .08 * Math.sin(5 * a)); if (rr <= b) { const s = (Math.log(rr / R + .1) * 3.1 + a / (2 * Math.PI) * 2.2) % 1, u = s < 0 ? s + 1 : s; put(q, r, u < .25 ? '@' : u < .5 ? '%' : u < .75 ? '*' : '+', u < .5 ? c1 : c2); } }
+          else if (f.tipo === 'giglio') { const b = R * (.28 + .72 * Math.pow(Math.abs(Math.cos(2.5 * a)), 1.5)); if (rr < R * .17) put(q, r, '*', oro); else if (rr <= b) put(q, r, rr / b > .8 ? '+' : rr / b > .45 ? '#' : '%', rr / b > .8 ? c2 : c1); }
+          else { if (rr <= R * .9) put(q, r, rr < R * .4 ? 'O' : 'o', rr < R * .4 ? c1 : c2); }
+        }
+      });
+      // petali che cadono e luccichii
+      if (!soloFermo) { petali.forEach(p => put(p.x * cols, p.y * rows, p.k, p.c, .9)); lampi.forEach(l => { const a = Math.max(0, Math.sin((tt - l.t0) * 3)); if (a > .05) put(l.u * cols, l.v * rows, a > .6 ? '+' : '.', '#fff6d8', a); }); }
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `bold ${ch * .86}px ${FONT}`;
+      const tinta = { colori: null, oro: ['#e8c067', '#f3d58a'], rosa: ['#ff7a9c', '#ffb3c7'] }[o.tavolozza];
+      for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const v = car[r * cols + q]; if (!v) continue; let col = v[1]; if (tinta && col.startsWith('#3f') || tinta && col === '#58c873') col = tinta[0]; c.globalAlpha = v[2]; c.fillStyle = col; c.fillText(v[0], (q + .5) * cw, (r + .5) * ch); }
+      c.globalAlpha = 1;
+      if (cfg.dedica) { c.font = `italic ${Math.round(ch * 1.7)}px Georgia, serif`; c.fillStyle = '#fff6d8'; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 6; c.fillText(String(cfg.dedica), w / 2, h * .94); c.shadowBlur = 0; }
+    }
+
+    /* ---------- animazione ---------- */
+    function misure() {
+      const w = Math.max(240, Math.floor(box.clientWidth || 330)); W = w; H = Math.round(W / AR); dpr = Math.min(window.devicePixelRatio || 1, 2);
+      tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr); tela.style.width = W + 'px'; tela.style.height = H + 'px';
+    }
+    const COLS = () => Math.round(lim(W / 6, 48, 72)), ROWS = () => Math.round(H / (W / COLS() * 2));
+    function fotogramma(now) {
+      if (!vivo) return; raf = requestAnimationFrame(fotogramma);
+      if (now - ultimo < 50) return; const dt = Math.min(.1, (now - ultimo) / 1000); ultimo = now; t = (now - t0) / 1000;
+      if (Math.random() < .03 && petali.length < 16) { const f = fiori[Math.floor(Math.random() * 6)]; petali.push({ x: f.u + (Math.random() - .5) * f.R, y: f.v, vy: .05 + Math.random() * .05, vx: (Math.random() - .5) * .04, ph: Math.random() * 6, k: Math.random() < .5 ? '~' : ',', c: mix(f.col, .15) }); }
+      petali.forEach(p => { p.y += p.vy * dt * 2.2; p.x += (p.vx + Math.sin(t * 1.5 + p.ph) * .03) * dt * 2.2; }); petali = petali.filter(p => p.y < .96);
+      if (Math.random() < .08 && lampi.length < 9) lampi.push({ u: .2 + Math.random() * .6, v: .12 + Math.random() * .5, t0: t }); lampi = lampi.filter(l => t - l.t0 < 1.05);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); scena(ctx, W, H, COLS(), ROWS(), t, false);
+    }
+    box.addEventListener('pointerdown', () => { for (let i = 0; i < 9; i++) { const f = fiori[Math.floor(Math.random() * 6)]; petali.push({ x: f.u + (Math.random() - .5) * f.R * 1.4, y: f.v + .02, vy: .08 + Math.random() * .08, vx: (Math.random() - .5) * .08, ph: Math.random() * 6, k: Math.random() < .5 ? '~' : ',', c: mix(f.col, .2) }); } });
+
+    /* ---------- comandi ---------- */
+    const btn = (tx, f, cls = 'bottone secondario') => { const b = el('button', { class: cls, type: 'button', testo: tx }); b.addEventListener('click', f); return b; };
+    const tavolozza = el('div', { class: 'cu-chips', style: 'justify-content:center' });
+    function disegnaTavolozza() { tavolozza.replaceChildren(...Object.entries(PALETTE).map(([k, v]) => { const b = el('button', { class: 'cu-chip', type: 'button', 'aria-pressed': o.tavolozza === k ? 'true' : 'false', testo: v }); b.addEventListener('click', () => { o.tavolozza = k; fiori = composizione(); salva(); disegnaTavolozza(); }); return b; })); }
+    function salvaSfondo() {
+      const SW = 1170, SH = 2532, cols = 58, rows = Math.round(SH / (SW / cols * 2)), c = document.createElement('canvas'); c.width = SW; c.height = SH;
+      const vecchi = fiori; scena(c.getContext('2d'), SW, SH, cols, rows, t, false);
+      const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, SH * .2); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, SW, SH * .2); fiori = vecchi;
+      c.toBlob(async blob => {
+        if (!blob) return; const file = new File([blob], 'bouquet-sfondo.png', { type: 'image/png' });
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Bouquet' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+        uscita.replaceChildren(el('img', { src: URL.createObjectURL(blob), alt: 'Il bouquet', style: 'max-width:60%;border-radius:10px;border:2px solid var(--oro)' }), el('p', { class: 'gioco-info', testo: 'Tieni premuto sull\'immagine e scegli «Aggiungi a Foto», poi imposta come sfondo.' }));
+      }, 'image/png');
+    }
+    radice.append(info, box, el('p', { class: 'mp-h', testo: 'Colori' }), tavolozza,
+      el('div', { class: 'cs-riga-az', style: 'justify-content:center' }, btn('🎲 Cambia i fiori', () => { o.seme = Math.floor(Math.random() * 1e6) + 1; fiori = composizione(); salva(); }), btn('📱 Salva come sfondo', salvaSfondo, 'bottone')), uscita);
+    disegnaTavolozza(); misure();
+    if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (vivo) misure(); }); ro.observe(box); }
+    raf = requestAnimationFrame(fotogramma);
+    inPulizia(() => { vivo = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); });
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -5103,5 +5366,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto, lanterne, cucina, mealprep, ritratto } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto, lanterne, cucina, mealprep, ritratto, zen, bouquet } };
 })();

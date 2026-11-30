@@ -926,3 +926,12 @@ html:not(.socio) .nuvola-btn { display: none; }
 .rit-cur input[type="range"] { width: 100%; height: 28px; accent-color: var(--rosso); }
 .rit-inv { grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
 .rit-inv input { width: 22px; height: 22px; accent-color: var(--rosso); }
+
+/* ---- giardino zen e bouquet in ASCII ---- */
+.zn, .bq { text-align: center; }
+.zn-box { position: relative; width: min(100%, 360px); margin: 0 auto; border-radius: 14px; overflow: hidden; border: 2px solid var(--oro); line-height: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.zn-sabbia, .zn-sassi { display: block; }
+.zn-sassi { position: absolute; inset: 0; pointer-events: none; }
+.zn-nota { margin: 8px 0 !important; }
+.bq-box { width: min(100%, 360px); margin: 0 auto; border-radius: 14px; overflow: hidden; border: 2px solid var(--oro); background: #0d1210; line-height: 0; touch-action: manipulation; }
+.bq-tela { display: block; }

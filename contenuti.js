@@ -104,6 +104,12 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
+   gioco: "zen"       → GIARDINO ZEN. Sabbia da rastrellare col dito (rastrello a 1, 3, 5 o 7 punte, con righe scavate), sassi da spostare, "onde" concentriche
+                       intorno ai sassi, un fruscio leggero che segue il gesto (si può spegnere). Si può salvare come sfondo del telefono (il giardino in un vassoio
+                       di legno). Di quello che si disegna restano solo i sassi e le impostazioni. Facoltativo: suggerimento: "testo sopra il giardino"
+   gioco: "bouquet"   → BOUQUET IN ASCII. Una cartolina animata: un mazzo di fiori fatto di caratteri (rose, margherite, gigli, boccioli, gipsofila) che ondeggia piano, con
+                       petali che cadono e piccoli luccichii; toccandolo cadono altri petali. Tavolozza (colori / oro / rosa), "Cambia i fiori" per un'altra composizione e
+                       "Salva come sfondo" (immagine 1170 x 2532 del momento). Facoltativo: dedica: "Per te ❤" (scritta in basso sulla cartolina), suggerimento: "testo sopra"
    gioco: "ritratto"  → RITRATTO IN ASCII. Una foto (di base media/max.png, Max ritagliato dallo sfondo: il PNG ha la parte intorno trasparente, che nel ritratto resta vuota) trasformata in lettere, nella parola MAX o in puntini, in oro,
                        verde, bianco o a colori veri; si regolano dettaglio e luce e si può invertire. Si può scegliere un'altra foto dal telefono (non viene
                        salvata) o rimettere Max. Il riquadro tratteggiato sulla foto è la parte che finisce nello SFONDO dell'iPhone (1170 x 2532, con
@@ -1183,7 +1189,12 @@ const GIORNI = [
   { giorno: 19, titolo: "", tipo: "gioco", gioco: "mealprep" },
   { giorno: 20, titolo: "", tipo: "gioco", gioco: "ritratto", foto: "media/max.png", sfondo: "adatta", inverti: true, dett: 85, parola: "MAX" },
   { giorno: 21, titolo: "", tipo: "gioco", gioco: "ritratto", id: "ace", nome: "Ace", foto: "media/ace.png", sfondo: "adatta", inverti: false, dett: 110, parola: "ACE" },
-  { giorno: 22, titolo: "" },
-  { giorno: 23, titolo: "" },
-  { giorno: 24, titolo: "" },
+  { giorno: 22, titolo: "", tipo: "gioco", gioco: "zen" },
+  { giorno: 23, titolo: "", tipo: "gioco", gioco: "bouquet", dedica: "" },     // dedica: una frase che compare in basso sulla cartolina (es. "Per te")
+  // CASELLA 24 (la Vigilia): la lettera finale, da scrivere. Funziona come la casella 12: finché "testo" è vuoto compare "La lettera è ancora da scrivere".
+  { giorno: 24, titolo: "", tipo: "gioco", gioco: "lettera", sigillo: "🎄", invito: "L'ultima casella è per te: tocca il sigillo ✉️",
+    destinatario: "",     // es. "Amore mio,"
+    testo: "",            // la lettera: una riga vuota tra un paragrafo e l'altro
+    firma: ""             // es. "Tuo Luca"
+  },
 ];
