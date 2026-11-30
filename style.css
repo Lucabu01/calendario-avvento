@@ -630,3 +630,30 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .let-vuota { text-align: center; opacity: .6; }
 .let-firma { font-family: var(--let-titolo); font-size: 2.3rem; line-height: 1.2; text-align: right; color: var(--rosso); margin-top: 18px; }
 /* la lettera si muove sempre, anche con "riduci movimento" attivo: è voluto */
+
+/* ---- gioco "regalo" (scatola difficile da aprire) ---- */
+.reg { text-align: center; }
+.reg-punti { display: flex; justify-content: center; gap: 8px; margin: 0 0 8px; }
+.reg-punto { width: 12px; height: 12px; border-radius: 50%; background: rgba(125, 18, 25, .18); border: 2px solid rgba(125, 18, 25, .4); }
+.reg-punto.ora { background: var(--oro); border-color: var(--rosso); transform: scale(1.25); }
+.reg-punto.fatto { background: var(--rosso); border-color: var(--rosso); }
+.reg-palco { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 320 / 300; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: 14px; background: radial-gradient(ellipse at 50% 90%, #f7e6bd, #eed7a0); border: 2px solid var(--oro-scuro); overflow: hidden; }
+.reg-palco[hidden] { display: none; }
+.reg-l { position: absolute; inset: 0; }
+.reg-l-sopra { pointer-events: none; }
+.reg-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.reg-carta { position: absolute; inset: 0; width: 100%; height: 100%; }
+.reg-barra { max-width: 340px; height: 10px; margin: 10px auto 0; border-radius: 99px; background: rgba(125, 18, 25, .15); overflow: hidden; }
+.reg-barra[hidden] { display: none; }
+.reg-barra-in { height: 100%; width: 0; background: linear-gradient(90deg, var(--oro), var(--rosso)); transition: width .12s; }
+.reg-lampo { animation: reg-lampo .7s ease; }
+@keyframes reg-lampo { 0% { box-shadow: 0 0 0 0 rgba(255, 220, 120, .9); } 100% { box-shadow: 0 0 0 28px rgba(255, 220, 120, 0); } }
+.reg-buono-box[hidden] { display: none; }
+.reg-buono { max-width: 340px; margin: 6px auto 0; padding: 22px 18px; border-radius: 16px; text-align: center; color: #5a0d12; border: 3px dashed var(--rosso);
+  background: radial-gradient(circle at 12% 18%, #fff6e0, #f5dfa6); box-shadow: 0 10px 26px rgba(60, 20, 10, .3); animation: reg-sbuca .9s cubic-bezier(.2, 1.2, .3, 1) both; }
+@keyframes reg-sbuca { from { transform: translateY(60px) scale(.7) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.reg-buono-top { font-size: .8rem; letter-spacing: .3em; font-weight: 700; color: var(--rosso); }
+.reg-buono-tit { margin: 8px 0 4px; font-family: var(--font-titolo); font-size: 2rem; line-height: 1.1; }
+.reg-buono-testo { font-family: var(--let-corpo, cursive); font-size: 1.3rem; }
+.reg-buono-nota { margin-top: 12px; font-size: .85rem; opacity: .8; }
+.reg-buono-firma { margin-top: 12px; font-family: var(--let-titolo, cursive); font-size: 1.6rem; color: var(--rosso); }

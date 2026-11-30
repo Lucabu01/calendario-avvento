@@ -3025,6 +3025,136 @@ const AV = (() => {
     return el('div', { class: 'let' }, invito, scena);
   }
 
+  /* ------------------------------------------------ REGALO DIFFICILE (stile Cooking Mama) */
+  // Una scatola chiusa in sei modi, uno più fastidioso dell'altro: sciogliere il fiocco, tagliare il nastro adesivo, grattare via la carta,
+  // girare la chiave del lucchetto, staccare il sigillo e far saltare il coperchio. Alla fine c'è il buono (si può "usare" una volta).
+  function regalo(cfg) {
+    const B = Object.assign({ titolo: 'Scegli il film', testo: 'senza lamentele da parte mia', nota: 'Valido per una serata film: scegli tu, io non fiato.', firma: '' }, cfg.buono || {});
+    const CH = 'calendario-avvento:regalo:' + (cfg.id || 'regalo');
+    let mem = {}; try { mem = JSON.parse(localStorage.getItem(CH) || '{}') || {}; } catch (e) { mem = {}; }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(mem)); } catch (e) { /* ignora */ } };
+    const BRAVO = ['Perfetto! ✨', 'Che manualità! 👏', 'Bravissimo! 🌟', 'Wow, che precisione! 🎯', 'Ancora uno! 💪', 'Quasi fatto… 😏'];
+    const timer = []; let raf = 0, vivo = true;
+    inPulizia(() => { vivo = false; timer.forEach(clearTimeout); cancelAnimationFrame(raf); });
+
+    const SVGT = (a, ...c) => `<svg viewBox="0 0 320 300" class="reg-svg" aria-hidden="true">${a}</svg>`;
+    const sotto = `<defs><linearGradient id="reg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a1426"/><stop offset="1" stop-color="#5c0c18"/></linearGradient></defs>
+      <ellipse cx="160" cy="268" rx="120" ry="12" fill="rgba(0,0,0,.35)"/>
+      <rect x="60" y="140" width="200" height="120" rx="6" fill="url(#reg-g)"/><rect x="150" y="140" width="20" height="120" fill="#e8c067" opacity=".9"/>
+      <g id="reg-coperchio"><rect x="52" y="108" width="216" height="38" rx="5" fill="#a81f2e"/><rect x="150" y="108" width="20" height="38" fill="#e8c067"/>
+        <g id="reg-sigillo"><rect id="reg-sig-r" x="52" y="119" width="216" height="14" fill="#fff6e0" stroke="#d9c79a"/><text x="60" y="130" font-size="9" fill="#b3202a" font-weight="700">  TIRA LA LINGUETTA →  ·  NON APRIRE  ·  RIPROVA  ·  </text>
+          <path id="reg-linguetta" d="M268 119 l16 7 -16 7 z" fill="#b3202a"/></g></g>
+      <g transform="translate(160 205)"><g id="reg-lucchetto"><path d="M-13 -4 v-17 a13 13 0 0 1 26 0 v17" fill="none" stroke="#c9a23c" stroke-width="6" stroke-linecap="round"/>
+        <rect x="-24" y="-4" width="48" height="38" rx="7" fill="#e8c067" stroke="#9a7424" stroke-width="2"/>
+        <g id="reg-chiave"><circle r="11" cy="15" fill="#fff6e0" stroke="#9a7424" stroke-width="2"/><rect x="-3" y="15" width="6" height="22" rx="2" fill="#9a7424"/><rect x="0" y="28" width="9" height="4" fill="#9a7424"/></g></g></g>`;
+    const sopra = `<g id="reg-nastro"><rect id="reg-nastro-r" x="52" y="186" width="216" height="20" fill="rgba(245,230,170,.9)" stroke="#c9b06a" stroke-dasharray="4 3"/></g>
+      <g id="reg-fiocco"><rect x="150" y="108" width="20" height="152" fill="#e8c067" stroke="#b98c2e"/>
+        <ellipse cx="132" cy="96" rx="30" ry="16" transform="rotate(-18 132 96)" fill="#f2d27a" stroke="#b98c2e" stroke-width="2"/><ellipse cx="188" cy="96" rx="30" ry="16" transform="rotate(18 188 96)" fill="#f2d27a" stroke="#b98c2e" stroke-width="2"/>
+        <path d="M155 104 l-22 40 10-2 -4 10 z M165 104 l22 40 -10-2 4 10 z" fill="#e8c067" stroke="#b98c2e"/><circle cx="160" cy="102" r="11" fill="#e8c067" stroke="#b98c2e" stroke-width="2"/></g>
+      <text id="reg-forbici" x="0" y="0" font-size="30" opacity="0">✂️</text>`;
+
+    const sottoEl = el('div', { class: 'reg-l' }); sottoEl.innerHTML = SVGT(sotto);
+    const cv = el('canvas', { class: 'reg-carta' });
+    const sopraEl = el('div', { class: 'reg-l reg-l-sopra' }); sopraEl.innerHTML = SVGT(sopra);
+    const palco = el('div', { class: 'reg-palco' }, sottoEl, cv, sopraEl);
+    const $s = id => palco.querySelector('#' + id);
+    const info = el('p', { class: 'gioco-info', testo: '' }), punti = el('div', { class: 'reg-punti' });
+    const barra = el('div', { class: 'reg-barra' }, el('div', { class: 'reg-barra-in' }));
+    const buonoBox = el('div', { class: 'reg-buono-box' }); buonoBox.hidden = true;
+    let corrente = -1, att = null, bloccato = false;
+
+    /* ---------- coordinate ---------- */
+    const pos = e => { const r = palco.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 320, (e.clientY - r.top) / r.height * 300]; };
+    const sp = (id, t) => { const x = $s(id); if (x) x.setAttribute('transform', t); };
+    const progresso = p => { barra.firstChild.style.width = Math.round(100 * p) + '%'; };
+    const via = (id, css) => { const x = $s(id); if (x) { x.style.transition = 'transform .8s ease-in, opacity .8s'; x.style.transformBox = 'fill-box'; x.style.transformOrigin = 'center'; requestAnimationFrame(() => Object.assign(x.style, css)); } };
+
+    /* ---------- i sei passi ---------- */
+    const PASSI = [
+      { t: 'Sciogli il fiocco 🎀', h: 'Afferra il nastro e tiralo di lato!',
+        giu(x, y) { if (Math.hypot(x - 160, y - 105) < 75) { this.x0 = x; this.on = true; } },
+        muovi(x) { if (!this.on) return; const p = Math.min(1, Math.abs(x - this.x0) / 85); progresso(p); const f = $s('reg-fiocco'); f.style.transform = `translateX(${(x - this.x0) * .5}px) scaleX(${1 - .35 * p})`; f.style.transformOrigin = '160px 108px'; if (p >= 1) { this.on = false; via('reg-fiocco', { transform: `translate(${x > this.x0 ? 200 : -200}px,-60px) rotate(${x > this.x0 ? 70 : -70}deg)`, opacity: 0 }); fatto(); } },
+        su() { if (this.on) { this.on = false; progresso(0); $s('reg-fiocco').style.transform = ''; } } },
+      { t: 'Taglia il nastro adesivo ✂️', h: 'Passa le forbici lungo il nastro, da sinistra a destra.',
+        giu(x, y) { if (Math.abs(y - 196) < 36 && x < 120) { this.on = true; this.m = 52; } },
+        muovi(x, y) { const fb = $s('reg-forbici'); if (this.on) { fb.setAttribute('transform', `translate(${x - 12} ${y + 10})`); fb.setAttribute('opacity', 1); this.m = Math.max(this.m, Math.min(268, x)); const p = (this.m - 52) / 216; progresso(p); const r = $s('reg-nastro-r'); r.setAttribute('x', this.m); r.setAttribute('width', 268 - this.m); if (p >= .97) { this.on = false; fb.setAttribute('opacity', 0); via('reg-nastro', { transform: 'translateY(90px) rotate(8deg)', opacity: 0 }); fatto(); } } },
+        su() { this.on = false; } },
+      { t: 'Strappa la carta 📜', h: 'Gratta la carta con il dito finché non sparisce!',
+        avvia() { this.pulita = 0; },
+        giu(x, y) { this.on = true; this.l = [x, y]; this.gratta(x, y); },
+        gratta(x, y) { const c = cv.getContext('2d'), k = cv.width / 320; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.lineWidth = 34 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(this.l[0] * k, this.l[1] * k); c.lineTo(x * k, y * k); c.stroke(); this.l = [x, y]; },
+        muovi(x, y) { if (this.on) this.gratta(x, y); },
+        su() { this.on = false; this.controlla(); },
+        controlla() { const c = cv.getContext('2d'), k = cv.width / 320, d = c.getImageData(Math.round(52 * k), Math.round(108 * k), Math.round(216 * k), Math.round(152 * k)).data; let v = 0, n = 0; for (let i = 3; i < d.length; i += 4 * 37) { n++; if (d[i] < 40) v++; } const p = Math.min(1, v / n / .8); progresso(p); if (p >= 1) { cv.style.transition = 'opacity .6s'; cv.style.opacity = 0; fatto(); } } },
+      { t: 'Gira la chiave 🔑', h: 'Fai girare il dito in cerchio attorno al lucchetto (un giro e mezzo!).',
+        giu(x, y) { if (Math.hypot(x - 160, y - 215) < 85) { this.on = true; this.a = Math.atan2(y - 215, x - 160); this.tot = 0; } },
+        muovi(x, y) { if (!this.on) return; const a = Math.atan2(y - 215, x - 160); let d = a - this.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; this.tot += d; this.a = a; const p = Math.min(1, Math.abs(this.tot) / (3 * Math.PI)); progresso(p); const k = $s('reg-chiave'); k.setAttribute('transform', `rotate(${this.tot * 180 / Math.PI} 0 15)`); if (p >= 1) { this.on = false; via('reg-lucchetto', { transform: 'translateY(110px) rotate(25deg)', opacity: 0 }); fatto(); } },
+        su() { this.on = false; } },
+      { t: 'Stacca il sigillo 🏷️', h: 'Afferra la linguetta a destra e tirala verso sinistra.',
+        giu(x, y) { if (x > 215 && y > 100 && y < 150) { this.on = true; this.m = 268; } },
+        muovi(x) { if (!this.on) return; this.m = Math.min(this.m, Math.max(52, x)); const p = (268 - this.m) / 216; progresso(p); const r = $s('reg-sig-r'); r.setAttribute('width', Math.max(0, this.m - 52)); $s('reg-linguetta').setAttribute('transform', `translate(${this.m - 268} 0)`); if (p >= .97) { this.on = false; $s('reg-sigillo').style.display = 'none'; fatto(); } },
+        su() { this.on = false; } },
+      { t: 'Fai saltare il coperchio 💥', h: 'Tocca velocissimo! Se rallenti, ricomincia a chiudersi.',
+        avvia() { this.p = 0; this.ult = performance.now(); const passo = now => { if (!vivo) return; if (corrente === 5 && !bloccato) { this.p = Math.max(0, this.p - (now - this.ult) / 1000 * .22); progresso(this.p); } this.ult = now; raf = requestAnimationFrame(passo); }; raf = requestAnimationFrame(passo); },
+        giu() { if (bloccato) return; this.p = Math.min(1, this.p + .09); progresso(this.p); const c = $s('reg-coperchio'); c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center'; c.style.transition = 'none'; c.style.transform = `translateY(${-this.p * 8}px) rotate(${(Math.random() - .5) * 3}deg)`; if (this.p >= 1) { bloccato = true; c.style.transition = 'transform .9s cubic-bezier(.2,.8,.3,1), opacity .9s'; requestAnimationFrame(() => { c.style.transform = 'translate(-30px,-190px) rotate(-24deg)'; c.style.opacity = 0; }); fatto(); } } }
+    ];
+
+    function mostraPasso(i) {
+      corrente = i; bloccato = false; att = PASSI[i]; progresso(0);
+      info.textContent = `${PASSI[i].t} — ${PASSI[i].h}`;
+      punti.replaceChildren(...PASSI.map((_, k) => el('span', { class: 'reg-punto' + (k < i ? ' fatto' : k === i ? ' ora' : '') })));
+      if (att.avvia) att.avvia();
+    }
+    function fatto() {
+      bloccato = true; progresso(1);
+      const bravo = BRAVO[Math.min(corrente, BRAVO.length - 1)]; info.textContent = bravo; if (corrente < PASSI.length - 1) festaPiccola();
+      if (corrente + 1 < PASSI.length) timer.push(setTimeout(() => mostraPasso(corrente + 1), 1100));
+      else timer.push(setTimeout(finale, 900));
+    }
+    function festaPiccola() { palco.classList.remove('reg-lampo'); void palco.offsetWidth; palco.classList.add('reg-lampo'); }
+
+    /* ---------- il buono ---------- */
+    function finale(rimosso) {
+      mem.aperto = true; salva(); punti.replaceChildren(); barra.hidden = true; info.textContent = '🎉 Ce l\'hai fatta! Dentro c\'era…';
+      if (!rimosso) festa();
+      disegnaBuono();
+      buonoBox.hidden = false; palco.hidden = true; buonoBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    function disegnaBuono() {
+      const usa = el('button', { class: 'bottone', type: 'button', testo: mem.usato ? `✅ Usato il ${mem.usato}` : '🎬 Usa il buono' }); usa.disabled = !!mem.usato;
+      usa.addEventListener('click', () => { mem.usato = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }); salva(); festa(); disegnaBuono(); });
+      const rifai = el('button', { class: 'posti-togli', type: 'button', testo: '🔁 Rifai tutta l\'apertura (per divertimento)' });
+      rifai.addEventListener('click', riparti);
+      buonoBox.replaceChildren(el('div', { class: 'reg-buono' },
+        el('div', { class: 'reg-buono-top', testo: '🎟️ BUONO' }), el('div', { class: 'reg-buono-tit', testo: B.titolo }), el('div', { class: 'reg-buono-testo', testo: B.testo }),
+        el('div', { class: 'reg-buono-nota', testo: B.nota }), B.firma ? el('div', { class: 'reg-buono-firma', testo: B.firma }) : null), el('div', { style: 'text-align:center;margin-top:12px' }, usa), el('div', { style: 'text-align:center;margin-top:8px' }, rifai));
+    }
+    function riparti() { timer.forEach(clearTimeout); cancelAnimationFrame(raf); mem.aperto = false; salva(); radice.replaceWith(regalo(cfg)); }
+
+    /* ---------- comandi ---------- */
+    palco.addEventListener('pointerdown', e => { e.preventDefault(); try { palco.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } if (bloccato || !att) return; const [x, y] = pos(e); att.giu && att.giu(x, y); });
+    palco.addEventListener('pointermove', e => { if (bloccato || !att) return; const [x, y] = pos(e); att.muovi && att.muovi(x, y); });
+    for (const ev of ['pointerup', 'pointercancel']) palco.addEventListener(ev, () => { if (!bloccato && att && att.su) att.su(); });
+    palco.addEventListener('contextmenu', e => e.preventDefault());
+
+    const radice = el('div', { class: 'reg' }, info, punti, palco, barra, buonoBox);
+    // carta da regalo (si disegna quando la scatola ha la larghezza giusta)
+    function preparaCarta() {
+      const w = palco.clientWidth; if (!w) { requestAnimationFrame(preparaCarta); return; }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), k = w / 320 * dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(w * 300 / 320 * dpr);
+      const c = cv.getContext('2d'); c.scale(k, k);
+      c.save(); c.beginPath(); c.rect(52, 108, 216, 152); c.clip();
+      c.fillStyle = '#2f6b4a'; c.fillRect(52, 108, 216, 152);
+      c.fillStyle = 'rgba(255,255,255,.25)'; c.font = '16px serif'; c.textAlign = 'center'; for (let y = 124; y < 260; y += 24) for (let x = 66; x < 268; x += 28) c.fillText(((x + y) / 28 | 0) % 2 ? '✦' : '❄', x + ((y / 24 | 0) % 2) * 14, y);
+      c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(52, 252, 216, 8);
+      c.restore();
+      if (mem.aperto) { finale(true); return; }
+      mostraPasso(0);
+    }
+    requestAnimationFrame(preparaCarta);
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -3259,5 +3389,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo } };
 })();
