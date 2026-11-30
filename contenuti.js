@@ -104,6 +104,10 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
+   gioco: "relax"     → ANGOLO DI CALMA (nessun punteggio, nessuna sfida). Una finestra di notte e il gatto che dorme su una coperta: si può
+                       accarezzare col dito (arrivano i cuoricini e le fusa), accendere la pioggia sul vetro e il camino che scoppietta (suoni
+                       sintetizzati, nessun file) e fare la respirazione guidata (cerchio che si allarga e si stringe: inspira 4 s, espira 6 s).
+                       Facoltativo: nome: "Max" (il nome del gatto), suggerimento: "testo sopra la scena"
    gioco: "buoni2048" → 2048 DEI BUONI. Il classico 2048 (si scorre col dito per unire i numeri uguali) in cui ogni numero è un BUONO DA RISCATTARE:
                        4 = il più piccolo … 2048 = il jolly (il 2 è una tessera normale). Ogni buono è NASCOSTO finché non lo si scopre UNENDO due tessere per crearlo (resta suo anche se
                        la partita finisce). Sotto la tavola c'è l'elenco dei buoni: "Riscatta" (due tocchi, per sicurezza) lo segna come usato con la data.
@@ -1128,7 +1132,7 @@ const GIORNI = [
   },
   { giorno: 13, titolo: "", tipo: "gioco", gioco: "regalo", buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "Valido per una serata film: scegli tu, io non fiato.", firma: "" } },
   { giorno: 14, titolo: "", tipo: "gioco", gioco: "casanuova" },
-  { giorno: 15, titolo: "" },
+  { giorno: 15, titolo: "", tipo: "gioco", gioco: "relax", nome: "Max" },
   { giorno: 16, titolo: "" },
   { giorno: 17, titolo: "" },
   { giorno: 18, titolo: "" },

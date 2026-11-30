@@ -714,3 +714,33 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .d48-riscatta { flex: none; padding: 8px 12px; font-size: .85rem; }
 .d48-riscatta.attenzione { background: #c0392b; }
 .d48-annulla { flex: none; padding: 6px 10px; }
+
+/* ---- gioco "relax" (angolo di calma: gatto che dorme, pioggia, camino, respiro) ---- */
+.rl { text-align: center; }
+.rl-scena { position: relative; width: min(100%, 340px); aspect-ratio: 300 / 360; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 2px solid var(--oro); background: #3d2f4a; }
+.rl-scena svg { display: block; width: 100%; height: 100%; }
+.rl-pioggia { opacity: 0; transition: opacity 1.2s; }
+.rl-scena.piove .rl-pioggia { opacity: 1; }
+.rl-pioggia line { stroke: #a9c9ff; stroke-width: 1.2; opacity: .65; animation: rl-goccia 1s linear infinite; }
+@keyframes rl-goccia { from { transform: translate(0, 0); } to { transform: translate(-10px, 190px); } }
+.rl-gatto { transform-box: fill-box; transform-origin: 50% 90%; animation: rl-respira 4.2s ease-in-out infinite; }
+@keyframes rl-respira { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 1.06); } }
+.rl-zzz text { animation: rl-zzz 3.6s ease-in-out infinite; opacity: 0; }
+.rl-zzz text:nth-child(2) { animation-delay: .9s; } .rl-zzz text:nth-child(3) { animation-delay: 1.8s; }
+@keyframes rl-zzz { 0% { opacity: 0; transform: translate(0, 8px); } 30%, 70% { opacity: .9; } 100% { opacity: 0; transform: translate(6px, -10px); } }
+.rl-fuoco { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s; background: radial-gradient(ellipse at 15% 100%, rgba(255, 150, 50, .45), rgba(255, 110, 30, .12) 55%, transparent 75%); }
+.rl-scena.fuoco .rl-fuoco { opacity: 1; animation: rl-fiamma 2.4s ease-in-out infinite; }
+@keyframes rl-fiamma { 0%, 100% { filter: brightness(1); } 35% { filter: brightness(1.25); } 60% { filter: brightness(.9); } }
+.rl-zona { position: absolute; left: 22%; top: 64%; width: 62%; height: 28%; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.rl-cuori { position: absolute; inset: 0; pointer-events: none; }
+.rl-cuore { position: absolute; font-size: 1.3rem; animation: rl-su 1.6s ease-out forwards; }
+@keyframes rl-su { from { transform: translateY(0) scale(.7); opacity: 1; } to { transform: translateY(-70px) scale(1.15); opacity: 0; } }
+.rl-respiro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; background: rgba(15, 24, 48, .55); }
+.rl-respiro[hidden] { display: none; }
+.rl-cerchio { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 216, .9), rgba(255, 246, 216, .25)); transform: scale(.5); }
+.rl-cerchio.su { transform: scale(1); transition: transform 4s ease-in-out; }
+.rl-cerchio.giu { transform: scale(.5); transition: transform 6s ease-in-out; }
+.rl-resp-t { color: #fff6d8; font-weight: 700; font-size: 1.15rem; }
+.rl-comandi { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 4px; }
+.rl-b.acceso { background: var(--rosso); color: #fff; }
+.rl-nota { font-size: .78rem; opacity: .75; }

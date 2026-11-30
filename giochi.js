@@ -3524,6 +3524,160 @@ const AV = (() => {
     return radice;
   }
 
+  /* ----------------------------------------------------------------- ANGOLO DI CALMA */
+  function relax(cfg) {
+    const nome = cfg.nome || 'Max';
+    const radice = el('div', { class: 'rl' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || `${nome} dorme. Accarezzalo col dito, accendi i suoni che ti piacciono e respira piano.` });
+
+    // ----- la scena (finestra con la pioggia, coperta, gatto che dorme) -----
+    let gocce = '';
+    for (let i = 0; i < 26; i++) { const x = 36 + Math.round(Math.random() * 228); gocce += `<line x1="${x}" y1="10" x2="${x - 3}" y2="${20 + Math.round(Math.random() * 6)}" style="animation-duration:${(.7 + Math.random() * .6).toFixed(2)}s;animation-delay:-${(Math.random() * 1.4).toFixed(2)}s"/>`; }
+    let stelle = '';
+    for (const [x, y] of [[60, 50], [96, 38], [128, 66], [180, 46], [250, 90], [74, 100], [206, 118], [48, 138]]) stelle += `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff6d8" opacity=".8"/>`;
+    const scena = el('div', { class: 'rl-scena' });
+    scena.innerHTML = `
+      <svg viewBox="0 0 300 360" role="img" aria-label="${nome} dorme su una coperta, davanti a una finestra">
+        <defs>
+          <linearGradient id="rl-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1830"/><stop offset="1" stop-color="#2a3a6a"/></linearGradient>
+          <clipPath id="rl-fin"><rect x="34" y="28" width="232" height="162" rx="8"/></clipPath>
+        </defs>
+        <rect width="300" height="360" fill="#3d2f4a"/>
+        <rect y="240" width="300" height="120" fill="#6b4a32"/>
+        <rect x="30" y="24" width="240" height="170" rx="14" fill="#8a6a3a"/>
+        <rect x="34" y="28" width="232" height="162" rx="8" fill="url(#rl-cielo)"/>
+        <g clip-path="url(#rl-fin)">${stelle}<circle cx="228" cy="66" r="15" fill="#fff6d8"/><circle cx="234" cy="62" r="13" fill="#1d2a52"/>
+          <g class="rl-pioggia">${gocce}</g></g>
+        <path d="M150 28V190M34 109H266" stroke="#8a6a3a" stroke-width="4"/>
+        <rect x="20" y="192" width="260" height="12" rx="4" fill="#9b7845"/>
+        <ellipse cx="150" cy="290" rx="112" ry="40" fill="#b3202a"/>
+        <ellipse cx="150" cy="290" rx="100" ry="33" fill="none" stroke="#e8c067" stroke-width="2" stroke-dasharray="5 6"/>
+        <g class="rl-gatto">
+          <path d="M205 292 C245 292 240 322 170 320" fill="none" stroke="#e8a04a" stroke-width="15" stroke-linecap="round"/>
+          <ellipse cx="152" cy="283" rx="62" ry="33" fill="#e8a04a"/>
+          <path d="M138 258q4 12 0 22M158 255q4 12 0 24M178 258q4 12 0 22" fill="none" stroke="#a8641a" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="104" cy="282" r="25" fill="#e8a04a"/>
+          <path d="M84 266l-4-22 20 12zM120 262l8-22 12 20z" fill="#e8a04a"/>
+          <path d="M86 262l-1-12 9 6zM124 258l4-12 6 10z" fill="#f4b7a8"/>
+          <path d="M91 281q5 5 10 0M112 281q5 5 10 0" fill="none" stroke="#3a2a1a" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M104 289l-3 3h6z" fill="#e87c8c"/>
+          <path d="M96 296q8 4 16 0" fill="none" stroke="#3a2a1a" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+        <g class="rl-zzz" fill="#fff6d8" font-family="Georgia,serif" font-weight="700">
+          <text x="76" y="232" font-size="16">z</text><text x="62" y="214" font-size="20">z</text><text x="46" y="192" font-size="24">Z</text></g>
+      </svg>`;
+    const bagliore = el('div', { class: 'rl-fuoco' });
+    const cuori = el('div', { class: 'rl-cuori', 'aria-hidden': 'true' });
+    const zona = el('div', { class: 'rl-zona', 'aria-label': `Accarezza ${nome}` });
+    const respiro = el('div', { class: 'rl-respiro' }, el('div', { class: 'rl-cerchio' }), el('div', { class: 'rl-resp-t', testo: '' }));
+    respiro.hidden = true;
+    scena.append(bagliore, cuori, zona, respiro);
+
+    // ----- suoni (sintetizzati: nessun file da scaricare) -----
+    let ac = null, master = null, vivo = true, nodi = {}, tCrepitio = 0, tRespiro = [], ultimoCuore = 0, ultimaCarezza = 0, tDecadi = 0;
+    const stato = { pioggia: false, camino: false, fusa: false, respira: false };
+    function audio() {
+      if (!ac) {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+        ac = new C(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
+      }
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    }
+    function rumore(tipo) {
+      const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), dd = buf.getChannelData(0); let l = 0;
+      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (tipo === 'bruno') { l = (l + .02 * w) / 1.02; dd[i] = l * 3.5; } else dd[i] = w; }
+      const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s;
+    }
+    const vol = (g, v, t = .6) => g.gain.setTargetAtTime(v, ac.currentTime, t);
+    function creaPioggia() {
+      const s = rumore('bianco'), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain();
+      hp.type = 'highpass'; hp.frequency.value = 900; lp.type = 'lowpass'; lp.frequency.value = 6500; g.gain.value = 0;
+      s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); nodi.pioggia = g;
+    }
+    function creaCamino() {
+      const s = rumore('bruno'), lp = ac.createBiquadFilter(), g = ac.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = 500; g.gain.value = 0; s.connect(lp); lp.connect(g); g.connect(master); nodi.camino = g;
+      const r = rumore('bianco'); nodi.crep = { buffer: r.buffer }; r.stop();     // solo il buffer, per i crepitii
+    }
+    function crepitio() {
+      if (!vivo || !stato.camino || !ac) return;
+      const g = ac.createGain(), hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1500 + Math.random() * 2500; hp.Q.value = 1.2;
+      const s = ac.createBufferSource(); s.buffer = nodi.crep.buffer; const t = ac.currentTime;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12 + Math.random() * .22, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + .03 + Math.random() * .05);
+      s.connect(hp); hp.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + .12);
+      tCrepitio = setTimeout(crepitio, 120 + Math.random() * 800);
+    }
+    function creaFusa() {
+      const s = rumore('bruno'), lp = ac.createBiquadFilter(), m = ac.createGain(), a = ac.createGain(), lfo = ac.createOscillator(), prof = ac.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = 170; m.gain.value = .5; a.gain.value = 0;
+      lfo.frequency.value = 25; prof.gain.value = .5; lfo.connect(prof); prof.connect(m.gain); lfo.start();
+      s.connect(lp); lp.connect(m); m.connect(a); a.connect(master); nodi.fusa = a;
+    }
+    function aggiornaSuoni() {
+      if (!ac) return;
+      vol(nodi.pioggia, stato.pioggia ? .22 : 0); vol(nodi.camino, stato.camino ? .7 : 0);
+      if (stato.camino) { clearTimeout(tCrepitio); crepitio(); }
+      if (!stato.fusa && Date.now() - ultimaCarezza > 900) vol(nodi.fusa, 0, .35); else vol(nodi.fusa, stato.fusa ? .55 : .75, .2);
+    }
+    function preparaAudio() {
+      if (!audio()) return false;
+      if (!nodi.pioggia) { creaPioggia(); creaCamino(); creaFusa(); }
+      return true;
+    }
+
+    // ----- comandi -----
+    const bott = {};
+    function interruttore(chiave, etichetta, extra) {
+      const b = el('button', { class: 'bottone secondario rl-b', type: 'button', 'aria-pressed': 'false', testo: etichetta });
+      b.addEventListener('click', () => {
+        stato[chiave] = !stato[chiave]; b.setAttribute('aria-pressed', stato[chiave] ? 'true' : 'false'); b.classList.toggle('acceso', stato[chiave]);
+        if (chiave !== 'respira') { if (stato[chiave] && !preparaAudio()) { info.textContent = 'Il suono non è disponibile su questo telefono.'; return; } }
+        if (chiave === 'pioggia') scena.classList.toggle('piove', stato.pioggia);
+        if (chiave === 'camino') scena.classList.toggle('fuoco', stato.camino);
+        if (chiave === 'respira') respirazione();
+        aggiornaSuoni();
+      });
+      bott[chiave] = b; return b;
+    }
+    function respirazione() {
+      tRespiro.forEach(clearTimeout); tRespiro = [];
+      respiro.hidden = !stato.respira; if (!stato.respira) return;
+      const t = respiro.querySelector('.rl-resp-t'), c = respiro.querySelector('.rl-cerchio');
+      const ciclo = () => {
+        if (!vivo || !stato.respira) return;
+        t.textContent = 'Inspira…'; c.className = 'rl-cerchio su';
+        tRespiro.push(setTimeout(() => { if (!stato.respira) return; t.textContent = 'Espira…'; c.className = 'rl-cerchio giu'; }, 4000));
+        tRespiro.push(setTimeout(ciclo, 10000));
+      };
+      ciclo();
+    }
+    const comandi = el('div', { class: 'rl-comandi' },
+      interruttore('pioggia', '🌧️ Pioggia'), interruttore('camino', '🔥 Camino'), interruttore('fusa', '😺 Fusa'), interruttore('respira', '🫧 Respira'));
+
+    // ----- carezze -----
+    let attivo = false;
+    const accarezza = e => {
+      if (!attivo) return; const ora = Date.now(); ultimaCarezza = ora;
+      if (ac && nodi.fusa) vol(nodi.fusa, .75, .2);
+      if (ora - ultimoCuore > 230) {
+        ultimoCuore = ora; const r = zona.getBoundingClientRect(), s = scena.getBoundingClientRect();
+        const h = el('span', { class: 'rl-cuore', testo: ['💗', '🧡', '💛', '🤍'][Math.floor(Math.random() * 4)], style: `left:${Math.max(0, Math.min(94, (e.clientX - s.left) / s.width * 100 + (Math.random() - .5) * 8))}%;top:${Math.max(0, (e.clientY - s.top) / s.height * 100 - 4)}%` });
+        cuori.append(h); setTimeout(() => h.remove(), 1700); void r;
+      }
+      clearTimeout(tDecadi); tDecadi = setTimeout(aggiornaSuoni, 1000);
+    };
+    zona.addEventListener('pointerdown', e => { attivo = true; try { zona.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } preparaAudio(); accarezza(e); });
+    zona.addEventListener('pointermove', accarezza);
+    const fineCarezza = () => { attivo = false; clearTimeout(tDecadi); tDecadi = setTimeout(aggiornaSuoni, 1000); };
+    zona.addEventListener('pointerup', fineCarezza); zona.addEventListener('pointercancel', fineCarezza);
+
+    inPulizia(() => { vivo = false; clearTimeout(tCrepitio); clearTimeout(tDecadi); tRespiro.forEach(clearTimeout); try { if (ac) ac.close(); } catch (e) { /* ignora */ } });
+
+    radice.append(info, scena, comandi, el('p', { class: 'gioco-info rl-nota', testo: 'Se non senti i suoni, controlla che il telefono non sia in modalità silenziosa.' }));
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -3758,5 +3912,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048 } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax } };
 })();
