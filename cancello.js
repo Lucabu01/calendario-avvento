@@ -11,6 +11,9 @@
   const K = 'calendario-avvento:accesso';
   const cancello = document.getElementById('cancello');
 
+  const KA = 'calendario-avvento:admin';                                              // modalità prova (tutto sbloccato, cloud spento)
+  try { if (/[?&]admin=off/.test(location.search)) localStorage.removeItem(KA); } catch (e) { /* ignora */ }
+
   // niente cancello (accesso non impostato) oppure non verificabile: si entra direttamente
   if (!A || !A.hash || !(window.crypto && crypto.subtle)) { radice.classList.add('socio'); return; }
 
@@ -30,12 +33,12 @@
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const h = await impronta(campo.value);
-    if (h === A.hash) {
-      try { localStorage.setItem(K, A.hash); } catch (er) { /* ignora */ }
+    const h = await impronta(campo.value), admin = !!A.admin && h === A.admin;
+    if (h === A.hash || admin) {
+      try { localStorage.setItem(K, A.hash); if (admin) localStorage.setItem(KA, '1'); else localStorage.removeItem(KA); } catch (er) { /* ignora */ }
       msg.textContent = '';
       cancello.classList.add('apre');
-      setTimeout(() => radice.classList.add('socio'), 450);
+      setTimeout(() => { if (admin) location.reload(); else radice.classList.add('socio'); }, 450);   // in modalità prova si ricarica: l'app parte con tutto sbloccato
     } else {
       msg.textContent = A.errore || 'Mmm… non credo di conoscerti. Riprova!';
       cancello.classList.remove('scossa'); void cancello.offsetWidth; cancello.classList.add('scossa');

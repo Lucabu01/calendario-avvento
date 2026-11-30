@@ -201,8 +201,10 @@ const IMPOSTAZIONI = {
   // CANCELLO D'INGRESSO: prima di entrare si deve rispondere a una domanda (utile perché il sito è pubblico). Per cambiare la risposta:
   //   powershell -File strumenti\genera-chiave.ps1 -Risposta "la nuova risposta"   e incolla qui sotto l'hash stampato.
   // Non conta maiuscole, accenti e spazi. Resta ricordato sul telefono. Per toglierlo: accesso: null.
+  // "admin" = una SECONDA risposta (la tua) che apre il calendario in modalità prova: tutte le caselle sbloccate, e il salvataggio nel cloud spento (i tuoi test restano
+  //   solo su quel telefono). Per uscire dalla modalità prova: aggiungi ?admin=off in fondo all'indirizzo. Si cambia con strumenti\genera-chiave.ps1 come "hash".
   // ATTENZIONE: tiene fuori chi capita per caso, ma non è una vera cassaforte (chi sa leggere il codice può comunque guardare).
-  accesso: { domanda: "Chi sei?", hash: "7e1239fbeecbe224b8a24d8e629626064a05c777e756147e4edfaecf38a16abc", aiuto: "Per aprire il calendario dimmi chi sei.", errore: "Mmm… non credo di conoscerti. Riprova!" },
+  accesso: { domanda: "Chi sei?", hash: "7e1239fbeecbe224b8a24d8e629626064a05c777e756147e4edfaecf38a16abc", admin: "60b388000c67ccdedbe293a371605c2a9d1e9ef5fd3244cb96e0e85a608fa5c9", aiuto: "Per aprire il calendario dimmi chi sei.", errore: "Mmm… non credo di conoscerti. Riprova!" },
   // SALVATAGGIO NEL CLOUD (facoltativo): copia i dati che lui crea nell'app su Firebase, così non si perdono. Segui strumenti/FIREBASE-LEGGIMI.md
   // e incolla qui la configurazione del progetto, per esempio: firebase: { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
   // OPPURE, ancora più semplice, SENZA ACCESSO: aggiungi spazio: "avvento-2026" (e usa le regole di firestore-senza-accesso.rules): nessun account né password.

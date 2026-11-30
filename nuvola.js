@@ -14,7 +14,8 @@
   if (!conf || !conf.apiKey || !conf.projectId) return;
 
   const P = 'calendario-avvento:', TK = P + '_t', FB = '10.12.2';
-  const esclusa = k => !k.startsWith(P) || k === TK || k === P + 'accesso';
+  try { if (localStorage.getItem(P + 'admin') === '1') return; } catch (e) { /* ignora */ }          // modalità prova: niente cloud (i test non vanno nei dati veri)
+  const esclusa = k => !k.startsWith(P) || k === TK || k === P + 'accesso' || k === P + 'admin';
   const setOrig = Storage.prototype.setItem, remOrig = Storage.prototype.removeItem;
   const leggiT = () => { try { return JSON.parse(localStorage.getItem(TK) || '{}') || {}; } catch (e) { return {}; } };
   const scriviT = t => { try { setOrig.call(localStorage, TK, JSON.stringify(t)); } catch (e) { /* ignora */ } };

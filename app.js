@@ -6,6 +6,7 @@
   'use strict';
   const { el, mescola, festa } = AV;
   const S = IMPOSTAZIONI;
+  try { if (localStorage.getItem('calendario-avvento:admin') === '1') S.sbloccaTutto = true; } catch (e) { /* ignora */ }   // modalità prova (vedi cancello.js)
 
   /* ---------- Data di oggi (con modalità prova: ?data=2026-12-10) ---------- */
   const params = new URLSearchParams(location.search);
