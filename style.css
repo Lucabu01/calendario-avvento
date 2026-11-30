@@ -749,3 +749,25 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .rl-cursore input[type="range"] { width: 100%; height: 28px; accent-color: var(--rosso); }
 .rl-scelta { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: .9rem; font-weight: 700; color: var(--rosso-scuro); }
 .rl-scelta .bottone { min-width: 44px; padding-left: 0; padding-right: 0; }
+
+/* ---- gioco "biscotto" (biscotto della fortuna) ---- */
+.fc { text-align: center; }
+.fc-biscotto { display: block; width: min(100%, 320px); margin: 6px auto 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fc-biscotto svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fc:not(.aperto) .fc-biscotto { animation: fc-dondola 2.6s ease-in-out infinite; }
+@keyframes fc-dondola { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-3px); } }
+.fc-meta { transition: transform .7s cubic-bezier(.2, .9, .3, 1.2); }
+.fc.aperto .fc-m1 { transform: translate(-34px, 14px) rotate(-16deg); transform-origin: 70px 150px; }
+.fc.aperto .fc-m2 { transform: translate(34px, 14px) rotate(16deg); transform-origin: 230px 150px; }
+.fc-striscia { display: grid; justify-items: center; max-height: 0; opacity: 0; overflow: hidden; transform: translateY(-28px); transition: max-height .8s ease, opacity .6s ease .2s, transform .8s ease .1s; }
+.fc.aperto .fc-striscia { max-height: 320px; opacity: 1; transform: none; }
+.fc-carta { width: min(100%, 320px); margin: 2px auto 0; padding: 16px 18px; border-radius: 4px; background: #fffdf5; border: 1px solid #e6d9b5; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); transform: rotate(-1.2deg); }
+.fc-frase { margin: 0 0 10px; font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; line-height: 1.4; color: #3a2a1a; }
+.fc-numeri { margin: 0; font-size: .78rem; letter-spacing: .5px; color: #9a8a6a; }
+.fc-az { margin: 14px 0 6px; min-height: 44px; visibility: hidden; }
+.fc.aperto .fc-az { visibility: visible; }
+.fc-raccolta { text-align: left; margin: 12px auto 0; width: min(100%, 340px); background: #fffaf0; border: 2px solid rgba(212, 169, 74, .55); border-radius: 12px; padding: 6px 12px; }
+.fc-raccolta[hidden] { display: none; }
+.fc-raccolta summary { cursor: pointer; font-weight: 700; color: var(--rosso-scuro); padding: 8px 0; }
+.fc-raccolta ol { margin: 4px 0 8px; padding-left: 22px; }
+.fc-raccolta li { margin: 8px 0; font-size: .9rem; line-height: 1.35; color: #3a2a1a; }

@@ -104,6 +104,11 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
+   gioco: "biscotto"  → BISCOTTO DELLA FORTUNA. Un biscotto che si spezza con un tocco e fa uscire un bigliettino con un messaggio (e sei "numeri
+                       fortunati" a caso). Si possono aprire biscotti all'infinito: i messaggi non si ripetono finché non sono finiti tutti, e quelli
+                       già letti restano in una "raccolta" da rileggere. I 38 messaggi di base sono una BOZZA scritta da Claude, da rileggere e correggere:
+                       per sostituirli passa messaggi: ["frase 1", "frase 2", ...] (anche solo 10-15 bastano).
+                       Facoltativo: suggerimento: "testo sopra il biscotto"
    gioco: "relax"     → ANGOLO DI CALMA (nessun punteggio, nessuna sfida). Una finestra di notte e il gatto che dorme su una coperta: si può
                        accarezzare col dito (arrivano i cuoricini e le fusa), accendere la pioggia sul vetro e il camino che scoppietta (suoni
                        veri in media/suoni: pioggia e camino sono registrazioni CC0 ripetute senza stacco, le fusa sono sintetizzate; sotto ci sono i cursori per l'intensità e tre tipi di pioggia A/B/C) e fare la respirazione guidata (cerchio che si allarga e si stringe: inspira 4 s, espira 6 s).
@@ -1133,7 +1138,7 @@ const GIORNI = [
   { giorno: 13, titolo: "", tipo: "gioco", gioco: "regalo", buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "Valido per una serata film: scegli tu, io non fiato.", firma: "" } },
   { giorno: 14, titolo: "", tipo: "gioco", gioco: "casanuova" },
   { giorno: 15, titolo: "", tipo: "gioco", gioco: "relax", nome: "Max" },
-  { giorno: 16, titolo: "" },
+  { giorno: 16, titolo: "", tipo: "gioco", gioco: "biscotto" },
   { giorno: 17, titolo: "" },
   { giorno: 18, titolo: "" },
   { giorno: 19, titolo: "" },

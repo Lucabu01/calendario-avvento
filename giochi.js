@@ -3718,6 +3718,109 @@ const AV = (() => {
     return radice;
   }
 
+  /* ----------------------------------------------------------------- BISCOTTO DELLA FORTUNA */
+  // BOZZA dei messaggi scritta da Claude: da rileggere e cambiare (si possono sostituire da contenuti.js con messaggi: [...]).
+  const BISCOTTI = [
+    'Oggi qualcuno pensa a te più di quanto immagini.',
+    'Oggi ti ricorderai tutto. Quasi. Le chiavi sono nella tasca di sinistra.',
+    'Il posto più caldo del divano è già stato occupato da Max. Se lo vuoi, chiedi gentilmente.',
+    'Una cosa piccola oggi andrà benissimo. Accorgitene.',
+    'Il pacco che aspetti arriverà esattamente quando sarai sotto la doccia.',
+    'Oggi non devi essere produttivo. Devi solo essere te.',
+    'Chi dimentica le cose, ricorda le persone. Funziona così.',
+    'Un abbraccio ti aspetta. Non scade, ma è meglio non farlo aspettare.',
+    'Scrivi sulle scatole cosa c\'è dentro. (Sì, te l\'hanno già detto.)',
+    'Lunedì sarà gentile con te. Non è una promessa, è una speranza.',
+    'Il gatto ti ha scelto. Non è cosa da poco: fa il difficile con tutti.',
+    'Stasera si mangia bene. Non so cosa, ma lo so.',
+    'Ricordati di bere un bicchiere d\'acqua. Lo dice il biscotto, non io.',
+    'Qualcuno ride ancora a una tua battuta di tre settimane fa.',
+    'Oggi una coccola al gatto vale doppio.',
+    'Non hai perso niente. È solo in un posto che ancora non hai guardato.',
+    'Un giorno questa casa sarà piena di libri. Intanto, una mensola alla volta.',
+    'Il momento giusto per fare una pausa è esattamente adesso.',
+    'Fai finta di essere calmo: di solito funziona.',
+    'Domani avrai già dimenticato questo messaggio. Per fortuna c\'è la raccolta.',
+    'Una persona che ti vuole bene ti sta pensando mentre leggi questo.',
+    'Ti conviene portare l\'ombrello. O comunque sapere dove l\'hai lasciato.',
+    'Oggi le cose vanno al loro posto. Anche quelle che non sai dove sia.',
+    'C\'è una playlist giusta per questo momento. La troverai a metà del secondo ascolto.',
+    'Il tuo lato migliore oggi è quello che fa le fusa.',
+    'Nessuna notifica è urgente quanto una pausa caffè.',
+    'Hai fatto più cose di quelle che ti accorgi di aver fatto.',
+    'Presto avrai un nuovo angolo preferito. Il gatto lo troverà prima di te.',
+    'Non esistono errori di trasloco: solo scatole con una storia.',
+    'Un pensiero gentile ti sta arrivando. Tieni il telefono a portata di mano.',
+    'La giornata migliore è quella in cui ci si sente a casa. Anche in mezzo alle scatole.',
+    'Fai una cosa per volta, e falla bene. Il gatto lo fa da sempre.',
+    'Oggi qualcosa si sistemerà da solo. Lascialo fare.',
+    'Se non sai dove sono gli occhiali, guarda sulla testa. Ma poi dillo a me.',
+    'Ricordati che sei bravo in cose che nemmeno sai di saper fare.',
+    'Stasera: divano, coperta, gatto. Nell\'ordine che preferisci.',
+    'La fortuna di oggi ha le orecchie a punta e fa miao.',
+    'Non è tardi. Non è presto. È proprio il momento giusto.'
+  ];
+
+  function biscotto(cfg) {
+    const MSG = (Array.isArray(cfg.messaggi) && cfg.messaggi.length ? cfg.messaggi : BISCOTTI).map(String);
+    const CH = 'calendario-avvento:biscotto:' + (cfg.id || 'biscotto');
+    const N = MSG.length;
+    let d = { ordine: [], pos: 0, aperti: [] };
+    try {
+      const r = JSON.parse(localStorage.getItem(CH) || 'null');
+      if (r) d = { ordine: (r.ordine || []).filter(i => i >= 0 && i < N), pos: Number(r.pos) || 0, aperti: (r.aperti || []).filter(i => i >= 0 && i < N) };
+    } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* ignora */ } };
+    const mazzo = escludi => { const o = mescola([...Array(N).keys()]); if (escludi != null && N > 1 && o[0] === escludi) [o[0], o[1]] = [o[1], o[0]]; return o; };
+    if (d.ordine.length !== N || d.pos >= N) { d.ordine = mazzo(); d.pos = 0; }
+
+    const radice = el('div', { class: 'fc' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Tocca il biscotto per spezzarlo.' });
+    const forma = 'M34 128C34 52 128 30 160 92C192 30 266 52 266 128C266 168 202 176 150 152C98 176 34 168 34 128Z';
+    const bott = el('button', { class: 'fc-biscotto', type: 'button', 'aria-label': 'Spezza il biscotto' });
+    bott.innerHTML = `
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="fc-oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c56a"/><stop offset="1" stop-color="#d79a3a"/></linearGradient>
+          <clipPath id="fc-sx"><rect x="0" y="0" width="150" height="200"/></clipPath>
+          <clipPath id="fc-dx"><rect x="150" y="0" width="150" height="200"/></clipPath>
+        </defs>
+        <ellipse cx="150" cy="184" rx="104" ry="9" fill="rgba(0,0,0,.2)"/>
+        <g class="fc-meta fc-m1" clip-path="url(#fc-sx)"><path d="${forma}" fill="url(#fc-oro)" stroke="#a8691a" stroke-width="3" stroke-linejoin="round"/><path d="M70 100C90 70 128 66 148 96" fill="none" stroke="#fff3c9" stroke-width="4" stroke-linecap="round" opacity=".6"/></g>
+        <g class="fc-meta fc-m2" clip-path="url(#fc-dx)"><path d="${forma}" fill="url(#fc-oro)" stroke="#a8691a" stroke-width="3" stroke-linejoin="round"/><path d="M178 90C200 66 236 72 250 100" fill="none" stroke="#fff3c9" stroke-width="4" stroke-linecap="round" opacity=".6"/></g>
+      </svg>`;
+    const striscia = el('div', { class: 'fc-striscia' });
+    const frase = el('p', { class: 'fc-frase' }), numeri = el('p', { class: 'fc-numeri' });
+    striscia.append(el('div', { class: 'fc-carta' }, frase, numeri));
+    const altro = el('button', { class: 'bottone fc-altro', type: 'button', testo: '🥠 Un altro biscotto' });
+    const raccolta = el('details', { class: 'fc-raccolta' });
+    let aperto = false;
+
+    function disegnaRaccolta() {
+      raccolta.hidden = !d.aperti.length;
+      raccolta.replaceChildren(el('summary', { testo: `📜 I biscotti già aperti (${d.aperti.length} su ${N})` }),
+        el('ol', { reversed: 'reversed' }, ...[...d.aperti].reverse().map(i => el('li', { testo: MSG[i] }))));
+    }
+    function apri() {
+      if (aperto) return; aperto = true;
+      const i = d.ordine[d.pos++]; if (d.pos >= N) { d.ordine = mazzo(i); d.pos = 0; }
+      if (!d.aperti.includes(i)) d.aperti.push(i);
+      salva();
+      const n = new Set(); while (n.size < 6) n.add(1 + Math.floor(Math.random() * 90));
+      frase.textContent = MSG[i]; numeri.textContent = 'Numeri fortunati: ' + [...n].sort((a, b) => a - b).join(' · ');
+      radice.classList.add('aperto'); info.textContent = '';
+      disegnaRaccolta();
+      setTimeout(() => { if (radice.isConnected) striscia.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 500);
+    }
+    function nuovo() { aperto = false; radice.classList.remove('aperto'); info.textContent = cfg.suggerimento || 'Tocca il biscotto per spezzarlo.'; }
+    bott.addEventListener('click', apri);
+    altro.addEventListener('click', nuovo);
+
+    radice.append(info, bott, striscia, el('div', { class: 'fc-az' }, altro), raccolta);
+    disegnaRaccolta();
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -3952,5 +4055,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048, relax, biscotto } };
 })();
