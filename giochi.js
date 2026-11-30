@@ -2878,9 +2878,9 @@ const AV = (() => {
   // un codice da copiare/incollare per portare il quiz su un altro telefono.
   function quizlui(cfg) {
     const CH = 'calendario-avvento:quizlui:' + (cfg.id || 'quiz');
-    const SUGG = cfg.suggerimenti || ['Qual è il tuo colore preferito?', 'Qual è il tuo cibo preferito?', 'Cosa ordini sempre in pizzeria?', 'Qual è il tuo film preferito?',
-      'Qual è la tua canzone del momento?', 'Dove sogni di andare in vacanza?', 'Qual è il tuo animale preferito?', 'Com\'è la tua colazione perfetta?',
-      'Qual è la tua stagione preferita?', 'Qual è la cosa che dimentichi sempre?'];
+    const SUGG = cfg.suggerimenti || ['Qual è il mio colore preferito?', 'Qual è il mio cibo preferito?', 'Cosa ordino sempre in pizzeria?', 'Qual è il mio film preferito?',
+      'Qual è la mia canzone del momento?', 'Dove sogno di andare in vacanza?', 'Qual è il mio animale preferito?', 'Com\'è la mia colazione perfetta?',
+      'Qual è la mia stagione preferita?', 'Qual è la cosa che dimentico sempre?'];
     const VERDETTI = cfg.verdetti || [[100, 'Perfetto! Altro che dimenticone 😎'], [70, 'Quasi quasi! Qualche dimenticanza, ma ci sei 💛'], [40, 'Hmm… il tuo lato dimenticone colpisce ancora 😅'], [0, 'Sei un dimenticone confermato 🫠 (si rimedia con tante coccole)']];
     const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
     const valida = x => x && typeof x.q === 'string' && x.q.trim() && Array.isArray(x.o) && x.o.length >= 1 && x.o.every(o => typeof o === 'string' && o.trim());
@@ -2909,7 +2909,7 @@ const AV = (() => {
         const t = btn('Togli', () => { if (!confirm('Togliere questa domanda?')) return; d.domande.splice(i, 1); salva(); editor(); }, 'posti-togli');
         lista.append(el('div', { class: 'qz-card' }, el('div', { class: 'qz-q', testo: `${i + 1}. ${x.q}` }), el('div', { class: 'qz-r', testo: risp }), t));
       });
-      const dom = el('input', { class: 'estr-campo', type: 'text', maxlength: '120', placeholder: 'La domanda (es. Qual è il tuo colore preferito?)', style: 'width:100%;box-sizing:border-box' });
+      const dom = el('input', { class: 'estr-campo', type: 'text', maxlength: '120', placeholder: 'La domanda (es. Qual è il mio colore preferito?)', style: 'width:100%;box-sizing:border-box' });
       const chips = el('div', { class: 'posti-chip-riga' }, SUGG.filter(s => !d.domande.some(x => x.q === s)).slice(0, 6).map(s => { const c = el('button', { class: 'posti-chip', type: 'button', testo: s }); c.addEventListener('click', () => { dom.value = s; dom.focus(); }); return c; }));
       const righe = [0, 1, 2, 3].map(i => {
         const r = el('input', { type: 'radio', name: 'qz-giusta', value: String(i) }); if (i === 0) r.checked = true;
