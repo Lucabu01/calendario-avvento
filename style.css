@@ -517,7 +517,7 @@ div.media svg { display: block; width: 100%; height: auto; }
 .tav-ov .bottone { align-self: center; margin-top: 6px; }
 
 /* tavolata rotonda */
-.tav-tavola { position: relative; width: 100%; max-width: 320px; aspect-ratio: 340 / 392; margin: 0 auto 8px; }
+.tav-tavola { position: relative; width: 100%; max-width: 320px; aspect-ratio: 340 / 432; margin: 0 auto 8px; }
 .tav-tavola svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tav-legno { fill: #a9742f; stroke: #7a4e17; stroke-width: 2; }
 .tav-bordo { fill: none; stroke: rgba(255, 233, 160, .55); stroke-width: 1.5; stroke-dasharray: 3 4; }

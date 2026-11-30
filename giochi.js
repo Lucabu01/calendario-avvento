@@ -2399,10 +2399,10 @@ const AV = (() => {
   // che ne compare uno nuovo si siede a un posto della tavolata di Natale; quando sono tutti seduti, festa! I posti occupati
   // restano salvati sul telefono. La fisica è fatta a mano (cerchi con integrazione di Verlet, nessuna libreria).
   function tavolata(cfg) {
-    const N = 8, MW = 320, MH = 440, LINEA = 68, G = 1700, H = 1 / 120;      // dimensioni del "mondo", linea del pericolo, gravità, passo di simulazione
-    const R = [14, 20, 27, 35, 44, 55, 67, 80];                                    // raggio di ogni fratello (dal più piccolo)
-    const COLORI = ['#e8745a', '#e8a43a', '#d8c23a', '#6cbf5a', '#3fb3b0', '#5a8fe0', '#b469d8', '#e0568a'];
-    const SEGNAPOSTO = ['🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑', '🎅'];            // finché non ci sono le foto
+    const N = 10, NT = 8, MW = 320, MH = 440, LINEA = 68, G = 1700, H = 1 / 120;      // dimensioni del "mondo", linea del pericolo, gravità, passo di simulazione
+    const R = [12, 16, 21, 27, 34, 42, 51, 61, 71, 82];                                    // raggio di ogni fratello (dal più piccolo)
+    const COLORI = ['#e8745a', '#e8a43a', '#d8c23a', '#6cbf5a', '#3fb3b0', '#5a8fe0', '#b469d8', '#e0568a', '#8a6ae0', '#e0a050'];
+    const SEGNAPOSTO = ['🐱', '🐶', '🍬', '🍪', '🎁', '🔔', '⭐', '🎄', '👑', '🎅'];            // finché non ci sono le foto
     const DAMP = .9998, MU = .01, ITER = 4, MAXV = 6;
 
     let sprites = null, misteri = null, s = 1, dpr = 1;
@@ -2418,17 +2418,19 @@ const AV = (() => {
     /* ---------- progressi salvati ---------- */
     const CH = 'calendario-avvento:tavolata:' + (cfg.id || 'tavolata');
     const leggi = () => {
-      try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r && Array.isArray(r.seduti)) return { seduti: Array.from({ length: N }, (_, i) => !!r.seduti[i]), record: Number(r.record) || 0 }; } catch (e) { /* ignora */ }
+      try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r && Array.isArray(r.seduti) && r.seduti.length === N) return { seduti: Array.from({ length: N }, (_, i) => !!r.seduti[i]), record: Number(r.record) || 0 }; } catch (e) { /* ignora */ }
       return { seduti: Array(N).fill(false), record: 0 };
     };
     const st = leggi();
     const salva = () => { try { localStorage.setItem(CH, JSON.stringify(st)); } catch (e) { /* ignora */ } };
 
     /* ---------- la tavolata (sopra il gioco): tavolo tondo, piatti stilizzati, i fratelli seduti intorno ---------- */
-    const TW = 340, TH = 392, TCX = 170, TCY = 196;                                // misure del disegno (unità); il centro del tavolo
-    const ang = i => (-90 + i * 360 / N) * Math.PI / 180;
-    const piattiSvg = Array.from({ length: N }, (_, i) => {
-      const x = TCX + 62 * Math.cos(ang(i)), y = TCY + 62 * Math.sin(ang(i)), r = (ang(i) * 180 / Math.PI + 90).toFixed(1);
+    const TW = 340, TH = 432, TCX = 170, TCY = 196;                                // misure del disegno (unità); il centro del tavolo
+    const ang = k => (-90 + k * 360 / NT) * Math.PI / 180;            // k = posto attorno al tavolo (0..7); gli animali (0 e 1) mangiano a lato
+    const PET = [[38, 376, 74, 398], [302, 376, 266, 398]];             // [x foto, y foto, x ciotola, y ciotola]
+    const piattiSvg = Array.from({ length: NT }, (_, k) => {
+      const i = k + 2;
+      const x = TCX + 62 * Math.cos(ang(k)), y = TCY + 62 * Math.sin(ang(k)), r = (ang(k) * 180 / Math.PI + 90).toFixed(1);
       return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})" class="tav-piatto" data-p="${i}">
         <line x1="-19" y1="-8" x2="-19" y2="9" class="tav-posata"/><line x1="-22" y1="-8" x2="-22" y2="-2" class="tav-posata"/><line x1="-16" y1="-8" x2="-16" y2="-2" class="tav-posata"/>
         <path d="M19 -8 Q24 0 19 9 Z" class="tav-posata tav-coltello"/>
@@ -2438,11 +2440,12 @@ const AV = (() => {
       <defs><radialGradient id="tav-tela" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#d9363f"/><stop offset="1" stop-color="#8e1620"/></radialGradient></defs>
       <circle cx="${TCX}" cy="${TCY}" r="100" class="tav-legno"/><circle cx="${TCX}" cy="${TCY}" r="94" fill="url(#tav-tela)"/>
       <circle cx="${TCX}" cy="${TCY}" r="88" class="tav-bordo"/>
-      ${piattiSvg.replace(/translate\(([\d.]+) ([\d.]+)\)/g, (m, px, py) => `translate(${px} ${py})`)}
+      ${piattiSvg}
+      ${PET.map((q, i) => `<g class="tav-piatto" data-p="${i}" transform="translate(${q[2]} ${q[3]})"><ellipse rx="15" ry="8" class="tav-fondo"/><ellipse rx="10" ry="4.8" class="tav-incavo"/></g>`).join('')}
       <text x="${TCX}" y="${TCY + 11}" text-anchor="middle" font-size="28">🎄</text></svg>`;
     const postiEl = fr.map((_, i) => {
-      const x = TCX + 140 * Math.cos(ang(i)), y = TCY + 146 * Math.sin(ang(i));
-      return el('div', { class: 'tav-posto' + (Math.sin(ang(i)) < -.5 ? ' su' : ''), style: `left:${(x / TW * 100).toFixed(2)}%;top:${(y / TH * 100).toFixed(2)}%` }, el('div', { class: 'tav-faccia' }), el('div', { class: 'tav-nome' }));
+      const k = i - 2, x = i < 2 ? PET[i][0] : TCX + 140 * Math.cos(ang(k)), y = i < 2 ? PET[i][1] : TCY + 146 * Math.sin(ang(k));
+      return el('div', { class: 'tav-posto' + (i >= 2 && Math.sin(ang(k)) < -.5 ? ' su' : ''), style: `left:${(x / TW * 100).toFixed(2)}%;top:${(y / TH * 100).toFixed(2)}%` }, el('div', { class: 'tav-faccia' }), el('div', { class: 'tav-nome' }));
     });
     const tavola = el('div', { class: 'tav-tavola' }); tavola.innerHTML = tavolaSvg; tavola.append(...postiEl);
     function mostraPosto(i, nuovo) {

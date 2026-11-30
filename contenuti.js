@@ -74,12 +74,12 @@
                        LE SCELTE DEI FILTRI SONO FISSE e si decidono qui (non si possono aggiungere dal telefono): categorie (tipo di cucina), zone,
                        e opzioni: { atmosfera: [...], serata: [...], pratico: [...], particolare: [...] }. Nei posti si usano solo valori di queste liste.
                        Facoltativi: citta: "Pisa", invito: "Dove ceniamo...?", vuoto: "testo quando la lista è vuota"
-   gioco: "tavolata" → Suika Game con le FOTO di 8 palline (i 7 fratelli + una) al posto della frutta. Si trascina il dito e si lascia andare: due palline
-                       uguali che si toccano si fondono in quella dopo (dalla prima all'ottava). Una pallina non ancora scoperta si vede come "?"; la prima volta che prende parte a una fusione
-                       (o nasce da una fusione) si rivela e si siede a un posto della tavolata di Natale (in alto); con tutti e 8 seduti c'è la festa. I posti occupati restano salvati
+   gioco: "tavolata" → Suika Game con le FOTO di 10 palline (2 animali + 8 persone) al posto della frutta. Si trascina il dito e si lascia andare: due palline
+                       uguali che si toccano si fondono in quella dopo (dalla prima alla decima). Una pallina non ancora scoperta si vede come "?"; la prima volta che prende parte a una fusione
+                       (o nasce da una fusione) si rivela e si siede a un posto della tavolata di Natale (in alto); con tutti e 10 a tavola c'è la festa. I posti occupati restano salvati
                        sul telefono. Se la pila supera la linea tratteggiata per troppo tempo la partita finisce (si riprova, i posti restano).
-                       fratelli: [ { nome: "Marco", foto: "media/fratelli/1.jpg" }, ... ]  (8 voci, in ORDINE DI FUSIONE: il primo è la pallina più
-                       piccola, l'ottavo la più grande). "foto" è facoltativa: se manca si usa media/fratelli/N.jpg (N = 1..8) e, se anche
+                       fratelli: [ { nome: "Marco", foto: "media/fratelli/1.jpg" }, ... ]  (10 voci, in ORDINE DI FUSIONE: il primo è la pallina più
+                       piccola, l'ottavo la più grande). "foto" è facoltativa: se manca si usa media/fratelli/N.jpg (N = 1..10) e, se anche
                        quello non c'è, un segnaposto natalizio. Foto QUADRATE (il viso al centro), ~200x200 px e leggere. Facoltativi: nome,
                        soprannome (scritto piccolo sotto il nome), emoji (segnaposto), suggerimento: "testo sotto la tavolata", id (se ci fossero due tavolate)
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
@@ -1070,9 +1070,9 @@ const GIORNI = [
       {nome:"La Bell’Ardenza", indirizzo:"Via Oreste Franchini, 4/6", tipo:["Cucina toscana"], zona:"Fuori città", prezzo:"€€€", budget:45, atmosfera:[], serata:[], pratico:["serve prenotare"], particolare:[], chiuso:[], pasti:["cena"], tardi:false, orari:"dom 19–22:30; lun–gio 19–22; ven–sab 19–22:30", nota:"Voto 4,7 su 51 recensioni; a cena aperto tutti i giorni.", link:"https://www.google.com/maps/place/La+Bell%E2%80%99Ardenza/data=!4m2!3m1!1s0x12d5e9001741de75:0xf73df3c6e02a1839"}
     ] },
   { giorno: 9, titolo: "", tipo: "gioco", gioco: "tavolata",
-    // Le 8 palline (i 7 fratelli + l'ottava), in ordine di fusione (la prima è la più piccola, l'ottava la più grande). Nomi e foto da mettere insieme.
-    // Foto: media/fratelli/1.jpg ... 8.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
-    fratelli: [ { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
+    // Le 10 palline in ordine di fusione (la prima è la più piccola): Max (gatto) e Ace (cane) mangiano a lato del tavolo, poi gli 8 seduti intorno. Nomi e foto da mettere insieme.
+    // Foto: media/fratelli/1.jpg ... 10.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
+    fratelli: [ { nome: "Max" }, { nome: "Ace" }, { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
   { giorno: 10, titolo: "" },
   { giorno: 11, titolo: "" },
   { giorno: 12, titolo: "" },
