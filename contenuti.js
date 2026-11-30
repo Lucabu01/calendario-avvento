@@ -108,7 +108,8 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        verde, bianco o a colori veri; si regolano dettaglio e luce e si può invertire. Si può scegliere un'altra foto dal telefono (non viene
                        salvata) o rimettere Max. Il riquadro tratteggiato sulla foto è la parte che finisce nello SFONDO dell'iPhone (1170 x 2532, con
                        la parte alta più scura per leggere l'orologio): si sposta toccando la foto, poi "Salva come sfondo" (foglio di condivisione di iOS).
-                       Facoltativo: foto: "media/max.png", sfondo: "adatta" (lo sfondo usa tutto il ritratto, per i ritagli senza sfondo; senza, usa un'inquadratura verticale), inverti: true, dett: 85, parola: "MAX" (le lettere ripetute nello stile «parola»), suggerimento: "testo sopra la foto"
+                       Sfondo "Cuori e stelle": cuori e stelle fatti di caratteri, grandi e piccoli, sparsi dietro a Max (tasto «Cambia disposizione» per rimescolarli; si può anche togliere Max e
+                       tenere solo cuori e stelle). Facoltativo: deco: "cs" (parte già con i cuori e le stelle), foto: "media/max.png", sfondo: "adatta" (lo sfondo usa tutto il ritratto, per i ritagli senza sfondo; senza, usa un'inquadratura verticale), inverti: true, dett: 85, parola: "MAX" (le lettere ripetute nello stile «parola»), suggerimento: "testo sopra la foto"
    gioco: "mealprep"  → MEAL PREP. Per chi lavora spesso fuori casa e vuole risparmiare. Scheda "Settimana": si scelgono giorni e pasti da preparare (pranzi, cene) e
                        "Genera la mia settimana" propone i piatti, scegliendo tra 29 ricette adatte a essere preparate in anticipo, in modo che la settimana
                        sia equilibrata e che ogni pasto sia ancora buono il giorno in cui lo si mangia (altrimenti segna "da congelare"). Ogni pasto si può

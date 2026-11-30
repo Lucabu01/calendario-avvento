@@ -4701,8 +4701,8 @@ const AV = (() => {
     const RAMPA = ' .:-=+*#%@', FONT = '"SF Mono", Menlo, Consolas, "Courier New", monospace';
     const COLORI = { oro: ['Oro', '#e8c067'], verde: ['Verde', '#6dff9b'], bianco: ['Bianco', '#f4f1e6'], vero: ['Colori veri', null] };
     const STILI = { lettere: 'Lettere', parola: PAROLA, punti: 'Punti' };
-    let o = { stile: 'lettere', colore: 'oro', dett: Math.max(30, Math.min(120, Number(cfg.dett) || 72)), luce: 0, inverti: cfg.inverti !== false, fx: .5, fy: .5 };
-    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) o = { stile: STILI[r.stile] ? r.stile : o.stile, colore: COLORI[r.colore] ? r.colore : o.colore, dett: Math.max(30, Math.min(120, Number(r.dett) || o.dett)), luce: Math.max(-50, Math.min(50, Number(r.luce) || 0)), inverti: r.inverti == null ? o.inverti : !!r.inverti, fx: Math.max(0, Math.min(1, r.fx == null ? .5 : Number(r.fx))), fy: Math.max(0, Math.min(1, r.fy == null ? .5 : Number(r.fy))) }; } catch (e) { /* ignora */ }
+    let o = { stile: 'lettere', colore: 'oro', dett: Math.max(30, Math.min(120, Number(cfg.dett) || 72)), luce: 0, inverti: cfg.inverti !== false, fx: .5, fy: .5, deco: cfg.deco === 'cs' ? 'cs' : 'no', max: true, seme: 7 };
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) o = { stile: STILI[r.stile] ? r.stile : o.stile, colore: COLORI[r.colore] ? r.colore : o.colore, dett: Math.max(30, Math.min(120, Number(r.dett) || o.dett)), luce: Math.max(-50, Math.min(50, Number(r.luce) || 0)), inverti: r.inverti == null ? o.inverti : !!r.inverti, fx: Math.max(0, Math.min(1, r.fx == null ? .5 : Number(r.fx))), fy: Math.max(0, Math.min(1, r.fy == null ? .5 : Number(r.fy))), deco: r.deco === 'cs' ? 'cs' : r.deco === 'no' ? 'no' : o.deco, max: r.max !== false, seme: Math.floor(Number(r.seme)) || 7 }; } catch (e) { /* ignora */ }
     const salva = () => { try { localStorage.setItem(CH, JSON.stringify(o)); } catch (e) { /* ignora */ } };
 
     const radice = el('div', { class: 'rit' });
@@ -4728,7 +4728,40 @@ const AV = (() => {
       x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
       return x.getImageData(0, 0, cols, rows).data;
     }
-    function pittura(c, w, h, cols, rows, dati, rif) {                       // rif = campione della parte che conta (l'inquadratura): da lì si calcolano i toni
+    /* ---------- cuori e stelle in ASCII, grandi e piccoli, sparsi sullo sfondo (la disposizione dipende dal "seme") ---------- */
+    function decora(c, w, h, cols, rows) {
+      let sd = o.seme | 0; const rnd = () => { sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const cw = w / cols, ch = h / rows, forme = [], N = Math.round(cols * rows / 300);
+      for (let t = 0; t < 1200 && forme.length < N; t++) {
+        const R = (2.6 + 11 * Math.pow(rnd(), 2.2)) * cw, X = rnd() * w, Y = rnd() * h, tipo = rnd() < .5 ? 'c' : 's', a = .45 + .5 * rnd(), rot = (rnd() - .5) * .7;
+        if (forme.some(f => Math.hypot(f.X - X, f.Y - Y) < (f.R + R) * 1.08)) continue;
+        forme.push({ X, Y, R, tipo, a, rot });
+      }
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `bold ${ch * .86}px ${FONT}`;
+      const fisso = COLORI[o.colore][1];
+      for (const f of forme) {
+        const pts = []; if (f.tipo === 's') for (let k = 0; k < 10; k++) { const an = -Math.PI / 2 + f.rot + k * Math.PI / 5, rr = k % 2 ? f.R * .45 : f.R * 1.08; pts.push([f.X + Math.cos(an) * rr, f.Y + Math.sin(an) * rr]); }
+        const dentro = (x, y) => {
+          if (f.tipo === 'c') { const u = (x - f.X) / (f.R * .95), v = -(y - f.Y) / (f.R * .95) + .12, q = u * u + v * v - 1; return q * q * q - u * u * v * v * v <= 0; }
+          let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins;
+        };
+        const q0 = Math.max(0, Math.floor((f.X - f.R * 1.4) / cw)), q1 = Math.min(cols - 1, Math.ceil((f.X + f.R * 1.4) / cw)), r0 = Math.max(0, Math.floor((f.Y - f.R * 1.4) / ch)), r1 = Math.min(rows - 1, Math.ceil((f.Y + f.R * 1.4) / ch));
+        const gw = q1 - q0 + 1, gh = r1 - r0 + 1; if (gw <= 0 || gh <= 0) continue;
+        const m = new Uint8Array(gw * gh), val = (r, q) => (q < 0 || r < 0 || q >= gw || r >= gh) ? 0 : m[r * gw + q];
+        for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) m[r * gw + q] = dentro((q0 + q + .5) * cw, (r0 + r + .5) * ch) ? 1 : 0;
+        const bordo = (r, q) => val(r, q) && !(val(r - 1, q) && val(r + 1, q) && val(r, q - 1) && val(r, q + 1));
+        c.globalAlpha = f.a; c.fillStyle = fisso || (f.tipo === 'c' ? '#ff7a9c' : '#ffd36a');
+        for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) {
+          if (!val(r, q)) continue;
+          const k = bordo(r, q) ? '#' : (bordo(r - 1, q) || bordo(r + 1, q) || bordo(r, q - 1) || bordo(r, q + 1)) ? '+' : ((q + r) % 2 ? ':' : '.');
+          c.fillText(k, (q0 + q + .5) * cw, (r0 + r + .5) * ch);
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    function pittura(c, w, h, cols, rows, dati, rif, sopra) {                // rif = campione della parte che conta (l'inquadratura): da lì si calcolano i toni; sopra = disegna sopra uno sfondo già pronto
+      if (!sopra) { c.fillStyle = '#0b0f0d'; c.fillRect(0, 0, w, h); if (o.deco === 'cs') decora(c, w, h, cols, rows); }
+      if (!o.max) return;
       const n = cols * rows, lum = new Float32Array(n), lumo = v => (.299 * v[0] + .587 * v[1] + .114 * v[2]) / 255;
       for (let i = 0; i < n; i++) lum[i] = lumo([dati[i * 4], dati[i * 4 + 1], dati[i * 4 + 2]]);
       const sorg = rif || dati, rlv = []; for (let i = 0; i < sorg.length / 4; i++) if (sorg[i * 4 + 3] >= 128) rlv.push(lumo([sorg[i * 4], sorg[i * 4 + 1], sorg[i * 4 + 2]]));   // i toni si calcolano solo sulle parti visibili (non trasparenti)
@@ -4736,13 +4769,13 @@ const AV = (() => {
       const ord = Float32Array.from(rl).sort(), lo = ord[Math.floor(nr * .02)], hi = ord[Math.floor(nr * .98)], span = Math.max(.08, hi - lo);
       const rango = v => { let a = 0, b = nr; while (a < b) { const m = (a + b) >> 1; if (ord[m] < v) a = m + 1; else b = m; } return a / nr; };   // "equalizza": usa tutta la gamma dei toni
       const gamma = Math.pow(2, -o.luce / 40);                                 // luce > 0 schiarisce
-      c.fillStyle = '#0b0f0d'; c.fillRect(0, 0, w, h);
       const cw = w / cols, ch = h / rows, fs = ch * .86; c.textAlign = 'center'; c.textBaseline = 'middle';
       const fisso = COLORI[o.colore][1];
       const base = new Float32Array(n); for (let i = 0; i < n; i++) base[i] = .3 * rango(lum[i]) + .7 * lim((lum[i] - lo) / span, 0, 1);
       const sfoca = (r, q) => { let s = 0, k = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const y = r + dy, x = q + dx; if (y >= 0 && y < rows && x >= 0 && x < cols) { s += base[y * cols + x]; k++; } } return s / k; };   // media locale: serve a far emergere i dettagli anche nelle zone scure
       for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
         const i = r * cols + q; if (dati[i * 4 + 3] < 128) continue;                 // fuori dal soggetto: niente
+        if (o.deco === 'cs') { c.fillStyle = '#0b0f0d'; c.fillRect(q * cw, r * ch, cw + .6, ch + .6); }   // dove c'è Max si cancella la decorazione che sta sotto
         let l = lim(.45 * base[i] + .55 * (.5 + 2.4 * (base[i] - sfoca(r, q))), 0, 1); l = Math.pow(l * l * (3 - 2 * l) * .6 + l * .4, gamma);   // contrasto a "S"
         if (o.inverti) l = 1 - l;
         if (l < .04) continue;
@@ -4785,9 +4818,8 @@ const AV = (() => {
       const c = document.createElement('canvas'); c.width = SW; c.height = SH; const x = c.getContext('2d');
       if (adatta) {                                                            // tutto il ritratto, a larghezza piena, un po' sotto il centro (l'orologio sta in alto)
         const cols = lim(Math.round(o.dett * 1.15), 40, 130), cwp = SW / cols, rows = Math.max(8, Math.round(SW * (img.naturalHeight / img.naturalWidth) / (cwp * 2))), alt = rows * cwp * 2;
-        x.fillStyle = '#0b0f0d'; x.fillRect(0, 0, SW, SH);
-        const arte = document.createElement('canvas'); arte.width = SW; arte.height = Math.round(alt); pittura(arte.getContext('2d'), SW, Math.round(alt), cols, rows, campiona(0, 0, img.naturalWidth, img.naturalHeight, cols, rows));
-        x.drawImage(arte, 0, Math.round((SH - alt) * .56));
+        x.fillStyle = '#0b0f0d'; x.fillRect(0, 0, SW, SH); if (o.deco === 'cs') decora(x, SW, SH, cols, Math.round(SH / (cwp * 2)));
+        if (o.max) { const arte = document.createElement('canvas'); arte.width = SW; arte.height = Math.round(alt); pittura(arte.getContext('2d'), SW, Math.round(alt), cols, rows, campiona(0, 0, img.naturalWidth, img.naturalHeight, cols, rows), null, true); x.drawImage(arte, 0, Math.round((SH - alt) * .56)); }
       } else {
         const t = ritaglioSfondo(), cols = lim(Math.round(o.dett * t.w / img.naturalWidth), 34, 96), cwp = SW / cols, rows = Math.round(SH / (cwp * 2));
         pittura(x, SW, SH, cols, rows, campiona(t.x, t.y, t.w, t.h, cols, rows));
@@ -4810,8 +4842,12 @@ const AV = (() => {
     function ridisegnaComandi() {
       const inv = el('label', { class: 'rit-riga rit-inv' }, el('input', { type: 'checkbox' }), el('span', { class: 'mp-lbl', testo: 'Inverti chiari e scuri' })); inv.querySelector('input').checked = o.inverti;
       inv.querySelector('input').addEventListener('change', e => { o.inverti = e.target.checked; salva(); disegna(); });
+      const mostra = el('label', { class: 'rit-riga rit-inv' }, el('input', { type: 'checkbox' }), el('span', { class: 'mp-lbl', testo: 'Mostra Max' })); mostra.querySelector('input').checked = o.max;
+      mostra.querySelector('input').addEventListener('change', e => { o.max = e.target.checked; salva(); disegna(); });
+      const rimescola = el('button', { class: 'bottone secondario', type: 'button', testo: '🎲 Cambia disposizione' }); rimescola.addEventListener('click', () => { o.seme = Math.floor(Math.random() * 1e6) + 1; salva(); disegna(); });
       comandi.replaceChildren(segm('Stile', STILI, o.stile, v => { o.stile = v; }), segm('Colore', COLORI, o.colore, v => { o.colore = v; }),
-        cursore('Dettaglio', 30, 120, o.dett, v => { o.dett = v; }), cursore('Luce', -50, 50, o.luce, v => { o.luce = v; }), inv);
+        segm('Sfondo', { no: 'Liscio', cs: '♥ ★ Cuori e stelle' }, o.deco, v => { o.deco = v; }), o.deco === 'cs' ? el('div', { style: 'text-align:center' }, rimescola) : null,
+        cursore('Dettaglio', 30, 120, o.dett, v => { o.dett = v; }), cursore('Luce', -50, 50, o.luce, v => { o.luce = v; }), inv, mostra);
     }
     const file = el('input', { type: 'file', accept: 'image/*', hidden: '' });
     file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; o.fx = .5; o.fy = .5; carica(URL.createObjectURL(f), false); uscita.replaceChildren(); });
