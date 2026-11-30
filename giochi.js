@@ -3200,6 +3200,183 @@ const AV = (() => {
     return radice;
   }
 
+  /* ------------------------------------------------------- CASA NUOVA (lista del trasloco + mobili) */
+  // Una lista di controllo completa per il trasloco (con la parte burocratica italiana), con le spunte, la possibilità di aggiungere voci
+  // proprie e un conto alla rovescia; più una sezione "Mobili" per tenere traccia di cosa comprare, ordinare e montare in ogni stanza.
+  // I testi della lista sono generici e vanno controllati sul sito del proprio Comune/ente: le regole cambiano da un posto all'altro.
+  // Con "!" davanti una voce è importante/con scadenza; dopo "|" c'è un chiarimento.
+  const CASA_LISTA = [
+    { t: '🔍 1. Prima di firmare (la casa)', v: [
+      '! Visita con calma, a diverse ore del giorno | rumori, luce, odori, umidità sui muri e agli angoli del soffitto, parcheggio',
+      'Prova acqua calda, rubinetti, scarichi, interruttori, prese, finestre e tapparelle, citofono',
+      '! Controlla impianti: caldaia e libretto di impianto, certificato/dichiarazione di conformità (elettrico e gas)',
+      '! Chiedi l\'APE (attestato di prestazione energetica) | il proprietario deve fornirlo',
+      'Chiedi le spese condominiali (importo e cosa comprendono) e il regolamento di condominio',
+      'Chiedi come sono le utenze: contatori, riscaldamento autonomo o centralizzato, internet/fibra disponibile',
+      'Misura stanze, porte, ascensore e scale: servono per mobili e per il furgone',
+      'Controlla la zona: mezzi, negozi, ZTL/parcheggio, raccolta rifiuti, scuole/servizi se servono'] },
+    { t: '📝 2. Contratto e documenti della casa', v: [
+      '! Leggi il contratto con attenzione (durata, canone, aggiornamento ISTAT, disdetta, spese a carico di chi) | fattelo rileggere da una seconda persona',
+      '! Se è un affitto: il contratto va REGISTRATO (di solito entro 30 giorni dalla firma, lo fa il proprietario o l\'agenzia) | chiedi la ricevuta di registrazione',
+      'Deposito cauzionale: importo, a chi va versato, ricevuta firmata | tracciabile (bonifico) meglio che in contanti',
+      '! Verbale di consegna con foto e inventario: segna ogni difetto già presente (graffi, macchie, rotture) | tieni una copia firmata',
+      'Se è un acquisto: rogito, voltura/volture, imposte, mutuo e assicurazione obbligatoria collegata | controlla con il notaio',
+      'Assicurazione casa (incendio, danni, responsabilità civile) | valuta una polizza per il contenuto',
+      'Fai copie/foto di tutti i documenti e conservale in una cartella (anche digitale)',
+      'Chiedi tutte le chiavi, i telecomandi, il codice del cancello/box e dell\'allarme (e quante copie)'] },
+    { t: '💡 3. Utenze e servizi', v: [
+      '! Luce: nuova attivazione, voltura o subentro | serve POD (codice del contatore), dati dell\'intestatario e lettura',
+      '! Gas: nuova attivazione, voltura o subentro | serve PDR (codice del contatore) e lettura',
+      'Acqua: contratto con il gestore locale e lettura contatore',
+      '! Internet/telefono: richiesta di trasloco della linea o nuova attivazione | spesso ci vogliono giorni o settimane, parti PRESTO',
+      '! Disdici o trasferisci le utenze della casa precedente, con lettura finale (foto del contatore) | così non paghi consumi non tuoi',
+      '! Rifiuti (TARI): comunica l\'inizio dell\'occupazione al Comune/gestore, e la cessazione per la casa lasciata | controlla le scadenze del tuo Comune',
+      'Canone RAI: controlla che sia aggiornato (di solito addebitato nella bolletta della luce) | se cambia l\'intestatario della luce, verifica',
+      'Condominio: contatta l\'amministratore, comunica i tuoi dati, chiedi tabella millesimale e modalità di pagamento',
+      'Controlla che le bollette arrivino all\'indirizzo giusto (o in digitale) e imposta i pagamenti'] },
+    { t: '🏛️ 4. Residenza e documenti (burocrazia)', v: [
+      '! Cambio di residenza: dichiarazione all\'anagrafe del Comune | di norma entro 20 giorni dal trasferimento; online o allo sportello. Controlla le regole del tuo Comune',
+      '! Se vi trasferite in due: nella dichiarazione indicate chi vive con chi (famiglia anagrafica) | serve per il nucleo e per alcuni servizi',
+      '! Dopo la dichiarazione l\'ufficio verifica che si viva davvero lì: tieni a portata di mano il contratto e un documento | possibile controllo della Polizia locale',
+      'Chiedi un certificato di residenza (o stato di famiglia) appena è pronto, può servire per molte pratiche',
+      '! Carta d\'identità: verifica se va aggiornata con il nuovo indirizzo (cartacea) o gestita dall\'anagrafe (CIE) | chiedi allo sportello',
+      '! Patente e libretto di circolazione: controlla che l\'aggiornamento dell\'indirizzo parta (di solito lo comunica il Comune alla Motorizzazione e arriva un adesivo da applicare) | se non arriva, informati',
+      'Tessera sanitaria e medico di base: se cambi Comune/ASL, scegli il nuovo medico e aggiorna i dati | porta tessera e documento',
+      'Agenzia delle Entrate: verifica che il domicilio fiscale sia aggiornato | normalmente segue la residenza',
+      'Se hai SPID, CIE o PEC: aggiorna l\'indirizzo dove richiesto',
+      'Elenca i documenti da aggiornare e fai una foto delle ricevute di ogni pratica'] },
+    { t: '📮 5. Avvisa chi deve sapere il nuovo indirizzo', v: [
+      '! Banca, carte di credito e investimenti | controlla anche dove arrivano le comunicazioni',
+      '! Assicurazioni (auto, salute, vita, casa) | un indirizzo sbagliato può cambiare il premio o far perdere comunicazioni importanti',
+      'Datore di lavoro / ufficio paghe e INPS/INAIL se serve',
+      'Poste: valuta il servizio di inoltro della posta | utile per qualche mese',
+      'Abbonamenti e servizi: streaming, palestra, riviste, telefonia mobile, app di consegna',
+      'Acquisti online e portali di spedizione: aggiorna indirizzi di consegna e fatturazione',
+      'Amici e parenti: manda il nuovo indirizzo (e scrivilo a mano per chi preferisce)',
+      'Università/scuola, albo professionale o associazioni, se ne fai parte',
+      'Targa e veicoli: controlla anche bollo e domicilio dell\'assicurazione | e un eventuale permesso ZTL/parcheggio del nuovo quartiere',
+      'Animali: aggiorna indirizzo e contatti nella banca dati/anagrafe (microchip) e dal veterinario | per i cani è obbligatorio, informati per gli altri animali'] },
+    { t: '📦 6. Organizza il trasloco', v: [
+      '! Fissa la data e prenota in anticipo furgone, ditta o amici/aiuti | evita fine mese e weekend',
+      'Compra scatole, nastro, pluriball, buste, pennarelli, etichette | scatole piccole per i libri e per le cose pesanti',
+      'Fai un piano per stanza: cosa va, cosa si regala, cosa si butta | meno cose = meno scatole',
+      '! Verifica con il Comune se serve un permesso per occupare il suolo pubblico (furgone in doppia fila) o per la ZTL | di solito va chiesto in anticipo',
+      'Prenota l\'ascensore (se condominio) e avvisa i vicini della data',
+      'Etichetta ogni scatola con stanza, contenuto e un colore | e un segno speciale per fragile e "da aprire subito"',
+      'Fai una lista/foto delle cose di valore e porta con te documenti, gioielli e oggetti importanti',
+      'Smonta i mobili con calma, conserva viti e pezzi piccoli in buste etichettate',
+      'Frigorifero e freezer: svuota e scongela 24-48 ore prima | lavatrice: svuota l\'acqua dai tubi',
+      'Pulizia: concorda chi pulisce la casa lasciata e quella nuova prima del trasloco, se si può',
+      'Chiavi: ricorda di restituire le chiavi e le copie al proprietario/agenzia e di farti rilasciare ricevuta'] },
+    { t: '🚚 7. Il giorno del trasloco', v: [
+      '! Foto/lettura dei contatori (luce, gas, acqua) alla casa vecchia e alla nuova | con data e ora',
+      'Fai un giro finale nella casa vecchia: armadi, cantina, balcone, ripostigli, prese, interruttori',
+      '! Verbale di riconsegna firmato (casa vecchia) e di consegna (casa nuova) | foto di ogni stanza',
+      'Prepara un kit del primo giorno: lampadine, caricabatterie, carta igienica, sapone, asciugamani, lenzuola, medicinali, cavo prolunga, attrezzi base',
+      'Tieni documenti, chiavi, telefono e portafoglio con te, non nel furgone',
+      'Acqua e cibo per chi aiuta | e ringrazia chi ti dà una mano',
+      'Proteggi pavimenti, spigoli e ascensore se serve',
+      'Spegni luci e chiudi acqua/gas nella casa vecchia prima di uscire'] },
+    { t: '🏠 8. Appena entrati nella casa nuova', v: [
+      '! Controlla subito lo stato della casa rispetto al verbale e segnala difetti nuovi per iscritto, con foto',
+      'Controlla che luce, gas, acqua e internet funzionino; se qualcosa non va, chiama subito il fornitore',
+      'Cambia la serratura o chiedi di farlo se è importante (e chiedi tutte le chiavi)',
+      'Controlla rilevatori di fumo/CO, la caldaia e il libretto di impianto',
+      'Scrivi il nome sul citofono e sulla cassetta delle lettere',
+      'Presentati all\'amministratore e ai vicini; chiedi giorni e modalità della raccolta rifiuti',
+      'Pulisci e organizza la cucina e il bagno per primi',
+      'Disponi i mobili con le misure: segna cosa manca nella sezione "Mobili"'] },
+    { t: '✅ 9. Dopo qualche settimana: ricontrolla tutto', v: [
+      '! Controlla che il cambio di residenza risulti completato (certificato nuovo) | in caso di dubbio chiedi all\'anagrafe',
+      '! Controlla che la nuova patente/libretto o i documenti siano aggiornati e che l\'adesivo sia arrivato',
+      '! Controlla le bollette: lettura iniziale giusta, intestatario giusto, nessun consumo della casa vecchia',
+      'Controlla che le utenze della casa vecchia siano chiuse e non arrivino addebiti',
+      'Controlla che posta e comunicazioni arrivino all\'indirizzo giusto (e che l\'inoltro della posta funzioni)',
+      'Controlla che il contratto di affitto sia stato registrato e conserva la ricevuta | e che il deposito cauzionale sia segnato',
+      'Controlla che banca, assicurazioni e lavoro abbiano il nuovo indirizzo',
+      'Riguarda la lista: tutto ciò che è ancora senza spunta va fatto o spostato'] }
+  ];
+  const STATI_MOBILI = ['💭 Da decidere', '🛒 Da comprare', '📦 Ordinato', '✅ Arrivato', '🔧 Montato'];
+  const STANZE_MOBILI = ['Ingresso', 'Soggiorno', 'Cucina', 'Camera', 'Bagno', 'Studio', 'Balcone', 'Altro'];
+  const MOBILI_IDEE = ['Letto', 'Materasso', 'Armadio', 'Comodino', 'Divano', 'Tavolo', 'Sedie', 'Mobile TV', 'Libreria', 'Scrivania', 'Scarpiera', 'Appendiabiti', 'Specchio', 'Tende', 'Lampade', 'Tappeto', 'Frigorifero', 'Lavatrice', 'Forno', 'Mensole'];
+
+  function casanuova(cfg) {
+    const CH = 'calendario-avvento:casa:' + (cfg.id || 'casa');
+    let d = { fatte: {}, mie: [], mobili: [], data: '' };
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) d = { fatte: r.fatte || {}, mie: Array.isArray(r.mie) ? r.mie : [], mobili: Array.isArray(r.mobili) ? r.mobili : [], data: r.data || '' }; } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* ignora */ } };
+    const LISTA = cfg.lista || CASA_LISTA;
+    const radice = el('div', { class: 'cs' });
+    let scheda = 'lista';
+    const btn = (t, f, cls = 'bottone') => { const b = el('button', { class: cls, type: 'button', testo: t }); b.addEventListener('click', f); return b; };
+    const campo = (ph, att = {}) => el('input', { class: 'estr-campo', type: 'text', maxlength: '120', placeholder: ph, 'aria-label': ph, style: 'width:100%;box-sizing:border-box', ...att });
+    const voci = () => LISTA.flatMap((g, gi) => g.v.map((t, vi) => ({ id: `${gi}.${vi}`, g: g.t, t })));
+
+    /* ---------- lista delle cose da fare ---------- */
+    function lista() {
+      const tutte = voci(), mieSolo = d.mie, tot = tutte.length + mieSolo.length, fatte = tutte.filter(x => d.fatte[x.id]).length + mieSolo.filter(x => d.fatte[x.id]).length;
+      const barra = el('div', { class: 'reg-barra', style: 'max-width:none' }, el('div', { class: 'reg-barra-in', style: `width:${Math.round(100 * fatte / Math.max(1, tot))}%` }));
+      const dt = el('input', { class: 'estr-campo', type: 'date', value: d.data || '', 'aria-label': 'Data del trasloco' });
+      dt.addEventListener('change', () => { d.data = dt.value; salva(); disegna(); });
+      let conto = '';
+      if (d.data) { const g = Math.round((new Date(d.data + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000); conto = g > 1 ? `⏳ Mancano ${g} giorni al trasloco` : g === 1 ? '⏳ Il trasloco è domani!' : g === 0 ? '🚚 Il trasloco è oggi!' : `📅 Il trasloco è stato ${-g} giorni fa`; }
+      const riga = (id, t, mio) => {
+        const [testo, nota] = t.replace(/^!\s*/, '').split(' | '), imp = t.startsWith('!');
+        const c = el('input', { type: 'checkbox', 'aria-label': testo }); c.checked = !!d.fatte[id];
+        c.addEventListener('change', () => { d.fatte[id] = c.checked; if (!c.checked) delete d.fatte[id]; salva(); disegna(); });
+        const x = mio ? btn('✕', () => { if (!confirm('Togliere questa voce?')) return; d.mie = d.mie.filter(m => m.id !== id); delete d.fatte[id]; salva(); disegna(); }, 'posti-togli') : null;
+        return el('label', { class: 'cs-voce' + (c.checked ? ' fatta' : '') + (imp ? ' imp' : '') }, c, el('span', { class: 'cs-t' }, el('span', { testo: (imp ? '⚠️ ' : '') + testo }), nota ? el('span', { class: 'cs-n', testo: nota }) : null), x);
+      };
+      const gruppi = LISTA.map((g, gi) => {
+        const vv = g.v.map((t, vi) => ({ id: `${gi}.${vi}`, t })), f = vv.filter(x => d.fatte[x.id]).length;
+        const det = el('details', { class: 'cs-gruppo' }, el('summary', { testo: `${g.t}  (${f}/${vv.length})` }), vv.map(x => riga(x.id, x.t)));
+        det.open = !!(scheda === 'lista' && d.aperti && d.aperti[gi]); det.addEventListener('toggle', () => { d.aperti = d.aperti || {}; d.aperti[gi] = det.open; salva(); });
+        return det;
+      });
+      const nuovo = campo('Aggiungi una cosa da fare…');
+      const agg = btn('➕ Aggiungi', () => { const t = nuovo.value.trim(); if (!t) return; d.mie.push({ id: 'm' + Date.now(), t }); salva(); disegna(); });
+      nuovo.addEventListener('keydown', e => { if (e.key === 'Enter') agg.click(); });
+      const mieEl = el('details', { class: 'cs-gruppo' }, el('summary', { testo: `✍️ Le mie voci  (${mieSolo.filter(x => d.fatte[x.id]).length}/${mieSolo.length})` }), mieSolo.map(m => riga(m.id, m.t, true)));
+      mieEl.open = true;
+      return [el('p', { class: 'gioco-info', testo: cfg.invito || 'Tutto quello che serve per il trasloco, anche la burocrazia. Controlla due volte!' }),
+        el('div', { class: 'cs-conto' }, el('span', { testo: 'Data del trasloco: ' }), dt, conto ? el('div', { class: 'cs-conto-t', testo: conto }) : null),
+        el('p', { class: 'cuori-record', testo: `Fatto ${fatte} su ${tot} (${Math.round(100 * fatte / Math.max(1, tot))}%)` }), barra,
+        el('p', { class: 'cs-avviso', testo: 'Le regole e i tempi cambiano da Comune a Comune: dove c\'è un ⚠️ controlla sempre sul sito o allo sportello.' }),
+        ...gruppi, mieEl, el('div', { class: 'cs-aggiungi' }, nuovo, agg)];
+    }
+
+    /* ---------- mobili ---------- */
+    function mobili() {
+      const nome = campo('Cosa serve? (es. Divano)'), nota = campo('Misure, colore, link, note…');
+      const stanza = el('select', { class: 'estr-campo', 'aria-label': 'Stanza' }, STANZE_MOBILI.map(s => el('option', { value: s, testo: s })));
+      const prezzo = campo('Budget in € (facoltativo)', { type: 'number', inputmode: 'decimal', maxlength: '8' });
+      const idee = el('div', { class: 'posti-chip-riga' }, MOBILI_IDEE.filter(i => !d.mobili.some(m => m.nome.toLowerCase() === i.toLowerCase())).slice(0, 12).map(i => { const c = el('button', { class: 'posti-chip', type: 'button', testo: i }); c.addEventListener('click', () => { nome.value = i; nome.focus(); }); return c; }));
+      const agg = btn('➕ Aggiungi', () => { const n = nome.value.trim(); if (!n) { nome.focus(); return; } d.mobili.push({ id: 'o' + Date.now(), nome: n, stanza: stanza.value, stato: 0, prezzo: Number(prezzo.value) || 0, nota: nota.value.trim() }); salva(); disegna(); });
+      const previsto = d.mobili.reduce((a, m) => a + (m.prezzo || 0), 0), preso = d.mobili.filter(m => m.stato >= 2).reduce((a, m) => a + (m.prezzo || 0), 0);
+      const ord = [...d.mobili].sort((a, b) => STANZE_MOBILI.indexOf(a.stanza) - STANZE_MOBILI.indexOf(b.stanza) || a.stato - b.stato);
+      const carte = ord.map(m => {
+        const s = el('button', { class: 'cs-stato s' + m.stato, type: 'button', testo: STATI_MOBILI[m.stato], 'aria-label': 'Cambia stato' });
+        s.addEventListener('click', () => { m.stato = (m.stato + 1) % STATI_MOBILI.length; salva(); disegna(); });
+        const mod = btn('✏️', () => { const v = prompt('Budget in € (0 = nessuno)', String(m.prezzo || 0)); if (v === null) return; m.prezzo = Number(String(v).replace(',', '.')) || 0; const n = prompt('Nota', m.nota || ''); if (n !== null) m.nota = n.trim(); salva(); disegna(); }, 'posti-togli');
+        const x = btn('Togli', () => { if (!confirm(`Togliere "${m.nome}"?`)) return; d.mobili = d.mobili.filter(q => q.id !== m.id); salva(); disegna(); }, 'posti-togli');
+        return el('div', { class: 'qz-card cs-mobile' }, el('div', { class: 'qz-q', testo: `${m.nome}${m.prezzo ? ' · ' + m.prezzo + ' €' : ''}` }), el('div', { class: 'qz-r', testo: `📍 ${m.stanza}${m.nota ? '\n' + m.nota : ''}` }), el('div', { class: 'cs-riga-az' }, s, mod, x));
+      });
+      return [el('p', { class: 'gioco-info', testo: 'Tieni traccia dei mobili: tocca lo stato per farlo avanzare (da decidere → montato).' }),
+        el('p', { class: 'cuori-record', testo: d.mobili.length ? `${d.mobili.length} ${d.mobili.length === 1 ? 'voce' : 'voci'} · Previsto: ${previsto} € · Già ordinato/arrivato: ${preso} €` : 'Ancora nessun mobile: aggiungi il primo!' }),
+        el('div', { class: 'qz-form' }, el('p', { class: 'qz-tit', testo: 'Nuovo mobile / oggetto' }), nome, idee, stanza, prezzo, nota, agg),
+        el('div', { class: 'qz-lista' }, carte)];
+    }
+
+    function disegna() {
+      const pan = radice.closest('.scheda-pannello'), y0 = pan ? pan.scrollTop : 0;
+      const tab = (id, t) => { const b = el('button', { class: 'posti-chip' + (scheda === id ? ' attivo' : ''), type: 'button', testo: t }); b.addEventListener('click', () => { scheda = id; disegna(); }); return b; };
+      radice.replaceChildren(el('div', { class: 'posti-chip-riga cs-tab' }, tab('lista', '✅ Da fare'), tab('mobili', '🛋️ Mobili')), ...(scheda === 'lista' ? lista() : mobili()));
+      if (pan) pan.scrollTop = y0;
+    }
+    disegna();
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -3434,5 +3611,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova } };
 })();

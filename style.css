@@ -661,3 +661,23 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .reg-vite { margin-right: 8px; letter-spacing: 2px; }
 .reg-scossa { animation: reg-scossa .5s ease; }
 @keyframes reg-scossa { 0%, 100% { transform: none; } 20% { transform: translateX(-9px) rotate(-1deg); } 40% { transform: translateX(9px) rotate(1deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+
+/* ---- gioco "casanuova" (lista del trasloco + mobili) ---- */
+.cs { text-align: left; }
+.cs-tab { justify-content: center; margin-bottom: 10px; }
+.cs-conto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: center; margin: 4px 0 8px; font-size: .9rem; color: #4a3a2a; }
+.cs-conto .estr-campo { width: auto; }
+.cs-conto-t { width: 100%; text-align: center; font-weight: 700; color: var(--rosso-scuro); }
+.cs-avviso { margin: 8px 0 10px; font-size: .8rem; line-height: 1.35; color: #6a4a2a; background: rgba(212, 169, 74, .2); padding: 8px 10px; border-radius: 10px; }
+.cs-gruppo { margin: 8px 0; border: 2px solid rgba(212, 169, 74, .55); border-radius: 12px; background: #fffaf0; padding: 4px 10px; }
+.cs-gruppo > summary { cursor: pointer; font-weight: 700; color: var(--rosso-scuro); padding: 8px 0; }
+.cs-voce { display: flex; align-items: flex-start; gap: 10px; padding: 9px 2px; border-top: 1px dashed rgba(0, 0, 0, .12); cursor: pointer; }
+.cs-voce input[type="checkbox"] { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: var(--rosso); }
+.cs-t { flex: 1; display: grid; gap: 2px; font-size: .95rem; line-height: 1.35; color: #3a2a1a; }
+.cs-n { font-size: .8rem; color: #7a6a5a; }
+.cs-voce.imp .cs-t > span:first-child { font-weight: 700; }
+.cs-voce.fatta .cs-t { opacity: .5; text-decoration: line-through; }
+.cs-aggiungi { display: grid; gap: 8px; margin-top: 12px; }
+.cs-riga-az { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.cs-stato { border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; background: #eee; color: #4a3a2a; }
+.cs-stato.s1 { background: #ffe9a8; } .cs-stato.s2 { background: #cfe3ff; } .cs-stato.s3 { background: #cfeccf; } .cs-stato.s4 { background: #2e7d46; color: #fff; }

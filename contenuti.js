@@ -104,6 +104,13 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
+   gioco: "casanuova" → LISTA DEL TRASLOCO + MOBILI. Scheda "Da fare": lista completa divisa in 9 momenti (prima di firmare, contratto, utenze,
+                       residenza e documenti, avvisare tutti, organizzare, il giorno, appena entrati, ricontrollo dopo qualche settimana), con spunte,
+                       barra di avanzamento, conto alla rovescia (si inserisce la data) e la possibilità di AGGIUNGERE proprie voci. Con ⚠️ le voci
+                       importanti/con scadenza. Scheda "Mobili": per ogni mobile stanza, budget, note e stato (da decidere → da comprare → ordinato →
+                       arrivato → montato), con il totale previsto. Tutto resta sul telefono. La lista di base è in giochi.js (CASA_LISTA): si può
+                       sostituire passando lista: [{ t: "Titolo", v: ["voce | chiarimento", "! voce importante"] }, ...].
+                       Facoltativo: invito: "testo sopra la lista"
    gioco: "orda"     → survivor a orde con potenziamenti che si combinano da soli (stile Binding of Isaac).
                        Ci si muove trascinando il dito e si spara in automatico. A ogni livello si sceglie
                        1 di 3 potenziamenti (con 2 rilanci); ogni boss lascia un tesoro con potenziamenti rari.
@@ -1115,7 +1122,7 @@ const GIORNI = [
     firma: ""             // es. "Tuo Luca"
   },
   { giorno: 13, titolo: "", tipo: "gioco", gioco: "regalo", buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "Valido per una serata film: scegli tu, io non fiato.", firma: "" } },
-  { giorno: 14, titolo: "" },
+  { giorno: 14, titolo: "", tipo: "gioco", gioco: "casanuova" },
   { giorno: 15, titolo: "" },
   { giorno: 16, titolo: "" },
   { giorno: 17, titolo: "" },
