@@ -3722,16 +3722,14 @@ const AV = (() => {
   // BOZZA dei messaggi scritta da Claude: da rileggere e cambiare (si possono sostituire da contenuti.js con messaggi: [...]).
   const BISCOTTI = [
     'Oggi qualcuno pensa a te più di quanto immagini.',
-    'Oggi ti ricorderai tutto. Quasi. Le chiavi sono nella tasca di sinistra.',
+    'Oggi ti ricorderai tutto. Quasi.',
     'Il posto più caldo del divano è già stato occupato da Max. Se lo vuoi, chiedi gentilmente.',
     'Una cosa piccola oggi andrà benissimo. Accorgitene.',
     'Il pacco che aspetti arriverà esattamente quando sarai sotto la doccia.',
     'Oggi non devi essere produttivo. Devi solo essere te.',
     'Chi dimentica le cose, ricorda le persone. Funziona così.',
     'Un abbraccio ti aspetta. Non scade, ma è meglio non farlo aspettare.',
-    'Scrivi sulle scatole cosa c\'è dentro. (Sì, te l\'hanno già detto.)',
     'Lunedì sarà gentile con te. Non è una promessa, è una speranza.',
-    'Il gatto ti ha scelto. Non è cosa da poco: fa il difficile con tutti.',
     'Stasera si mangia bene. Non so cosa, ma lo so.',
     'Ricordati di bere un bicchiere d\'acqua. Lo dice il biscotto, non io.',
     'Qualcuno ride ancora a una tua battuta di tre settimane fa.',

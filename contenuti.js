@@ -106,7 +106,7 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
    gioco: "biscotto"  → BISCOTTO DELLA FORTUNA. Un biscotto che si spezza con un tocco e fa uscire un bigliettino con un messaggio (e sei "numeri
                        fortunati" a caso). Si possono aprire biscotti all'infinito: i messaggi non si ripetono finché non sono finiti tutti, e quelli
-                       già letti restano in una "raccolta" da rileggere. I 38 messaggi di base sono una BOZZA scritta da Claude, da rileggere e correggere:
+                       già letti restano in una "raccolta" da rileggere. I 36 messaggi di base sono una BOZZA scritta da Claude, da rileggere e correggere:
                        per sostituirli passa messaggi: ["frase 1", "frase 2", ...] (anche solo 10-15 bastano).
                        Facoltativo: suggerimento: "testo sopra il biscotto"
    gioco: "relax"     → ANGOLO DI CALMA (nessun punteggio, nessuna sfida). Una finestra di notte e il gatto che dorme su una coperta: si può
