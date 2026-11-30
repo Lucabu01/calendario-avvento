@@ -3553,15 +3553,20 @@ const AV = (() => {
         <ellipse cx="150" cy="290" rx="112" ry="40" fill="#b3202a"/>
         <ellipse cx="150" cy="290" rx="100" ry="33" fill="none" stroke="#e8c067" stroke-width="2" stroke-dasharray="5 6"/>
         <g class="rl-gatto">
-          <path d="M205 292 C245 292 240 322 170 320" fill="none" stroke="#e8a04a" stroke-width="15" stroke-linecap="round"/>
-          <ellipse cx="152" cy="283" rx="62" ry="33" fill="#e8a04a"/>
-          <path d="M138 258q4 12 0 22M158 255q4 12 0 24M178 258q4 12 0 22" fill="none" stroke="#a8641a" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="104" cy="282" r="25" fill="#e8a04a"/>
-          <path d="M84 266l-4-22 20 12zM120 262l8-22 12 20z" fill="#e8a04a"/>
-          <path d="M86 262l-1-12 9 6zM124 258l4-12 6 10z" fill="#f4b7a8"/>
-          <path d="M91 281q5 5 10 0M112 281q5 5 10 0" fill="none" stroke="#3a2a1a" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M104 289l-3 3h6z" fill="#e87c8c"/>
-          <path d="M96 296q8 4 16 0" fill="none" stroke="#3a2a1a" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M205 292 C245 292 240 322 170 320" fill="none" stroke="#8a7358" stroke-width="15" stroke-linecap="round"/>
+          <path d="M226 304q4 6 2 12M236 300q5 6 3 12" fill="none" stroke="#3f3125" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="152" cy="283" rx="62" ry="33" fill="#8a7358"/>
+          <path d="M138 258q4 12 0 22M158 255q4 12 0 24M178 258q4 12 0 22M196 264q3 10 0 18" fill="none" stroke="#3f3125" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="104" cy="282" r="25" fill="#8a7358"/>
+          <path d="M84 266l-4-22 20 12z" fill="#8a7358"/>
+          <path d="M86 262l-1-12 9 6z" fill="#b98b78"/>
+          <path d="M114 262C126 250 146 252 151 262C150 271 140 274 131 270C124 268 118 266 114 262Z" fill="#8a7358"/>
+          <path d="M121 262C130 258 141 259 145 263" fill="none" stroke="#b98b78" stroke-width="3" stroke-linecap="round"/>
+          <path d="M104 262v8M97 263l2 7M111 263l-2 7" fill="none" stroke="#3f3125" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="104" cy="292" rx="12" ry="8" fill="#b59c78"/>
+          <path d="M91 281q5 5 10 0M112 281q5 5 10 0" fill="none" stroke="#1f160e" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M104 289l-3 3h6z" fill="#c98a86"/>
+          <path d="M96 296q8 4 16 0" fill="none" stroke="#1f160e" stroke-width="1.6" stroke-linecap="round"/>
         </g>
         <g class="rl-zzz" fill="#fff6d8" font-family="Georgia,serif" font-weight="700">
           <text x="76" y="232" font-size="16">z</text><text x="62" y="214" font-size="20">z</text><text x="46" y="192" font-size="24">Z</text></g>
@@ -3574,8 +3579,15 @@ const AV = (() => {
     scena.append(bagliore, cuori, zona, respiro);
 
     // ----- suoni (sintetizzati: nessun file da scaricare) -----
-    let ac = null, master = null, vivo = true, nodi = {}, tCrepitio = 0, tRespiro = [], ultimoCuore = 0, ultimaCarezza = 0, tDecadi = 0;
+    // Niente è "costante": la pioggia ha raffiche e gocce singole sul vetro, il camino crepita e ha bagliori, le fusa respirano.
+    const CH = 'calendario-avvento:relax:' + (cfg.id || 'relax');
+    let ac = null, master = null, vivo = true, nodi = {}, tCrepitio = 0, tGoccia = 0, tVita = 0, tRespiro = [], ultimoCuore = 0, ultimaCarezza = 0, tDecadi = 0, fase = 0;
     const stato = { pioggia: false, camino: false, fusa: false, respira: false };
+    const MAXV = { pioggia: .45, camino: 1.4, fusa: 1.1 };                      // volume a cursore al massimo
+    const liv = { pioggia: .5, camino: .5, fusa: .5 };                          // cursori (0–1)
+    const v = { pioggia: 1, camino: 1 };                                        // "vita" dei suoni: passeggiata casuale
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) for (const k of Object.keys(liv)) if (typeof r[k] === 'number') liv[k] = Math.max(0, Math.min(1, r[k])); } catch (e) { /* ignora */ }
+    const salvaLiv = () => { try { localStorage.setItem(CH, JSON.stringify(liv)); } catch (e) { /* ignora */ } };
     function audio() {
       if (!ac) {
         const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
@@ -3585,44 +3597,66 @@ const AV = (() => {
       return ac;
     }
     function rumore(tipo) {
-      const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), dd = buf.getChannelData(0); let l = 0;
+      const len = ac.sampleRate * 3, buf = ac.createBuffer(1, len, ac.sampleRate), dd = buf.getChannelData(0); let l = 0;
       for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (tipo === 'bruno') { l = (l + .02 * w) / 1.02; dd[i] = l * 3.5; } else dd[i] = w; }
       const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s;
     }
-    const vol = (g, v, t = .6) => g.gain.setTargetAtTime(v, ac.currentTime, t);
+    const vol = (g, x, t = .6) => g.gain.setTargetAtTime(x, ac.currentTime, t);
+    const filtro = (tipo, f, q) => { const b = ac.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; return b; };
     function creaPioggia() {
-      const s = rumore('bianco'), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain();
-      hp.type = 'highpass'; hp.frequency.value = 900; lp.type = 'lowpass'; lp.frequency.value = 6500; g.gain.value = 0;
-      s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); nodi.pioggia = g;
+      const s = rumore('bianco'), hp = filtro('highpass', 900), lp = filtro('lowpass', 6000), mod = ac.createGain(), g = ac.createGain();
+      g.gain.value = 0; s.connect(hp); hp.connect(lp); lp.connect(mod); mod.connect(g); g.connect(master); nodi.pioggia = g; nodi.pioggiaMod = mod; nodi.pioggiaLp = lp;
     }
     function creaCamino() {
-      const s = rumore('bruno'), lp = ac.createBiquadFilter(), g = ac.createGain();
-      lp.type = 'lowpass'; lp.frequency.value = 500; g.gain.value = 0; s.connect(lp); lp.connect(g); g.connect(master); nodi.camino = g;
+      const s = rumore('bruno'), lp = filtro('lowpass', 480), mod = ac.createGain(), g = ac.createGain();
+      g.gain.value = 0; s.connect(lp); lp.connect(mod); mod.connect(g); g.connect(master); nodi.camino = g; nodi.caminoMod = mod; nodi.caminoLp = lp;
       const r = rumore('bianco'); nodi.crep = { buffer: r.buffer }; r.stop();     // solo il buffer, per i crepitii
+    }
+    function creaFusa() {
+      const s = rumore('bruno'), lp = filtro('lowpass', 170), m = ac.createGain(), resp = ac.createGain(), a = ac.createGain(), lfo = ac.createOscillator(), prof = ac.createGain();
+      m.gain.value = .5; resp.gain.value = 1; a.gain.value = 0; lfo.frequency.value = 25; prof.gain.value = .5; lfo.connect(prof); prof.connect(m.gain); lfo.start();
+      s.connect(lp); lp.connect(m); m.connect(resp); resp.connect(a); a.connect(master); nodi.fusa = a; nodi.fusaResp = resp; nodi.fusaLfo = lfo;
+    }
+    const passo = (x, lo, hi, st) => Math.max(lo, Math.min(hi, x + (Math.random() - .5) * st));
+    function vita() {                                                           // ogni ~350 ms i suoni cambiano un poco
+      if (!vivo || !ac || !nodi.pioggia) return; const t = ac.currentTime;
+      v.pioggia = passo(v.pioggia, .5, 1.3, .55); nodi.pioggiaMod.gain.setTargetAtTime(v.pioggia, t, .6); nodi.pioggiaLp.frequency.setTargetAtTime(4200 + v.pioggia * 2600, t, .6);
+      v.camino = passo(v.camino, .55, 1.25, .6); nodi.caminoMod.gain.setTargetAtTime(v.camino, t, .4); nodi.caminoLp.frequency.setTargetAtTime(330 + v.camino * 260, t, .4);
+      fase += .39 * (2 * Math.PI) / 3.4;                                       // un "respiro" delle fusa ogni ~3,4 s
+      nodi.fusaResp.gain.setTargetAtTime((.62 + .38 * Math.sin(fase)) * (.9 + Math.random() * .2), t, .18);
+      nodi.fusaLfo.frequency.setTargetAtTime(22 + Math.random() * 6, t, .3);
+    }
+    function goccia() {                                                         // una goccia che batte sul vetro
+      if (!vivo || !stato.pioggia || !ac) return;
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), f = 1800 + Math.random() * 3200;
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + .05);
+      const a = (.015 + Math.random() * .05) * liv.pioggia * 2;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .003); g.gain.exponentialRampToValueAtTime(.0005, t + .04 + Math.random() * .06);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + .14);
+      tGoccia = setTimeout(goccia, Math.random() < .25 ? 30 + Math.random() * 60 : 120 + Math.random() * 650);
     }
     function crepitio() {
       if (!vivo || !stato.camino || !ac) return;
-      const g = ac.createGain(), hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1500 + Math.random() * 2500; hp.Q.value = 1.2;
-      const s = ac.createBufferSource(); s.buffer = nodi.crep.buffer; const t = ac.currentTime;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12 + Math.random() * .22, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + .03 + Math.random() * .05);
-      s.connect(hp); hp.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + .12);
-      tCrepitio = setTimeout(crepitio, 120 + Math.random() * 800);
+      const t = ac.currentTime, forte = Math.random() < .12, g = ac.createGain(), bp = filtro('bandpass', forte ? 500 + Math.random() * 700 : 1500 + Math.random() * 2800, forte ? .8 : 1.3);
+      const s = ac.createBufferSource(); s.buffer = nodi.crep.buffer;
+      const a = (forte ? .55 : .1 + Math.random() * .2) * (.3 + liv.camino * 1.4), d = forte ? .09 + Math.random() * .08 : .02 + Math.random() * .05;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      s.connect(bp); bp.connect(g); g.connect(master); s.start(t, Math.random() * 2); s.stop(t + d + .05);
+      tCrepitio = setTimeout(crepitio, Math.random() < .3 ? 35 + Math.random() * 90 : 150 + Math.random() * 1100);
     }
-    function creaFusa() {
-      const s = rumore('bruno'), lp = ac.createBiquadFilter(), m = ac.createGain(), a = ac.createGain(), lfo = ac.createOscillator(), prof = ac.createGain();
-      lp.type = 'lowpass'; lp.frequency.value = 170; m.gain.value = .5; a.gain.value = 0;
-      lfo.frequency.value = 25; prof.gain.value = .5; lfo.connect(prof); prof.connect(m.gain); lfo.start();
-      s.connect(lp); lp.connect(m); m.connect(a); a.connect(master); nodi.fusa = a;
+    function volumi() {
+      if (!ac || !nodi.pioggia) return; const carezza = Date.now() - ultimaCarezza < 900;
+      vol(nodi.pioggia, stato.pioggia ? liv.pioggia * MAXV.pioggia : 0); vol(nodi.camino, stato.camino ? liv.camino * MAXV.camino : 0);
+      const f = liv.fusa * MAXV.fusa; vol(nodi.fusa, carezza || attivo ? f : stato.fusa ? f * .7 : 0, carezza || attivo ? .2 : .35);
     }
-    function aggiornaSuoni() {
-      if (!ac) return;
-      vol(nodi.pioggia, stato.pioggia ? .22 : 0); vol(nodi.camino, stato.camino ? .7 : 0);
-      if (stato.camino) { clearTimeout(tCrepitio); crepitio(); }
-      if (!stato.fusa && Date.now() - ultimaCarezza > 900) vol(nodi.fusa, 0, .35); else vol(nodi.fusa, stato.fusa ? .55 : .75, .2);
+    function cicli() {
+      clearTimeout(tGoccia); clearTimeout(tCrepitio);
+      if (stato.pioggia) goccia(); if (stato.camino) crepitio();
     }
+    function aggiornaSuoni() { volumi(); cicli(); }
     function preparaAudio() {
       if (!audio()) return false;
-      if (!nodi.pioggia) { creaPioggia(); creaCamino(); creaFusa(); }
+      if (!nodi.pioggia) { creaPioggia(); creaCamino(); creaFusa(); tVita = setInterval(vita, 350); }
       return true;
     }
 
@@ -3672,9 +3706,18 @@ const AV = (() => {
     const fineCarezza = () => { attivo = false; clearTimeout(tDecadi); tDecadi = setTimeout(aggiornaSuoni, 1000); };
     zona.addEventListener('pointerup', fineCarezza); zona.addEventListener('pointercancel', fineCarezza);
 
-    inPulizia(() => { vivo = false; clearTimeout(tCrepitio); clearTimeout(tDecadi); tRespiro.forEach(clearTimeout); try { if (ac) ac.close(); } catch (e) { /* ignora */ } });
+    inPulizia(() => { vivo = false; clearTimeout(tCrepitio); clearTimeout(tGoccia); clearInterval(tVita); clearTimeout(tDecadi); tRespiro.forEach(clearTimeout); try { if (ac) ac.close(); } catch (e) { /* ignora */ } });
 
-    radice.append(info, scena, comandi, el('p', { class: 'gioco-info rl-nota', testo: 'Se non senti i suoni, controlla che il telefono non sia in modalità silenziosa.' }));
+    const cursore = (chiave, etichetta) => {
+      const inp = el('input', { type: 'range', min: '0', max: '100', step: '1', value: String(Math.round(liv[chiave] * 100)), 'aria-label': 'Intensità: ' + etichetta });
+      inp.addEventListener('input', () => {
+        liv[chiave] = Number(inp.value) / 100; salvaLiv();
+        if (!stato[chiave] && liv[chiave] > 0) bott[chiave].click(); else volumi();
+      });
+      return el('label', { class: 'rl-cursore' }, el('span', { testo: etichetta }), inp);
+    };
+    const cursori = el('div', { class: 'rl-cursori' }, cursore('pioggia', '🌧️ Pioggia'), cursore('camino', '🔥 Camino'), cursore('fusa', '😺 Fusa'));
+    radice.append(info, scena, comandi, cursori, el('p', { class: 'gioco-info rl-nota', testo: 'Se non senti i suoni, controlla che il telefono non sia in modalità silenziosa.' }));
     return radice;
   }
 
