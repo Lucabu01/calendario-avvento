@@ -111,7 +111,7 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
    gioco: "cucina"    → COSA CUCINO. Si toccano gli ingredienti che si hanno in casa (dispensa, frigo, verdura, carne): l'app mostra le ricette che
                        si possono fare adesso, quelle a cui manca 1 o 2 ingredienti (con scritto quali) e l'elenco di tutte, con ingredienti e passaggi.
                        "Scegli tu per me" propone una ricetta a caso tra quelle possibili. Si possono AGGIUNGERE ricette proprie (nome, ingredienti, passaggi, ingredienti principali)
-                       e ingredienti propri; restano salvati sul telefono e compaiono tra quelle da cucinare. Sempre in casa: acqua, sale, olio, pepe. Le 37 ricette di base
+                       e ingredienti propri; restano salvati sul telefono e compaiono tra quelle da cucinare. Sempre in casa: acqua, sale, olio, pepe. Le 63 ricette di base
                        (per 1 persona) sono una BOZZA scritta da Claude, da rileggere e correggere (nel codice: CUCINA_RICETTE in giochi.js).
                        Facoltativo: suggerimento: "testo sopra gli ingredienti"
    gioco: "biscotto"  → BISCOTTO DELLA FORTUNA. Un biscotto che si spezza con un tocco e fa uscire un bigliettino con un messaggio (e sei "numeri
