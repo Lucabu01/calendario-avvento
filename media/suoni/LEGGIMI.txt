@@ -6,3 +6,8 @@ fuoco.mp3    da "Fireplace Sound loop"   https://opengameart.org/content/firepla
 
 Modifiche fatte ai file originali: tolto il rombo grave costante (filtro sotto 300 Hz per la pioggia e sotto 450 Hz per il fuoco) e,
 per la pioggia, aumentato un poco il contrasto tra i momenti piu' forti e quelli piu' deboli.
+
+PROVA IN CORSO (pioggia B e C, da Mixkit - licenza gratuita Mixkit, NON verificata per la ripubblicazione online):
+pioggia-b.mp3  da "Light rain looping"     https://mixkit.co/free-sound-effects/rain/  (id 1249)
+pioggia-c.mp3  da "Light rain atmosphere"  https://mixkit.co/free-sound-effects/rain/  (id 2474)
+Se non si usano, cancellare i file e il selettore A/B/C in giochi.js.

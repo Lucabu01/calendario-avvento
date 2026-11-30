@@ -3586,7 +3586,9 @@ const AV = (() => {
     const liv = { pioggia: .5, camino: .5, fusa: .5 };                          // cursori (0–1)
     const v = { pioggia: 1, camino: 1 };                                        // "vita" dei suoni: passeggiata casuale
     try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) for (const k of Object.keys(liv)) if (typeof r[k] === 'number') liv[k] = Math.max(0, Math.min(1, r[k])); } catch (e) { /* ignora */ }
-    const salvaLiv = () => { try { localStorage.setItem(CH, JSON.stringify(liv)); } catch (e) { /* ignora */ } };
+    let tipoP = 0;                                                              // quale pioggia (0 = A, 1 = B, 2 = C)
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r && r.tipo >= 0 && r.tipo < 3) tipoP = r.tipo | 0; } catch (e) { /* ignora */ }
+    const salvaLiv = () => { try { localStorage.setItem(CH, JSON.stringify({ ...liv, tipo: tipoP })); } catch (e) { /* ignora */ } };
     function audio() {
       if (!ac) {
         const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
@@ -3602,12 +3604,23 @@ const AV = (() => {
     }
     const vol = (g, x, t = .6) => g.gain.setTargetAtTime(x, ac.currentTime, t);
     const filtro = (tipo, f, q) => { const b = ac.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; return b; };
-    function creaRegistrazione(chiave, file) {                                  // registrazione vera (CC0), ripetuta senza stacco
+    const PIOGGE = ['media/suoni/pioggia.mp3', 'media/suoni/pioggia-b.mp3', 'media/suoni/pioggia-c.mp3'];   // A, B, C: da scegliere ascoltando
+    const dati = {};
+    function carica(file) {
+      if (dati[file]) return Promise.resolve(dati[file]);
+      return fetch(file).then(r => { if (!r.ok) throw new Error('no'); return r.arrayBuffer(); })
+        .then(buf => new Promise((ok, ko) => ac.decodeAudioData(buf, ok, ko))).then(x => { dati[file] = x; return x; });
+    }
+    function suona(chiave, file) {                                              // registrazione ripetuta senza stacco (sostituisce quella in corso)
+      carica(file).then(dati2 => {
+        if (!vivo || !ac) return;
+        if (nodi[chiave + 'Src']) { try { nodi[chiave + 'Src'].stop(); } catch (e) { /* ignora */ } }
+        const src = ac.createBufferSource(); src.buffer = dati2; src.loop = true; src.connect(nodi[chiave + 'Mod']); src.start(); nodi[chiave + 'Src'] = src;
+      }).catch(() => { info.textContent = 'Non riesco a caricare il suono: ricarica la pagina.'; });
+    }
+    function creaRegistrazione(chiave, file) {
       const mod = ac.createGain(), g = ac.createGain(); g.gain.value = 0; mod.connect(g); g.connect(master); nodi[chiave] = g; nodi[chiave + 'Mod'] = mod;
-      fetch(file).then(r => { if (!r.ok) throw new Error('no'); return r.arrayBuffer(); })
-        .then(buf => new Promise((ok, ko) => ac.decodeAudioData(buf, ok, ko)))
-        .then(dati => { if (!vivo || !ac) return; const s = ac.createBufferSource(); s.buffer = dati; s.loop = true; s.connect(mod); s.start(); })
-        .catch(() => { info.textContent = 'Non riesco a caricare il suono: ricarica la pagina.'; });
+      suona(chiave, file);
     }
     function creaFusa() {
       const s = rumore('bruno'), lp = filtro('lowpass', 170), m = ac.createGain(), resp = ac.createGain(), a = ac.createGain(), lfo = ac.createOscillator(), prof = ac.createGain();
@@ -3631,7 +3644,7 @@ const AV = (() => {
     const aggiornaSuoni = () => volumi();
     function preparaAudio() {
       if (!audio()) return false;
-      if (!nodi.pioggia) { creaRegistrazione('pioggia', 'media/suoni/pioggia.mp3'); creaRegistrazione('camino', 'media/suoni/fuoco.mp3'); creaFusa(); tVita = setInterval(vita, 350); }
+      if (!nodi.pioggia) { creaRegistrazione('pioggia', PIOGGE[tipoP]); creaRegistrazione('camino', 'media/suoni/fuoco.mp3'); creaFusa(); tVita = setInterval(vita, 350); }
       return true;
     }
 
@@ -3692,7 +3705,16 @@ const AV = (() => {
       return el('label', { class: 'rl-cursore' }, el('span', { testo: etichetta }), inp);
     };
     const cursori = el('div', { class: 'rl-cursori' }, cursore('pioggia', '🌧️ Pioggia'), cursore('camino', '🔥 Camino'), cursore('fusa', '😺 Fusa'));
-    radice.append(info, scena, comandi, cursori, el('p', { class: 'gioco-info rl-nota', testo: 'Se non senti i suoni, controlla che il telefono non sia in modalità silenziosa.' }));
+    const scelta = el('div', { class: 'rl-scelta' }, el('span', { testo: 'Tipo di pioggia:' }));
+    ['A', 'B', 'C'].forEach((n, i) => {
+      const bb = el('button', { class: 'bottone secondario rl-b' + (i === tipoP ? ' acceso' : ''), type: 'button', testo: n, 'aria-pressed': i === tipoP ? 'true' : 'false' });
+      bb.addEventListener('click', () => {
+        tipoP = i; salvaLiv(); [...scelta.querySelectorAll('button')].forEach((x, k) => { x.classList.toggle('acceso', k === i); x.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+        if (!stato.pioggia) bott.pioggia.click(); else if (nodi.pioggia) suona('pioggia', PIOGGE[i]);
+      });
+      scelta.append(bb);
+    });
+    radice.append(info, scena, comandi, cursori, scelta, el('p', { class: 'gioco-info rl-nota', testo: 'Se non senti i suoni, controlla che il telefono non sia in modalità silenziosa.' }));
     return radice;
   }
 
