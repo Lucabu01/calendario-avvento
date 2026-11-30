@@ -211,7 +211,7 @@ const IMPOSTAZIONI = {
   // (con null il bottone ☁️ non compare e l'app salva solo sul telefono)
   firebase: { apiKey: "AIzaSyABWAJFrN9blCgC2YkjosJMtWYJTB4iM94", authDomain: "avvento-babi.firebaseapp.com", projectId: "avvento-babi",
               appId: "1:160037025601:web:f5a278d958d4fc2d3193c0", spazio: "avvento-2026" },   // versione SENZA ACCESSO (vedi strumenti/FIREBASE-LEGGIMI.md)
-  sbloccaTutto: true,                // PROVA: true = tutte le caselle aperte subito. METTI false PRIMA DI REGALARLO!
+  sbloccaTutto: false,                // PROVA: true = tutte le caselle aperte subito. METTI false PRIMA DI REGALARLO!
   messaggioFinale: ""  // compare dopo che apri l'ultima casella
 };
 
