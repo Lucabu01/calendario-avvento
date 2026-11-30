@@ -657,3 +657,4 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .reg-buono-testo { font-family: var(--let-corpo, cursive); font-size: 1.3rem; }
 .reg-buono-nota { margin-top: 12px; font-size: .85rem; opacity: .8; }
 .reg-buono-firma { margin-top: 12px; font-family: var(--let-titolo, cursive); font-size: 1.6rem; color: var(--rosso); }
+.posti-lista[hidden] { display: none; }

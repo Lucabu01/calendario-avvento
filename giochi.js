@@ -2187,7 +2187,8 @@ const AV = (() => {
     const match = el('div', { class: 'posti-match' });
     const bSorte = el('button', { class: 'bottone', type: 'button' });
     const pannello = el('details', { class: 'posti-filtri' }); pannello.open = true;
-    const lista = el('div', { class: 'posti-lista' });
+    const lista = el('div', { class: 'posti-lista' }); lista.hidden = true;                // la lista dei posti si vede solo toccando il bottone (non prima dell'estrazione)
+    const bLista = el('button', { class: 'bottone secondario', type: 'button', style: 'width:100%;margin:6px 0' });
     const mappa = p => p.link || `https://maps.apple.com/?q=${encodeURIComponent((p.nome + ' ' + (p.indirizzo || citta)).trim())}`;   // con l'indirizzo la ricerca sulla mappa è più precisa
 
     // Un posto corrisponde se tutti i gruppi di filtri scelti sono soddisfatti. Dentro un gruppo "a scelta" (prezzo, tipo, zona, budget)
@@ -2235,6 +2236,7 @@ const AV = (() => {
       match.classList.toggle('zero', T.length > 0 && n === 0);
       bSorte.textContent = n > 1 ? `🎲 Scegli a caso tra questi ${n}` : (n === 1 ? '🎲 Scegli (ce n\'è uno solo!)' : '🎲 Scegli a caso');
       bSorte.disabled = n === 0 || gira;
+      bLista.textContent = lista.hidden ? `📋 Vedi la lista dei posti${T.length ? ' (' + n + ')' : ''}` : '🙈 Nascondi la lista';
       // --- filtri principali ---
       const gr = [];
       gr.push(gruppo('Stato', ...[['tutti', 'Tutti'], ['daprovare', 'Da provare'], ['provati', 'Provati'], ['preferiti', '❤️ Preferiti']].map(([k, t]) => chip(t, F.stato === k, () => { F.stato = k; disegna(); }))));
@@ -2342,6 +2344,7 @@ const AV = (() => {
       inPulizia(() => clearInterval(punti));
     }
     bSorte.addEventListener('click', scegli);
+    bLista.addEventListener('click', () => { lista.hidden = !lista.hidden; disegna(); if (!lista.hidden) lista.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
 
     /* ---------- aggiungere un posto ---------- */
     const id = cfg.id || 'lista';
@@ -2388,7 +2391,7 @@ const AV = (() => {
       el('div', { class: 'posti-campi' }, fNome, fTipo, fZona, fPrezzo, fBudget, fNota, dettagliExtra, bAgg));
 
     // contatore e bottone restano in alto (sticky) mentre si scorrono e si toccano i filtri, così si vede sempre quanti sono i "match"
-    radice.append(el('p', { class: 'gioco-info', testo: cfg.invito || 'Dove andiamo?' }), el('div', { class: 'posti-barra' }, match, bSorte), sorte, pannello, lista, modulo);
+    radice.append(el('p', { class: 'gioco-info', testo: cfg.invito || 'Dove andiamo?' }), el('div', { class: 'posti-barra' }, match, bSorte), sorte, pannello, bLista, lista, modulo);
     disegna();
     return radice;
   }
