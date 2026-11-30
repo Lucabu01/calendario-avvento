@@ -4701,7 +4701,7 @@ const AV = (() => {
     const RAMPA = ' .:-=+*#%@', FONT = '"SF Mono", Menlo, Consolas, "Courier New", monospace';
     const COLORI = { oro: ['Oro', '#e8c067'], verde: ['Verde', '#6dff9b'], bianco: ['Bianco', '#f4f1e6'], vero: ['Colori veri', null] };
     const STILI = { lettere: 'Lettere', parola: PAROLA, punti: 'Punti' };
-    let o = { stile: 'lettere', colore: 'oro', dett: 72, luce: 0, inverti: cfg.inverti !== false, fx: .5, fy: .5 };
+    let o = { stile: 'lettere', colore: 'oro', dett: Math.max(30, Math.min(120, Number(cfg.dett) || 72)), luce: 0, inverti: cfg.inverti !== false, fx: .5, fy: .5 };
     try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) o = { stile: STILI[r.stile] ? r.stile : o.stile, colore: COLORI[r.colore] ? r.colore : o.colore, dett: Math.max(30, Math.min(120, Number(r.dett) || o.dett)), luce: Math.max(-50, Math.min(50, Number(r.luce) || 0)), inverti: r.inverti == null ? o.inverti : !!r.inverti, fx: Math.max(0, Math.min(1, r.fx == null ? .5 : Number(r.fx))), fy: Math.max(0, Math.min(1, r.fy == null ? .5 : Number(r.fy))) }; } catch (e) { /* ignora */ }
     const salva = () => { try { localStorage.setItem(CH, JSON.stringify(o)); } catch (e) { /* ignora */ } };
 
@@ -4710,11 +4710,13 @@ const AV = (() => {
     const tela = el('canvas', { class: 'rit-tela', 'aria-label': 'La foto trasformata in lettere' }), ctx = tela.getContext('2d');
     const box = el('div', { class: 'rit-box' }, tela);
     const uscita = el('div', { style: 'text-align:center;margin-top:10px' });
-    const img = new Image(); let pronta = false, vivo = true, ro = null, W = 320, H = 400, dpr = 1;
+    const nota = el('p', { class: 'cs-n rit-nota' });
+    const img = new Image(); let pronta = false, vivo = true, ro = null, W = 320, H = 400, dpr = 1, adatta = false;   // adatta = lo sfondo usa tutta la foto (per i ritagli senza sfondo)
     const SW = 1170, SH = 2532, TA = SW / SH;
     const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 
-    function carica(src) {
+    function carica(src, base) {
+      adatta = !!base && cfg.sfondo === 'adatta'; if (nota) nota.textContent = adatta ? 'Lo sfondo del telefono userà tutto il ritratto, al centro dello schermo.' : 'Il riquadro tratteggiato è la parte che finirà nello sfondo del telefono: tocca la foto per spostarlo.';
       pronta = false; img.onload = () => { pronta = true; disegna(); };
       img.onerror = () => { info.textContent = 'Non riesco a caricare la foto: riprova con un\'altra.'; };
       img.src = src;
@@ -4729,7 +4731,8 @@ const AV = (() => {
     function pittura(c, w, h, cols, rows, dati, rif) {                       // rif = campione della parte che conta (l'inquadratura): da lì si calcolano i toni
       const n = cols * rows, lum = new Float32Array(n), lumo = v => (.299 * v[0] + .587 * v[1] + .114 * v[2]) / 255;
       for (let i = 0; i < n; i++) lum[i] = lumo([dati[i * 4], dati[i * 4 + 1], dati[i * 4 + 2]]);
-      const rl = rif ? Float32Array.from({ length: rif.length / 4 }, (_, i) => lumo([rif[i * 4], rif[i * 4 + 1], rif[i * 4 + 2]])) : lum, nr = rl.length;
+      const sorg = rif || dati, rlv = []; for (let i = 0; i < sorg.length / 4; i++) if (sorg[i * 4 + 3] >= 128) rlv.push(lumo([sorg[i * 4], sorg[i * 4 + 1], sorg[i * 4 + 2]]));   // i toni si calcolano solo sulle parti visibili (non trasparenti)
+      const rl = Float32Array.from(rlv.length ? rlv : [0, 1]), nr = rl.length;
       const ord = Float32Array.from(rl).sort(), lo = ord[Math.floor(nr * .02)], hi = ord[Math.floor(nr * .98)], span = Math.max(.08, hi - lo);
       const rango = v => { let a = 0, b = nr; while (a < b) { const m = (a + b) >> 1; if (ord[m] < v) a = m + 1; else b = m; } return a / nr; };   // "equalizza": usa tutta la gamma dei toni
       const gamma = Math.pow(2, -o.luce / 40);                                 // luce > 0 schiarisce
@@ -4739,7 +4742,8 @@ const AV = (() => {
       const base = new Float32Array(n); for (let i = 0; i < n; i++) base[i] = .3 * rango(lum[i]) + .7 * lim((lum[i] - lo) / span, 0, 1);
       const sfoca = (r, q) => { let s = 0, k = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const y = r + dy, x = q + dx; if (y >= 0 && y < rows && x >= 0 && x < cols) { s += base[y * cols + x]; k++; } } return s / k; };   // media locale: serve a far emergere i dettagli anche nelle zone scure
       for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-        const i = r * cols + q; let l = lim(.45 * base[i] + .55 * (.5 + 2.4 * (base[i] - sfoca(r, q))), 0, 1); l = Math.pow(l * l * (3 - 2 * l) * .6 + l * .4, gamma);   // contrasto a "S"
+        const i = r * cols + q; if (dati[i * 4 + 3] < 128) continue;                 // fuori dal soggetto: niente
+        let l = lim(.45 * base[i] + .55 * (.5 + 2.4 * (base[i] - sfoca(r, q))), 0, 1); l = Math.pow(l * l * (3 - 2 * l) * .6 + l * .4, gamma);   // contrasto a "S"
         if (o.inverti) l = 1 - l;
         if (l < .04) continue;
         c.fillStyle = fisso || `rgb(${Math.min(255, dati[i * 4] * 1.25 + 25)},${Math.min(255, dati[i * 4 + 1] * 1.25 + 25)},${Math.min(255, dati[i * 4 + 2] * 1.25 + 25)})`;
@@ -4767,7 +4771,8 @@ const AV = (() => {
       tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr); tela.style.width = W + 'px'; tela.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const t = ritaglioSfondo();
-      pittura(ctx, W, H, cols, rows, campiona(0, 0, img.naturalWidth, img.naturalHeight, cols, rows), campiona(t.x, t.y, t.w, t.h, 40, 86));
+      pittura(ctx, W, H, cols, rows, campiona(0, 0, img.naturalWidth, img.naturalHeight, cols, rows), adatta ? null : campiona(t.x, t.y, t.w, t.h, 40, 86));
+      if (adatta) return;
       // inquadratura dello sfondo: fuori dal riquadro si scurisce
       const kx = W / img.naturalWidth, ky = H / img.naturalHeight, rx = t.x * kx, ry = t.y * ky, rw = t.w * kx, rh = t.h * ky;
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, ry); ctx.fillRect(0, ry + rh, W, H - ry - rh); ctx.fillRect(0, ry, rx, rh); ctx.fillRect(rx + rw, ry, W - rx - rw, rh);
@@ -4777,9 +4782,16 @@ const AV = (() => {
     /* ---------- salva come sfondo ---------- */
     function salvaSfondo() {
       if (!pronta) return;
-      const t = ritaglioSfondo(), cols = lim(Math.round(o.dett * t.w / img.naturalWidth), 34, 96), cwp = SW / cols, rows = Math.round(SH / (cwp * 2));
       const c = document.createElement('canvas'); c.width = SW; c.height = SH; const x = c.getContext('2d');
-      pittura(x, SW, SH, cols, rows, campiona(t.x, t.y, t.w, t.h, cols, rows));
+      if (adatta) {                                                            // tutto il ritratto, a larghezza piena, un po' sotto il centro (l'orologio sta in alto)
+        const cols = lim(Math.round(o.dett * 1.15), 40, 130), cwp = SW / cols, rows = Math.max(8, Math.round(SW * (img.naturalHeight / img.naturalWidth) / (cwp * 2))), alt = rows * cwp * 2;
+        x.fillStyle = '#0b0f0d'; x.fillRect(0, 0, SW, SH);
+        const arte = document.createElement('canvas'); arte.width = SW; arte.height = Math.round(alt); pittura(arte.getContext('2d'), SW, Math.round(alt), cols, rows, campiona(0, 0, img.naturalWidth, img.naturalHeight, cols, rows));
+        x.drawImage(arte, 0, Math.round((SH - alt) * .56));
+      } else {
+        const t = ritaglioSfondo(), cols = lim(Math.round(o.dett * t.w / img.naturalWidth), 34, 96), cwp = SW / cols, rows = Math.round(SH / (cwp * 2));
+        pittura(x, SW, SH, cols, rows, campiona(t.x, t.y, t.w, t.h, cols, rows));
+      }
       const g = x.createLinearGradient(0, 0, 0, SH * .24); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, SW, SH * .24);   // l'orologio si legge meglio
       c.toBlob(async blob => {
         if (!blob) return;
@@ -4802,11 +4814,11 @@ const AV = (() => {
         cursore('Dettaglio', 30, 120, o.dett, v => { o.dett = v; }), cursore('Luce', -50, 50, o.luce, v => { o.luce = v; }), inv);
     }
     const file = el('input', { type: 'file', accept: 'image/*', hidden: '' });
-    file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; o.fx = .5; o.fy = .5; carica(URL.createObjectURL(f)); uscita.replaceChildren(); });
+    file.addEventListener('change', () => { const f = file.files && file.files[0]; if (!f) return; o.fx = .5; o.fy = .5; carica(URL.createObjectURL(f), false); uscita.replaceChildren(); });
     const azioni = el('div', { class: 'cs-riga-az', style: 'justify-content:center' },
       el('button', { class: 'bottone', type: 'button', testo: '📱 Salva come sfondo', onclick: salvaSfondo }),
       el('button', { class: 'bottone secondario', type: 'button', testo: '📷 Usa un\'altra foto', onclick: () => file.click() }),
-      el('button', { class: 'bottone secondario', type: 'button', testo: '🐱 Rimetti Max', onclick: () => { o.fx = .5; o.fy = .5; carica(cfg.foto || 'media/max.jpg'); uscita.replaceChildren(); } }));
+      el('button', { class: 'bottone secondario', type: 'button', testo: '🐱 Rimetti Max', onclick: () => { o.fx = .5; o.fy = .5; carica(cfg.foto || 'media/max.png', true); uscita.replaceChildren(); } }));
 
     // tocco / trascinamento sulla foto = sceglie il centro dell'inquadratura dello sfondo
     let giu = false;
@@ -4814,8 +4826,8 @@ const AV = (() => {
     tela.addEventListener('pointerdown', e => { giu = true; try { tela.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } punta(e); });
     tela.addEventListener('pointermove', e => { if (giu) punta(e); }); tela.addEventListener('pointerup', () => { giu = false; }); tela.addEventListener('pointercancel', () => { giu = false; });
 
-    radice.append(info, box, el('p', { class: 'cs-n rit-nota', testo: 'Il riquadro tratteggiato è la parte che finirà nello sfondo del telefono: tocca la foto per spostarlo.' }), comandi, azioni, file, uscita);
-    ridisegnaComandi(); carica(cfg.foto || 'media/max.jpg');
+    radice.append(info, box, nota, comandi, azioni, file, uscita);
+    ridisegnaComandi(); carica(cfg.foto || 'media/max.png', true);
     if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (vivo) disegna(); }); ro.observe(box); }
     inPulizia(() => { vivo = false; if (ro) ro.disconnect(); });
     return radice;

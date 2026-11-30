@@ -104,11 +104,11 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
-   gioco: "ritratto"  → RITRATTO IN ASCII. Una foto (di base media/max.jpg, il ritaglio di Max) trasformata in lettere, nella parola MAX o in puntini, in oro,
+   gioco: "ritratto"  → RITRATTO IN ASCII. Una foto (di base media/max.png, Max ritagliato dallo sfondo: il PNG ha la parte intorno trasparente, che nel ritratto resta vuota) trasformata in lettere, nella parola MAX o in puntini, in oro,
                        verde, bianco o a colori veri; si regolano dettaglio e luce e si può invertire. Si può scegliere un'altra foto dal telefono (non viene
                        salvata) o rimettere Max. Il riquadro tratteggiato sulla foto è la parte che finisce nello SFONDO dell'iPhone (1170 x 2532, con
                        la parte alta più scura per leggere l'orologio): si sposta toccando la foto, poi "Salva come sfondo" (foglio di condivisione di iOS).
-                       Facoltativo: foto: "media/max.jpg", parola: "MAX" (le lettere ripetute nello stile «parola»), suggerimento: "testo sopra la foto"
+                       Facoltativo: foto: "media/max.png", sfondo: "adatta" (lo sfondo usa tutto il ritratto, per i ritagli senza sfondo; senza, usa un'inquadratura verticale), inverti: true, dett: 85, parola: "MAX" (le lettere ripetute nello stile «parola»), suggerimento: "testo sopra la foto"
    gioco: "mealprep"  → MEAL PREP. Per chi lavora spesso fuori casa e vuole risparmiare. Scheda "Settimana": si scelgono giorni e pasti da preparare (pranzi, cene) e
                        "Genera la mia settimana" propone i piatti, scegliendo tra 29 ricette adatte a essere preparate in anticipo, in modo che la settimana
                        sia equilibrata e che ogni pasto sia ancora buono il giorno in cui lo si mangia (altrimenti segna "da congelare"). Ogni pasto si può
@@ -1180,7 +1180,7 @@ const GIORNI = [
   { giorno: 17, titolo: "", tipo: "gioco", gioco: "lanterne" },
   { giorno: 18, titolo: "", tipo: "gioco", gioco: "cucina" },
   { giorno: 19, titolo: "", tipo: "gioco", gioco: "mealprep" },
-  { giorno: 20, titolo: "", tipo: "gioco", gioco: "ritratto", foto: "media/max.jpg", parola: "MAX" },
+  { giorno: 20, titolo: "", tipo: "gioco", gioco: "ritratto", foto: "media/max.png", sfondo: "adatta", inverti: true, dett: 85, parola: "MAX" },
   { giorno: 21, titolo: "" },
   { giorno: 22, titolo: "" },
   { giorno: 23, titolo: "" },
