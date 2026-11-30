@@ -105,9 +105,9 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
    gioco: "buoni2048" → 2048 DEI BUONI. Il classico 2048 (si scorre col dito per unire i numeri uguali) in cui ogni numero è un BUONO DA RISCATTARE:
-                       2 = il più piccolo … 2048 = il jolly. Appena compare per la prima volta un numero si sblocca il suo buono (resta suo anche se
+                       4 = il più piccolo … 2048 = il jolly (il 2 è una tessera normale). Ogni buono è NASCOSTO finché non lo si scopre UNENDO due tessere per crearlo (resta suo anche se
                        la partita finisce). Sotto la tavola c'è l'elenco dei buoni: "Riscatta" (due tocchi, per sicurezza) lo segna come usato con la data.
-                       I testi di base sono una BOZZA scritta da Claude: per cambiarli passa buoni: [{ e: "🤗", t: "Titolo", n: "Nota" }, ... fino a 11].
+                       I testi di base sono una BOZZA scritta da Claude: per cambiarli passa buoni: [{ e: "🤗", t: "Titolo", n: "Nota" }, ... fino a 10, dal 4 al 2048].
                        Facoltativo: suggerimento: "testo sopra la tavola"
    gioco: "casanuova" → LISTA DEL TRASLOCO + MOBILI. Scheda "Da fare": lista completa divisa in 9 momenti (prima di firmare, contratto, utenze,
                        residenza e documenti, avvisare tutti, organizzare, il giorno, appena entrati, ricontrollo dopo qualche settimana), con spunte,

@@ -3380,22 +3380,21 @@ const AV = (() => {
   /* ----------------------------------------------------------------- 2048 DEI BUONI */
   // Ogni numero del 2048 è un buono: più la tessera è alta, più il buono è grande.
   const BUONI_2048 = [
-    { e: '🤗', t: 'Un abbraccio lungo', n: 'A richiesta, senza limite di tempo.' },
-    { e: '☕', t: 'Colazione preparata da me', n: 'Anche a letto, se vuoi.' },
-    { e: '🦶', t: 'Massaggio di 10 minuti', n: 'Dove vuoi tu.' },
-    { e: '🎵', t: 'Scegli tu la musica', n: 'Per tutta una serata, senza commenti.' },
-    { e: '🎬', t: 'Scegli il film', n: 'Senza lamentele da parte mia.' },
-    { e: '🍦', t: 'Gelato o aperitivo', n: 'Dove vuoi tu, offro io.' },
-    { e: '🍝', t: 'Cena cucinata da me', n: 'Scegli tu il menù.' },
-    { e: '🍽️', t: 'Cena fuori', n: 'Scegli tu il posto, offro io.' },
+    { e: '🤗', t: 'Un abbraccio lungo', n: 'A richiesta, senza limite di tempo.' },                 // 4
+    { e: '☕', t: 'Colazione preparata da me', n: 'Anche a letto, se vuoi.' },                  // 8
+    { e: '🎵', t: 'Scegli tu la musica', n: 'Per tutta una serata, senza commenti.' },        // 16
+    { e: '🍦', t: 'Gelato o aperitivo', n: 'Dove vuoi tu, offro io.' },                      // 32
+    { e: '🍝', t: 'Cena cucinata da me', n: 'Scegli tu il menù.' },                           // 64
+    { e: '🦶', t: 'Massaggio di 10 minuti', n: 'Dove vuoi tu.' },                            // 128
+    { e: '🍽️', t: 'Cena fuori', n: 'Scegli tu il posto, offro io.' },                        // 256
     { e: '🚗', t: 'Gita in giornata', n: 'Scegli tu dove.' },
     { e: '🧳', t: 'Weekend fuori', n: 'Scegli tu la meta.' },
     { e: '🌟', t: 'Il jolly: un desiderio', n: 'Chiedi, e (con ragionevolezza) si avvera.' }
   ];
 
   function buoni2048(cfg) {
-    const BUONI = (Array.isArray(cfg.buoni) && cfg.buoni.length ? cfg.buoni : BUONI_2048).slice(0, 11).map((b, i) => ({ e: b.e || BUONI_2048[i % 11].e, t: b.t || ('Buono ' + (i + 1)), n: b.n || '' }));
-    const NL = BUONI.length;                                                  // livelli: 2, 4, 8 … (2^NL)
+    const BUONI = (Array.isArray(cfg.buoni) && cfg.buoni.length ? cfg.buoni : BUONI_2048).slice(0, 10).map((b, i) => ({ e: b.e || BUONI_2048[i % 10].e, t: b.t || ('Buono ' + (i + 1)), n: b.n || '' }));
+    const NL = BUONI.length + 1;                                              // livelli: il 2 è una tessera normale, i buoni partono dal 4 (fino al 2048)
     const CH = 'calendario-avvento:buoni2048:' + (cfg.id || 'buoni');
     let d = { g: null, punti: 0, record: 0, sbloccati: {}, usati: {} };
     try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) d = { g: Array.isArray(r.g) && r.g.length === 16 ? r.g.map(x => Math.max(0, Math.min(NL, x | 0))) : null, punti: Number(r.punti) || 0, record: Number(r.record) || 0, sbloccati: r.sbloccati || {}, usati: r.usati || {} }; } catch (e) { /* ignora */ }
@@ -3419,7 +3418,7 @@ const AV = (() => {
       d.g[i] = Math.random() < .9 ? 1 : 2; nuove.add(i);
     }
     function nuova() {
-      d.g = vuoto(); d.punti = 0; nuove = new Set(); fuse = new Set(); spawn(); spawn(); overlay.hidden = true; sblocca(); salva(); disegna();
+      d.g = vuoto(); d.punti = 0; nuove = new Set(); fuse = new Set(); spawn(); spawn(); overlay.hidden = true; salva(); disegna();
     }
     const righe = dir => {
       const L = [];
@@ -3432,11 +3431,11 @@ const AV = (() => {
     };
     function muovi(dir) {
       if (!d.g || !overlay.hidden) return;
-      nuove = new Set(); fuse = new Set(); let cambiato = false;
+      nuove = new Set(); fuse = new Set(); let cambiato = false; const creati = new Set();
       for (const q of righe(dir)) {
         const vals = q.map(i => d.g[i]).filter(Boolean), out = [];
         for (let k = 0; k < vals.length; k++) {
-          if (vals[k] === vals[k + 1] && vals[k] < NL) { out.push(vals[k] + 1); d.punti += 2 ** (vals[k] + 1); fuse.add(q[out.length - 1]); k++; }
+          if (vals[k] === vals[k + 1] && vals[k] < NL) { out.push(vals[k] + 1); d.punti += 2 ** (vals[k] + 1); fuse.add(q[out.length - 1]); creati.add(vals[k] + 1); k++; }
           else out.push(vals[k]);
         }
         while (out.length < 4) out.push(0);
@@ -3444,7 +3443,7 @@ const AV = (() => {
       }
       if (!cambiato) { fuse = new Set(); return; }
       spawn(); if (d.punti > d.record) d.record = d.punti;
-      sblocca(); salva(); disegna();
+      sblocca(creati); salva(); disegna();
       if (!possibile()) fine();
     }
     const possibile = () => {
@@ -3452,13 +3451,13 @@ const AV = (() => {
       for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = d.g[r * 4 + c]; if ((c < 3 && x === d.g[r * 4 + c + 1]) || (r < 3 && x === d.g[(r + 1) * 4 + c])) return true; }
       return false;
     };
-    function sblocca() {
-      const max = Math.max(0, ...d.g);
-      for (let k = 1; k <= max; k++) {
-        if (d.sbloccati[k]) continue;
+    // un buono si scopre solo UNENDO due tessere (non quando una tessera compare da sola)
+    function sblocca(creati) {
+      for (const k of [...creati].sort((a, b) => a - b)) {
+        if (k < 2 || d.sbloccati[k]) continue;
         d.sbloccati[k] = true;
-        const b = BUONI[k - 1];
-        if (k >= 2) { toast.textContent = `🎁 Buono sbloccato: ${b.e} ${b.t}!`; toast.hidden = false; clearTimeout(tToast); tToast = setTimeout(() => { toast.hidden = true; }, 3200); }
+        const b = BUONI[k - 2];
+        toast.textContent = `🎁 Buono scoperto: ${b.e} ${b.t}!`; toast.hidden = false; clearTimeout(tToast); tToast = setTimeout(() => { toast.hidden = true; }, 3200);
         if (k >= 4) festa();
       }
     }
@@ -3470,10 +3469,10 @@ const AV = (() => {
 
     function disegna() {
       tavola.replaceChildren(...d.g.map((x, i) => el('div', { class: 'd48-c' + (x ? ' t' + x : '') + (nuove.has(i) ? ' nuova' : '') + (fuse.has(i) ? ' fusa' : '') },
-        x ? [el('span', { class: 'd48-e', testo: BUONI[x - 1].e }), el('span', { class: 'd48-n', testo: String(2 ** x) })] : [])));
+        x ? [x >= 2 ? el('span', { class: 'd48-e', testo: d.sbloccati[x] ? BUONI[x - 2].e : '🎁' }) : null, el('span', { class: 'd48-n', testo: String(2 ** x) })] : [])));
       const nS = Object.keys(d.sbloccati).length, nU = Object.keys(d.usati).length;
-      stat.textContent = `Punti: ${d.punti}  ·  Record: ${d.record}  ·  Buoni: ${nS}/${NL}${nU ? `  ·  Riscattati: ${nU}` : ''}`;
-      elenco.replaceChildren(el('h3', { class: 'd48-h', testo: '🎟️ I tuoi buoni' }), ...BUONI.map((b, i) => voce(b, i + 1)));
+      stat.textContent = `Punti: ${d.punti}  ·  Record: ${d.record}  ·  Buoni scoperti: ${nS}/${BUONI.length}${nU ? `  ·  Riscattati: ${nU}` : ''}`;
+      elenco.replaceChildren(el('h3', { class: 'd48-h', testo: '🎟️ I tuoi buoni' }), ...BUONI.map((b, i) => voce(b, i + 2)));
     }
     function voce(b, k) {
       const sbl = !!d.sbloccati[k], usato = d.usati[k];
@@ -3521,7 +3520,7 @@ const AV = (() => {
 
     radice.append(info, stat, toast, box, frecce, el('div', { class: 'cs-riga-az', style: 'justify-content:center' }, nuovaBtn), elenco);
     if (!d.g) { d.g = vuoto(); spawn(); spawn(); salva(); }
-    sblocca(); disegna(); if (!possibile()) fine();
+    disegna(); if (!possibile()) fine();
     return radice;
   }
 
