@@ -5,11 +5,12 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Calendario dell'Avvento
 BEGIN:VEVENT
 UID:avvento-2026-1@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261201T080000
 DTEND:20261201T081000
 SUMMARY:🎄 1 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 1
+DESCRIPTION:Casella numero 1\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -18,11 +19,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-2@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261202T080000
 DTEND:20261202T081000
 SUMMARY:🎄 2 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 2
+DESCRIPTION:Casella numero 2\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -31,11 +33,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-3@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261203T080000
 DTEND:20261203T081000
 SUMMARY:🎄 3 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 3
+DESCRIPTION:Casella numero 3\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -44,11 +47,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-4@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261204T080000
 DTEND:20261204T081000
 SUMMARY:🎄 4 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 4
+DESCRIPTION:Casella numero 4\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -57,11 +61,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-5@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261205T080000
 DTEND:20261205T081000
 SUMMARY:🎄 5 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 5
+DESCRIPTION:Casella numero 5\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -70,11 +75,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-6@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261206T080000
 DTEND:20261206T081000
 SUMMARY:🎄 6 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 6
+DESCRIPTION:Casella numero 6\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -83,11 +89,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-7@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261207T080000
 DTEND:20261207T081000
 SUMMARY:🎄 7 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 7
+DESCRIPTION:Casella numero 7\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -96,11 +103,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-8@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261208T080000
 DTEND:20261208T081000
 SUMMARY:🎄 8 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 8
+DESCRIPTION:Casella numero 8\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -109,11 +117,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-9@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261209T080000
 DTEND:20261209T081000
 SUMMARY:🎄 9 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 9
+DESCRIPTION:Casella numero 9\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -122,11 +131,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-10@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261210T080000
 DTEND:20261210T081000
 SUMMARY:🎄 10 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 10
+DESCRIPTION:Casella numero 10\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -135,11 +145,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-11@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261211T080000
 DTEND:20261211T081000
 SUMMARY:🎄 11 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 11
+DESCRIPTION:Casella numero 11\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -148,11 +159,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-12@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261212T080000
 DTEND:20261212T081000
 SUMMARY:🎄 12 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 12
+DESCRIPTION:Casella numero 12\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -161,11 +173,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-13@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261213T080000
 DTEND:20261213T081000
 SUMMARY:🎄 13 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 13
+DESCRIPTION:Casella numero 13\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -174,11 +187,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-14@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261214T080000
 DTEND:20261214T081000
 SUMMARY:🎄 14 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 14
+DESCRIPTION:Casella numero 14\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -187,11 +201,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-15@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261215T080000
 DTEND:20261215T081000
 SUMMARY:🎄 15 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 15
+DESCRIPTION:Casella numero 15\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -200,11 +215,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-16@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261216T080000
 DTEND:20261216T081000
 SUMMARY:🎄 16 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 16
+DESCRIPTION:Casella numero 16\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -213,11 +229,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-17@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261217T080000
 DTEND:20261217T081000
 SUMMARY:🎄 17 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 17
+DESCRIPTION:Casella numero 17\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -226,11 +243,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-18@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261218T080000
 DTEND:20261218T081000
 SUMMARY:🎄 18 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 18
+DESCRIPTION:Casella numero 18\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -239,11 +257,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-19@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261219T080000
 DTEND:20261219T081000
 SUMMARY:🎄 19 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 19
+DESCRIPTION:Casella numero 19\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -252,11 +271,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-20@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261220T080000
 DTEND:20261220T081000
 SUMMARY:🎄 20 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 20
+DESCRIPTION:Casella numero 20\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -265,11 +285,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-21@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261221T080000
 DTEND:20261221T081000
 SUMMARY:🎄 21 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 21
+DESCRIPTION:Casella numero 21\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -278,11 +299,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-22@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261222T080000
 DTEND:20261222T081000
 SUMMARY:🎄 22 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 22
+DESCRIPTION:Casella numero 22\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -291,11 +313,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-23@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261223T080000
 DTEND:20261223T081000
 SUMMARY:🎄 23 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 23
+DESCRIPTION:Casella numero 23\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
@@ -304,11 +327,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:avvento-2026-24@calendario-avvento
-DTSTAMP:20261127T160924Z
+DTSTAMP:20261130T160218Z
 DTSTART:20261224T080000
 DTEND:20261224T081000
 SUMMARY:🎄 24 dicembre · Apri la casella di oggi del calendario dell'Avvento
-DESCRIPTION:Casella numero 24
+DESCRIPTION:Casella numero 24\nhttps://lucabu01.github.io/calendario-avvento/
+URL:https://lucabu01.github.io/calendario-avvento/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:🎄 C'è una sorpresa per te!
