@@ -1,0 +1,5 @@
+Suoni dell'angolo di calma (casella 15). Entrambi con licenza CC0 (pubblico dominio), da OpenGameArt.org.
+Sono stati accorciati/uniti con una dissolvenza per poterli ripetere senza stacco e convertiti in mp3 a 96 kbps.
+
+pioggia.mp3  da "Rain (loopable)"        https://opengameart.org/content/rain-loopable
+fuoco.mp3    da "Fireplace Sound loop"   https://opengameart.org/content/fireplace-sound-loop

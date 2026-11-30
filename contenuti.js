@@ -106,7 +106,7 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
    gioco: "relax"     → ANGOLO DI CALMA (nessun punteggio, nessuna sfida). Una finestra di notte e il gatto che dorme su una coperta: si può
                        accarezzare col dito (arrivano i cuoricini e le fusa), accendere la pioggia sul vetro e il camino che scoppietta (suoni
-                       sintetizzati e mai costanti: raffiche, gocce sul vetro, crepitii, fusa che respirano; sotto ci sono i cursori per l'intensità) e fare la respirazione guidata (cerchio che si allarga e si stringe: inspira 4 s, espira 6 s).
+                       veri in media/suoni: pioggia e camino sono registrazioni CC0 ripetute senza stacco, le fusa sono sintetizzate; sotto ci sono i cursori per l'intensità) e fare la respirazione guidata (cerchio che si allarga e si stringe: inspira 4 s, espira 6 s).
                        Facoltativo: nome: "Max" (il nome del gatto), suggerimento: "testo sopra la scena"
    gioco: "buoni2048" → 2048 DEI BUONI. Il classico 2048 (si scorre col dito per unire i numeri uguali) in cui ogni numero è un BUONO DA RISCATTARE:
                        4 = il più piccolo … 2048 = il jolly (il 2 è una tessera normale). Ogni buono è NASCOSTO finché non lo si scopre UNENDO due tessere per crearlo (resta suo anche se

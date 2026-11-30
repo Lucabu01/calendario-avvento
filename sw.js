@@ -4,11 +4,11 @@
 
 importScripts('contenuti.js'); // per sapere quali foto/file scaricare in anticipo
 
-const CACHE = 'avvento-v21'; // cambia il numero se vuoi forzare la pulizia della cache
+const CACHE = 'avvento-v22'; // cambia il numero se vuoi forzare la pulizia della cache
 
 const BASE = [
   './', 'index.html', 'style.css', 'app.js', 'giochi.js', 'contenuti.js',
-  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+  'manifest.webmanifest', 'media/suoni/pioggia.mp3', 'media/suoni/fuoco.mp3', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
 // Tutti i file multimediali citati in contenuti.js (video esclusi: sono pesanti)
