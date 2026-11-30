@@ -104,6 +104,11 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
+   gioco: "buoni2048" → 2048 DEI BUONI. Il classico 2048 (si scorre col dito per unire i numeri uguali) in cui ogni numero è un BUONO DA RISCATTARE:
+                       2 = il più piccolo … 2048 = il jolly. Appena compare per la prima volta un numero si sblocca il suo buono (resta suo anche se
+                       la partita finisce). Sotto la tavola c'è l'elenco dei buoni: "Riscatta" (due tocchi, per sicurezza) lo segna come usato con la data.
+                       I testi di base sono una BOZZA scritta da Claude: per cambiarli passa buoni: [{ e: "🤗", t: "Titolo", n: "Nota" }, ... fino a 11].
+                       Facoltativo: suggerimento: "testo sopra la tavola"
    gioco: "casanuova" → LISTA DEL TRASLOCO + MOBILI. Scheda "Da fare": lista completa divisa in 9 momenti (prima di firmare, contratto, utenze,
                        residenza e documenti, avvisare tutti, organizzare, il giorno, appena entrati, ricontrollo dopo qualche settimana), con spunte,
                        barra di avanzamento, conto alla rovescia (si inserisce la data) e la possibilità di AGGIUNGERE proprie voci. Con ⚠️ le voci
@@ -186,7 +191,7 @@ const GIORNI = [
   { giorno: 2, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180, faccia: "" },
   { giorno: 3, titolo: "", tipo: "gioco", gioco: "albero" },
   { giorno: 4, titolo: "", tipo: "gioco", gioco: "camino" },
-  { giorno: 5, titolo: "" },
+  { giorno: 5, titolo: "", tipo: "gioco", gioco: "buoni2048" },
   { giorno: 6, titolo: "", tipo: "gioco", gioco: "estrazione", invito: "Ci annoiamo? Tira a sorte!", voci: [
     // BOZZA delle pagine "Come si fa": ricette e passaggi scritti da Claude, da rileggere e correggere (quantità, tempi, gusti).
     // pagina: { tempo, per, ingredienti: [[disegnetto, "testo"], ...], passi: [[disegnetto, "testo"], ...], consiglio }

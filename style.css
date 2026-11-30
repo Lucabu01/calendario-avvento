@@ -681,3 +681,36 @@ body.app-piena .sopra, body.app-piena .piede, body.app-piena .aiuto-home { displ
 .cs-riga-az { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .cs-stato { border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; background: #eee; color: #4a3a2a; }
 .cs-stato.s1 { background: #ffe9a8; } .cs-stato.s2 { background: #cfe3ff; } .cs-stato.s3 { background: #cfeccf; } .cs-stato.s4 { background: #2e7d46; color: #fff; }
+
+/* ---- gioco "buoni2048" (2048 in cui ogni numero e' un buono) ---- */
+.d48 { text-align: center; }
+.d48-box { position: relative; width: min(100%, 340px); margin: 0 auto; }
+.d48-tavola { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px; border-radius: 14px; background: #8f7a66; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.d48-c { aspect-ratio: 1; border-radius: 10px; background: rgba(238, 228, 218, .35); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; color: #3a2a1a; }
+.d48-e { font-size: 1.5rem; }
+.d48-n { font-size: .85rem; font-weight: 800; margin-top: 2px; }
+.d48-c.nuova { animation: d48-nuova .18s ease-out; }
+.d48-c.fusa { animation: d48-fusa .2s ease-out; }
+@keyframes d48-nuova { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes d48-fusa { 0% { transform: scale(1); } 50% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.t1 { background: #eee4da; } .t2 { background: #ede0c8; } .t3 { background: #f2b179; } .t4 { background: #f59563; } .t5 { background: #f67c5f; }
+.t6 { background: #f65e3b; color: #fff; } .t7 { background: #edcf72; } .t8 { background: #edcc61; } .t9 { background: #edc850; } .t10 { background: #edc53f; } .t11 { background: #e0556b; color: #fff; }
+.d48-toast { position: sticky; top: 4px; z-index: 5; margin: 8px auto; width: fit-content; max-width: 100%; padding: 8px 14px; border-radius: 999px; background: var(--rosso); color: #fff; font-weight: 700; font-size: .9rem; box-shadow: 0 4px 12px rgba(0,0,0,.3); animation: d48-nuova .25s ease-out; }
+.d48-toast[hidden] { display: none; }
+.d48-ov { position: absolute; inset: 0; border-radius: 14px; background: rgba(255, 250, 240, .93); display: grid; place-content: center; justify-items: center; gap: 8px; padding: 14px; }
+.d48-ov[hidden] { display: none; }
+.d48-frecce { display: flex; justify-content: center; gap: 8px; margin: 10px 0 4px; }
+.d48-frecce .bottone { min-width: 52px; padding-left: 0; padding-right: 0; }
+.d48-h { margin: 16px 0 6px; color: var(--rosso-scuro); }
+.d48-buoni { text-align: left; margin-top: 8px; }
+.d48-voce { display: flex; align-items: center; gap: 10px; padding: 9px 10px; margin: 6px 0; border: 2px solid rgba(212, 169, 74, .55); border-radius: 12px; background: #fffaf0; }
+.d48-voce.chiuso { opacity: .6; filter: grayscale(.6); }
+.d48-voce.usato { opacity: .6; }
+.d48-voce.usato .d48-vt strong { text-decoration: line-through; }
+.d48-badge { flex: none; min-width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: 800; font-size: .85rem; color: #3a2a1a; }
+.d48-badge.t6, .d48-badge.t11 { color: #fff; }
+.d48-vt { flex: 1; display: grid; gap: 2px; font-size: .95rem; line-height: 1.3; color: #3a2a1a; }
+.d48-vn { font-size: .8rem; color: #7a6a5a; }
+.d48-riscatta { flex: none; padding: 8px 12px; font-size: .85rem; }
+.d48-riscatta.attenzione { background: #c0392b; }
+.d48-annulla { flex: none; padding: 6px 10px; }

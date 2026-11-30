@@ -3377,6 +3377,154 @@ const AV = (() => {
     return radice;
   }
 
+  /* ----------------------------------------------------------------- 2048 DEI BUONI */
+  // Ogni numero del 2048 è un buono: più la tessera è alta, più il buono è grande.
+  const BUONI_2048 = [
+    { e: '🤗', t: 'Un abbraccio lungo', n: 'A richiesta, senza limite di tempo.' },
+    { e: '☕', t: 'Colazione preparata da me', n: 'Anche a letto, se vuoi.' },
+    { e: '🦶', t: 'Massaggio di 10 minuti', n: 'Dove vuoi tu.' },
+    { e: '🎵', t: 'Scegli tu la musica', n: 'Per tutta una serata, senza commenti.' },
+    { e: '🎬', t: 'Scegli il film', n: 'Senza lamentele da parte mia.' },
+    { e: '🍦', t: 'Gelato o aperitivo', n: 'Dove vuoi tu, offro io.' },
+    { e: '🍝', t: 'Cena cucinata da me', n: 'Scegli tu il menù.' },
+    { e: '🍽️', t: 'Cena fuori', n: 'Scegli tu il posto, offro io.' },
+    { e: '🚗', t: 'Gita in giornata', n: 'Scegli tu dove.' },
+    { e: '🧳', t: 'Weekend fuori', n: 'Scegli tu la meta.' },
+    { e: '🌟', t: 'Il jolly: un desiderio', n: 'Chiedi, e (con ragionevolezza) si avvera.' }
+  ];
+
+  function buoni2048(cfg) {
+    const BUONI = (Array.isArray(cfg.buoni) && cfg.buoni.length ? cfg.buoni : BUONI_2048).slice(0, 11).map((b, i) => ({ e: b.e || BUONI_2048[i % 11].e, t: b.t || ('Buono ' + (i + 1)), n: b.n || '' }));
+    const NL = BUONI.length;                                                  // livelli: 2, 4, 8 … (2^NL)
+    const CH = 'calendario-avvento:buoni2048:' + (cfg.id || 'buoni');
+    let d = { g: null, punti: 0, record: 0, sbloccati: {}, usati: {} };
+    try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r) d = { g: Array.isArray(r.g) && r.g.length === 16 ? r.g.map(x => Math.max(0, Math.min(NL, x | 0))) : null, punti: Number(r.punti) || 0, record: Number(r.record) || 0, sbloccati: r.sbloccati || {}, usati: r.usati || {} }; } catch (e) { /* ignora */ }
+    const salva = () => { try { localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* ignora */ } };
+
+    const radice = el('div', { class: 'd48' });
+    const info = el('p', { class: 'gioco-info', testo: cfg.suggerimento || 'Scorri per unire due numeri uguali: ogni nuovo numero sblocca un buono!' });
+    const stat = el('p', { class: 'cuori-record' });
+    const toast = el('div', { class: 'd48-toast' }); toast.hidden = true;
+    const tavola = el('div', { class: 'd48-tavola', role: 'application', 'aria-label': 'Tavola del 2048: scorri per muovere le tessere' });
+    const overlay = el('div', { class: 'd48-ov' }); overlay.hidden = true;
+    const box = el('div', { class: 'd48-box' }, tavola, overlay);
+    const elenco = el('div', { class: 'd48-buoni' });
+    const btn = (t, f, cls = 'bottone') => { const b = el('button', { class: cls, type: 'button', testo: t }); b.addEventListener('click', f); return b; };
+    let nuove = new Set(), fuse = new Set(), tToast = 0, tConf = 0, vivo = true;
+
+    const vuoto = () => Array(16).fill(0);
+    function spawn() {
+      const v = []; d.g.forEach((x, i) => { if (!x) v.push(i); });
+      if (!v.length) return; const i = v[Math.floor(Math.random() * v.length)];
+      d.g[i] = Math.random() < .9 ? 1 : 2; nuove.add(i);
+    }
+    function nuova() {
+      d.g = vuoto(); d.punti = 0; nuove = new Set(); fuse = new Set(); spawn(); spawn(); overlay.hidden = true; sblocca(); salva(); disegna();
+    }
+    const righe = dir => {
+      const L = [];
+      for (let a = 0; a < 4; a++) {
+        const q = [];
+        for (let b = 0; b < 4; b++) q.push(dir === 'sx' ? a * 4 + b : dir === 'dx' ? a * 4 + 3 - b : dir === 'su' ? b * 4 + a : (3 - b) * 4 + a);
+        L.push(q);
+      }
+      return L;
+    };
+    function muovi(dir) {
+      if (!d.g || !overlay.hidden) return;
+      nuove = new Set(); fuse = new Set(); let cambiato = false;
+      for (const q of righe(dir)) {
+        const vals = q.map(i => d.g[i]).filter(Boolean), out = [];
+        for (let k = 0; k < vals.length; k++) {
+          if (vals[k] === vals[k + 1] && vals[k] < NL) { out.push(vals[k] + 1); d.punti += 2 ** (vals[k] + 1); fuse.add(q[out.length - 1]); k++; }
+          else out.push(vals[k]);
+        }
+        while (out.length < 4) out.push(0);
+        q.forEach((i, k) => { if (d.g[i] !== out[k]) cambiato = true; d.g[i] = out[k]; });
+      }
+      if (!cambiato) { fuse = new Set(); return; }
+      spawn(); if (d.punti > d.record) d.record = d.punti;
+      sblocca(); salva(); disegna();
+      if (!possibile()) fine();
+    }
+    const possibile = () => {
+      if (d.g.some(x => !x)) return true;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = d.g[r * 4 + c]; if ((c < 3 && x === d.g[r * 4 + c + 1]) || (r < 3 && x === d.g[(r + 1) * 4 + c])) return true; }
+      return false;
+    };
+    function sblocca() {
+      const max = Math.max(0, ...d.g);
+      for (let k = 1; k <= max; k++) {
+        if (d.sbloccati[k]) continue;
+        d.sbloccati[k] = true;
+        const b = BUONI[k - 1];
+        if (k >= 2) { toast.textContent = `🎁 Buono sbloccato: ${b.e} ${b.t}!`; toast.hidden = false; clearTimeout(tToast); tToast = setTimeout(() => { toast.hidden = true; }, 3200); }
+        if (k >= 4) festa();
+      }
+    }
+    function fine() {
+      const max = Math.max(0, ...d.g);
+      overlay.replaceChildren(el('p', { class: 'orda-tit', testo: '😿 Nessuna mossa!' }), el('p', { testo: `Tessera più alta: ${2 ** max}  ·  Punti: ${d.punti}` }), el('p', { class: 'gioco-info', testo: 'I buoni già sbloccati restano tuoi.' }), btn('🔁 Nuova partita', nuova));
+      overlay.hidden = false;
+    }
+
+    function disegna() {
+      tavola.replaceChildren(...d.g.map((x, i) => el('div', { class: 'd48-c' + (x ? ' t' + x : '') + (nuove.has(i) ? ' nuova' : '') + (fuse.has(i) ? ' fusa' : '') },
+        x ? [el('span', { class: 'd48-e', testo: BUONI[x - 1].e }), el('span', { class: 'd48-n', testo: String(2 ** x) })] : [])));
+      const nS = Object.keys(d.sbloccati).length, nU = Object.keys(d.usati).length;
+      stat.textContent = `Punti: ${d.punti}  ·  Record: ${d.record}  ·  Buoni: ${nS}/${NL}${nU ? `  ·  Riscattati: ${nU}` : ''}`;
+      elenco.replaceChildren(el('h3', { class: 'd48-h', testo: '🎟️ I tuoi buoni' }), ...BUONI.map((b, i) => voce(b, i + 1)));
+    }
+    function voce(b, k) {
+      const sbl = !!d.sbloccati[k], usato = d.usati[k];
+      const r = el('div', { class: 'd48-voce' + (sbl ? '' : ' chiuso') + (usato ? ' usato' : '') });
+      r.append(el('span', { class: 'd48-badge t' + k, testo: String(2 ** k) }));
+      const t = el('div', { class: 'd48-vt' });
+      if (!sbl) t.append(el('strong', { testo: '🔒 Buono da scoprire' }), el('span', { class: 'd48-vn', testo: `Si sblocca con la tessera ${2 ** k}` }));
+      else {
+        t.append(el('strong', { testo: `${b.e} ${b.t}` }));
+        if (b.n) t.append(el('span', { class: 'd48-vn', testo: b.n }));
+        if (usato) t.append(el('span', { class: 'd48-vn', testo: `✅ Riscattato il ${usato}` }));
+      }
+      r.append(t);
+      if (sbl && !usato) {
+        const rb = btn('Riscatta', () => {
+          if (rb.dataset.pronto) { clearTimeout(tConf); d.usati[k] = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'numeric' }); salva(); festa(); disegna(); return; }
+          rb.dataset.pronto = '1'; rb.textContent = 'Sicuro? Tocca ancora'; rb.classList.add('attenzione');
+          clearTimeout(tConf); tConf = setTimeout(() => { if (rb.isConnected) { delete rb.dataset.pronto; rb.textContent = 'Riscatta'; rb.classList.remove('attenzione'); } }, 4000);
+        }, 'bottone d48-riscatta');
+        r.append(rb);
+      } else if (usato) r.append(btn('↩️', () => { delete d.usati[k]; salva(); disegna(); }, 'bottone secondario d48-annulla'));
+      return r;
+    }
+
+    /* ---------- controlli: scorrimento col dito, frecce della tastiera ---------- */
+    let p0 = null;
+    tavola.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { tavola.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } });
+    tavola.addEventListener('pointerup', e => {
+      if (!p0) return; const dx = e.clientX - p0.x, dy = e.clientY - p0.y; p0 = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+      muovi(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'dx' : 'sx') : (dy > 0 ? 'giu' : 'su'));
+    });
+    tavola.addEventListener('pointercancel', () => { p0 = null; });
+    const tasti = e => {
+      const m = { ArrowLeft: 'sx', ArrowRight: 'dx', ArrowUp: 'su', ArrowDown: 'giu' }[e.key];
+      if (!m || !vivo || !radice.isConnected) return; e.preventDefault(); muovi(m);
+    };
+    window.addEventListener('keydown', tasti);
+    inPulizia(() => { vivo = false; window.removeEventListener('keydown', tasti); clearTimeout(tToast); clearTimeout(tConf); });
+
+    const frecce = el('div', { class: 'd48-frecce' },
+      btn('⬅️', () => muovi('sx'), 'bottone secondario'), btn('⬆️', () => muovi('su'), 'bottone secondario'),
+      btn('⬇️', () => muovi('giu'), 'bottone secondario'), btn('➡️', () => muovi('dx'), 'bottone secondario'));
+    const nuovaBtn = btn('🔁 Nuova partita', () => { if (nuovaBtn.dataset.pronto) { delete nuovaBtn.dataset.pronto; nuovaBtn.textContent = '🔁 Nuova partita'; nuova(); return; } nuovaBtn.dataset.pronto = '1'; nuovaBtn.textContent = 'Sicuro? Tocca ancora'; setTimeout(() => { delete nuovaBtn.dataset.pronto; nuovaBtn.textContent = '🔁 Nuova partita'; }, 3500); }, 'bottone secondario');
+
+    radice.append(info, stat, toast, box, frecce, el('div', { class: 'cs-riga-az', style: 'justify-content:center' }, nuovaBtn), elenco);
+    if (!d.g) { d.g = vuoto(); spawn(); spawn(); salva(); }
+    sblocca(); disegna(); if (!possibile()) fine();
+    return radice;
+  }
+
   /* ----------------------------------------------------------------- CAMINO */
   // Camino acceso in ASCII art colorata su fondo nero: il fuoco è una vera simulazione (fiamme che ondeggiano),
   // ogni tanto "scoppietta" lanciando scintille. Tieni premuto per ravvivarlo. Il bottone attiva il crepitio (audio).
@@ -3611,5 +3759,5 @@ const AV = (() => {
       el('div', { style: 'text-align:center' }, bottone), cfg.scritta ? el('p', { class: 'albero-scritta', testo: cfg.scritta }) : null);
   }
 
-  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova } };
+  return { el, mescola, festa, inPulizia, pulisci, riduciMovimento, giochi: { memory, gratta, fiocchi, tris, cuori, orda, albero, ascii, camino, estrazione, posti, tavolata, gattini, quizlui, lettera, regalo, casanuova, buoni2048 } };
 })();
