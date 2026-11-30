@@ -104,13 +104,16 @@ secondo paragrafo (una riga vuota = nuovo paragrafo)",
                        andare fuori tempo, girare al contrario…): si perde un cuore ❤️ e la prova riparte; con tre errori la scatola ricomincia da capo. Dentro: un BUONO che si può "usare" una volta (resta
                        salvato). buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "...", firma: "Luca" } (tutto facoltativo).
                        Dopo l'apertura la scatola resta aperta; c'è un tasto per rifarla per divertimento.
-   gioco: "mealprep"  → MEAL PREP. Per chi lavora spesso fuori casa e vuole risparmiare. Scheda "Piano": si sceglie quanti pasti preparare per la settimana
-                       e li si distribuisce tra 12 ricette adatte a essere preparate in anticipo (con quante porzioni, quanto si conserva in frigo, se si
-                       congela e come si prepara in batch); "Fammi un piano" ne propone uno a caso. Scheda "Spesa": lista già divisa per reparto con le
-                       quantità sommate e il costo, con "ce l'ho già" e "Copia la lista". Scheda "Risparmio": confronto con il pranzo fuori (prezzo
-                       modificabile), risparmio settimanale/mensile e un contatore delle settimane fatte. Scheda "Consigli": come conservare i pasti.
-                       Ricette, quantità e PREZZI (stime medie) sono una BOZZA scritta da Claude (nel codice: MP_PASTI e MP_PREZZI in giochi.js).
-                       Facoltativo: suggerimento: "testo sopra il piano"
+   gioco: "mealprep"  → MEAL PREP. Per chi lavora spesso fuori casa e vuole risparmiare. Scheda "Settimana": si scelgono giorni e pasti da preparare (pranzi, cene) e
+                       "Genera la mia settimana" propone i piatti, scegliendo tra 29 ricette adatte a essere preparate in anticipo, in modo che la settimana
+                       sia equilibrata e che ogni pasto sia ancora buono il giorno in cui lo si mangia (altrimenti segna "da congelare"). Ogni pasto si può
+                       cambiare, bloccare (📌) o scegliere a mano con filtri (carne, pesce, legumi, uova, senza carne) e ricerca. Scheda "Resoconto" (dashboard):
+                       punteggio di equilibrio su 100, calorie, proteine, fibre e verdura a pasto, divisione carboidrati/grassi/proteine, fonti di proteine
+                       della settimana, suggerimenti per migliorare, conservazione, spesa e risparmio rispetto al pranzo fuori (con contatore delle settimane
+                       fatte). Scheda "Spesa": lista per reparto con quantità e costo, "ce l'ho già", "Copia la lista", prezzi modificabili. Scheda
+                       "Consigli": come conservare i pasti. Ricette, quantità, prezzi e valori nutrizionali sono STIME/BOZZA scritte da Claude (nel codice:
+                       MP_PASTI e MP_ING in giochi.js); il resoconto non è un consiglio medico o dietetico.
+                       Facoltativo: suggerimento: "testo sopra la settimana"
    gioco: "lanterne"  → LANTERNE NEL CIELO. Un cielo notturno (luna, stelle, un gatto sulla collina) in cui si scrive un desiderio (anche una sola
                        parola, anche nessuna) e si lascia salire una lanterna con il desiderio scritto sotto. I desideri restano salvati: le
                        lanterne già lasciate continuano a fluttuare in cielo e toccandole si rilegge il desiderio. Non serve alcun contenuto.

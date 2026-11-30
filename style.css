@@ -849,3 +849,50 @@ html:not(.socio) #app, html:not(.socio) #scheda, html:not(.socio) #app-intero { 
 .mp-cons { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; padding: 10px 12px; border: 2px solid rgba(212, 169, 74, .55); border-radius: 12px; background: #fffaf0; }
 .mp-cons p { margin: 2px 0 0; font-size: .92rem; line-height: 1.4; color: #3a2a1a; }
 .mp-e { font-size: 1.6rem; }
+
+/* ---- meal prep: settimana a slot e resoconto a dashboard ---- */
+.mp-h { margin: 12px 0 4px; text-align: center; font-weight: 700; font-size: .85rem; color: var(--rosso-scuro); text-transform: uppercase; letter-spacing: .5px; }
+.mp-chip { min-width: 52px; text-align: center; }
+.mp-giorno { margin: 16px 0 6px; }
+.mp-slot { margin: 8px 0; padding: 10px 12px; border: 2px dashed rgba(212, 169, 74, .7); border-radius: 12px; background: #fffaf0; }
+.mp-slot.piena { border-style: solid; border-color: rgba(46, 125, 70, .5); background: #fffdf5; }
+.mp-slot.avviso { border-color: #c0392b; }
+.mp-slot-testa { display: grid; gap: 2px; }
+.mp-slot-t { font-size: .78rem; font-weight: 700; color: #7a6a5a; text-transform: uppercase; letter-spacing: .5px; }
+.mp-slot-n { font-weight: 700; color: #3a2a1a; }
+.mp-slot-az { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mp-mini { padding: 6px 10px; font-size: .82rem; min-height: 0; }
+.mp-mini.acceso { background: var(--rosso); color: #fff; }
+.mp-sel { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(0, 0, 0, .15); display: grid; gap: 8px; }
+.mp-sel-lista { max-height: 320px; overflow-y: auto; display: grid; gap: 6px; -webkit-overflow-scrolling: touch; }
+.mp-opzione { text-align: left; display: grid; gap: 2px; padding: 8px 10px; border: 2px solid rgba(212, 169, 74, .55); border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+.mp-opzione.sel { border-color: var(--rosso); background: #fff3f1; }
+.mp-testa { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
+.mp-anello { flex: none; width: 130px; }
+.mp-anello svg { display: block; width: 100%; height: auto; }
+.mp-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0; }
+.mp-tile { padding: 10px 12px; border-radius: 12px; border: 2px solid rgba(212, 169, 74, .55); background: #fffaf0; text-align: center; }
+.mp-tile.si { border-color: rgba(46, 125, 70, .6); background: #f3faf4; }
+.mp-tile.no { border-color: rgba(192, 57, 43, .55); background: #fdf3f1; }
+.mp-tile-v { font-size: 1.35rem; font-weight: 800; color: #3a2a1a; }
+.mp-tile-l { font-size: .82rem; font-weight: 700; color: var(--rosso-scuro); }
+.mp-tile-n { font-size: .75rem; color: #7a6a5a; }
+.mp-macro { display: flex; height: 30px; border-radius: 10px; overflow: hidden; margin: 6px 0; }
+.mp-macro-s { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: .8rem; }
+.mp-legenda { list-style: none; margin: 4px 0 8px; padding: 0; font-size: .88rem; color: #3a2a1a; }
+.mp-legenda li { margin: 4px 0; }
+.mp-pallino { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.mp-ok { color: #2e7d46; font-weight: 700; }
+.mp-no { color: #c0392b; font-weight: 700; }
+.mp-fonti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mp-fonte { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; border: 2px solid rgba(212, 169, 74, .45); background: #fffaf0; text-align: center; }
+.mp-fonte.si { border-color: rgba(46, 125, 70, .6); background: #f3faf4; }
+.mp-fonte.no { border-color: rgba(192, 57, 43, .55); background: #fdf3f1; }
+.mp-fonte strong { font-size: 1.2rem; }
+.mp-barra { display: grid; grid-template-columns: 8.5em 1fr 3.2em; align-items: center; gap: 8px; margin: 6px 0; font-size: .85rem; color: #3a2a1a; }
+.mp-barra-b { display: block; height: 10px; border-radius: 6px; background: rgba(0, 0, 0, .1); overflow: hidden; }
+.mp-barra-b span { display: block; height: 100%; border-radius: 6px; }
+.mp-barra-v { text-align: right; font-weight: 700; }
+.mp-sugg { margin: 4px 0 10px; padding-left: 20px; font-size: .92rem; line-height: 1.4; color: #3a2a1a; }
+.mp-sugg li { margin: 6px 0; }
+.mp-avviso { margin-top: 16px; font-size: .78rem; opacity: .8; }
