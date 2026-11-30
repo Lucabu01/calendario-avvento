@@ -935,3 +935,6 @@ html:not(.socio) .nuvola-btn { display: none; }
 .zn-nota { margin: 8px 0 !important; }
 .bq-box { width: min(100%, 360px); margin: 0 auto; border-radius: 14px; overflow: hidden; border: 2px solid var(--oro); background: #0d1210; line-height: 0; touch-action: manipulation; }
 .bq-tela { display: block; }
+
+/* ---- piccola presentazione in cima a ogni casella ---- */
+.presentazione { margin: 0 0 14px; padding: 10px 14px; border-left: 4px solid var(--oro); border-radius: 0 10px 10px 0; background: rgba(212, 169, 74, .13); font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1rem; line-height: 1.5; color: #4a3322; text-align: left; }

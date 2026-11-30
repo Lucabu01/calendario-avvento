@@ -21,6 +21,7 @@
                    commento: "..." (mostrato alla risposta giusta)
    "buono"       → testo: "Buono per una cena a lume di candela", nota: "..." (facoltativa)
    "link"        → url: "https://...", etichetta: "Apri la playlist", testo: "..."
+   Ogni casella può avere anche presentazione: "un piccolo paragrafo" (compare in alto, prima del gioco o del contenuto, in corsivo).
    "gioco"       → gioco: "memory" | "gratta" | "fiocchi" | "tris" | "cuori" | "orda" | "albero" | "camino"  (vedi sotto)
 
    GIOCHI  (tipo: "gioco")
@@ -241,16 +242,16 @@ const INTRO = {
 // Per riempirne una aggiungi tipo e campi, ad esempio:
 //   { giorno: 5, titolo: "Il titolo", tipo: "messaggio", testo: "Il tuo messaggio" },
 const GIORNI = [
-  { giorno: 1, titolo: "", tipo: "gioco", gioco: "albero" },
-  { giorno: 2, titolo: "", tipo: "gioco", gioco: "cuori", vite: 3, obiettivo: 20 },
-  { giorno: 3, titolo: "", tipo: "gioco", gioco: "cucina" },
-  { giorno: 4, titolo: "", tipo: "gioco", gioco: "relax", nome: "Max" },
-  { giorno: 5, titolo: "", tipo: "gioco", gioco: "tavolata",
+  { giorno: 1, titolo: "", presentazione: "Si comincia con un albero, ma non uno qualunque: è fatto di lettere e numeri, e quando lo tocchi si accende e gira. Tieni premuto per vederlo brillare e, se ti va, salvalo come sfondo del telefono, così per tutto dicembre ti farà compagnia.", tipo: "gioco", gioco: "albero" },
+  { giorno: 2, titolo: "", presentazione: "Dopo l'albero, un po' di adrenalina. Devi raccogliere più cuori e baci che puoi, evitando quelli spezzati (alcuni ti rincorrono!). Più resisti e più tutto accelera: segnati il tuo record, e poi proverò a battere io. Spoiler: ci proverò senza speranza.", tipo: "gioco", gioco: "cuori", vite: 3, obiettivo: 20 },
+  { giorno: 3, titolo: "", presentazione: "Una casella pratica, per quando apri il frigo e non sai cosa farci. Tocchi gli ingredienti che hai e ti dice cosa puoi cucinare, o cosa ti manca per farlo. Ho messo parecchie ricette semplici, ma la parte migliore è che puoi aggiungere le tue: sei tu quello che cucina bene, insegnale tu.", tipo: "gioco", gioco: "cucina" },
+  { giorno: 4, titolo: "", presentazione: "So che in questo periodo corri sempre, quindi ecco un angolo per fermarti: c'è Max che dorme vicino a una finestra, con la pioggia, il camino e perfino le fusa. Accarezzalo col dito, regola i suoni come preferisci e prova a respirare insieme al cerchio. Cinque minuti qui valgono più di quanto sembri.", tipo: "gioco", gioco: "relax", nome: "Max" },
+  { giorno: 5, titolo: "", presentazione: "Una tavolata di Natale che si riempie a poco a poco. Trascina le palline con le facce e lasciale cadere: quando due uguali si toccano diventano quella dopo, e ogni volta che ne scopri una nuova prende posto a tavola. Riuscirai a farli sedere tutti?", tipo: "gioco", gioco: "tavolata",
     // Le 10 palline in ordine di fusione (la prima è la più piccola): Max (gatto) e Ace (cane) mangiano a lato del tavolo, poi gli 8 seduti intorno. Nomi e foto da mettere insieme.
     // Foto: media/fratelli/ospite-1.jpg ... ospite-10.jpg (vedi media/fratelli/LEGGIMI.txt); finché mancano si vedono i segnaposto.
     fratelli: [ { nome: "Max" }, { nome: "Ace" }, { nome: "Igor", soprannome: "ChecolpoBob" }, { nome: "Babi", soprannome: "DarkBabiStorm" }, { nome: "Checco" }, { nome: "Thomas", soprannome: "il muscoloso" }, { nome: "Matteo" }, { nome: "Vanessa" }, { nome: "Valentina" }, { nome: "Il padre" } ] },
-  { giorno: 6, titolo: "", tipo: "gioco", gioco: "biscotto" },
-  { giorno: 7, titolo: "", tipo: "gioco", gioco: "posti", citta: "Pisa", invito: "Dove ceniamo a Pisa?",
+  { giorno: 6, titolo: "", presentazione: "Un biscotto della fortuna, di quelli che si spezzano con un tocco, ma con messaggi tutti nostri. Ne puoi aprire quanti vuoi: non si ripetono finché non li hai letti tutti, e quelli già aperti restano in una raccolta, così non devi ricordarteli. Neanche tu, lo so, lo so.", tipo: "gioco", gioco: "biscotto" },
+  { giorno: 7, titolo: "", presentazione: "Qui entriamo nella parte più importante di ogni coppia: decidere dove cenare. Ci sono tutti i posti di Pisa che ho trovato, con i filtri per cucina, prezzo, zona e tipo di serata, e un tasto che sceglie a caso quando nessuno dei due vuole decidere. Segna quelli provati e dai un voto: una mappa fatta insieme, un tavolo alla volta.", tipo: "gioco", gioco: "posti", citta: "Pisa", invito: "Dove ceniamo a Pisa?",
     categorie: ["Pizza", "Pesce", "Cucina toscana", "Sushi", "Hamburger", "Vegetariano", "Aperitivo", "Dolce", "Etnico"],
     zone: ["Centro", "Lungarno", "Piazza dei Miracoli", "Stazione", "Fuori città"],
     opzioni: {
@@ -907,15 +908,15 @@ const GIORNI = [
         nota: "Cucina senegalese; un cliente cita il maffé (riso con carne); aperto 12:30–22 ogni giorno.",
         link: "https://www.google.com/maps/place/Ristorante+Senegalese+da+Mari/data=!4m2!3m1!1s0x12d591de79673961:0xf65f62f26d09e80f" }
     ] },
-  { giorno: 8, titolo: "", tipo: "gioco", gioco: "ritratto", foto: "media/max.png", sfondo: "adatta", inverti: true, dett: 85, parola: "MAX" },
-  { giorno: 9, titolo: "", tipo: "gioco", gioco: "gattini" },
-  { giorno: 10, titolo: "", tipo: "gioco", gioco: "casanuova" },
-  { giorno: 11, titolo: "", tipo: "gioco", gioco: "camino" },
-  { giorno: 12, titolo: "", tipo: "gioco", gioco: "buoni2048" },
-  { giorno: 13, titolo: "", tipo: "gioco", gioco: "quizlui" },
-  { giorno: 14, titolo: "", tipo: "gioco", gioco: "zen" },
-  { giorno: 15, titolo: "", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180, faccia: "" },
-  { giorno: 16, titolo: "", tipo: "gioco", gioco: "estrazione", invito: "Ci annoiamo? Tira a sorte!", voci: [
+  { giorno: 8, titolo: "", presentazione: "Max è il protagonista di tutto e quindi, giustamente, è anche un artista: qui diventa un ritratto fatto di lettere, di puntini o della parola MAX, nei colori che preferisci. Puoi regolare i dettagli, mettergli dietro cuori e stelle e salvarlo come sfondo del telefono. Ognuno dovrebbe avere il proprio gatto sullo schermo.", tipo: "gioco", gioco: "ritratto", foto: "media/max.png", sfondo: "adatta", inverti: true, dett: 85, parola: "MAX" },
+  { giorno: 9, titolo: "", presentazione: "Tetris, ma con i gatti: ogni tessera è un gattino che prende una forma strana, perché si sa che i gatti possono assumere qualunque forma. Completa le righe e li sentirai fare «Miao!». Quando avrai un bel record, ricordati chi dovrai sfidare.", tipo: "gioco", gioco: "gattini" },
+  { giorno: 10, titolo: "", presentazione: "Un trasloco è fatto per metà di scatole e per metà di cose da non dimenticare: residenza, utenze, contratti, tutto quello che nessuno ricorda finché non scade. Qui c'è una lista da spuntare, con la data e il conto alla rovescia, e una parte per i mobili, per tenere traccia di cosa manca e quanto costa. Controllare due volte non fa mai male.", tipo: "gioco", gioco: "casanuova" },
+  { giorno: 11, titolo: "", presentazione: "Se dopo tutto questo ti viene un po' di freddo, ho acceso il camino: scoppietta ed è fatto di lettere, come l'albero. Tieni premuto per ravvivare il fuoco e, se vuoi, accendi anche il suono del crepitio. Il divano, però, devi metterlo tu.", tipo: "gioco", gioco: "camino" },
+  { giorno: 12, titolo: "", presentazione: "Questa è una trappola in piena regola: sembra un 2048 qualunque, ma ogni numero che riesci a creare nasconde un buono da riscattare con me. Più sali e più valgono, e non ti dico cosa c'è dietro: lo scopri unendo le tessere. Il jolly in fondo è per chi ha pazienza e dita agili. Riscatta pure, li onorerò tutti.", tipo: "gioco", gioco: "buoni2048" },
+  { giorno: 13, titolo: "", presentazione: "Tu dici sempre che sono un dimenticone, quindi ecco il mio esame: scrivi tu le domande sui tuoi gusti, con le risposte giuste, e poi le faccio io. Sii cattivo quanto vuoi. Se sbaglio avrai il diritto di prendermi in giro, e se vado bene dovrai ammettere che qualcosa ricordo.", tipo: "gioco", gioco: "quizlui" },
+  { giorno: 14, titolo: "", presentazione: "So che in questo periodo hai tante cose per la testa, tutte insieme. Per questo c'è un giardino da rastrellare: trascina il dito sulla sabbia, sposta i sassi, disegna onde intorno a loro e lascia che il fruscio ti accompagni. Non c'è un punteggio e non c'è un modo giusto di farlo. Respira e basta.", tipo: "gioco", gioco: "zen" },
+  { giorno: 15, titolo: "", presentazione: "E dopo tanta calma, un po' di caos. Ti muovi col dito, spari da solo e a ogni livello scegli un potenziamento: combinandoli tra loro ne escono di assurdi. Non è un gioco che si vince al primo colpo, e il bello è proprio quello: se sopravvivi, i boss ti lasciano un tesoro.", tipo: "gioco", gioco: "orda", obiettivoSecondi: 180, faccia: "" },
+  { giorno: 16, titolo: "", presentazione: "Quando ci annoiamo e nessuno dei due ha idee, tiriamo a sorte. Dentro ci sono cose da fare insieme, dalla casetta di pan di zenzero ai biscotti da decorare, con le istruzioni passo passo per chi si perde (cioè io). Quelle fatte si segnano, e puoi aggiungere le tue idee.", tipo: "gioco", gioco: "estrazione", invito: "Ci annoiamo? Tira a sorte!", voci: [
     // BOZZA delle pagine "Come si fa": ricette e passaggi scritti da Claude, da rileggere e correggere (quantità, tempi, gusti).
     // pagina: { tempo, per, ingredienti: [[disegnetto, "testo"], ...], passi: [[disegnetto, "testo"], ...], consiglio }
     { icona: "🏠", testo: "Casetta di pan di zenzero", pagina: {
@@ -1072,7 +1073,7 @@ const GIORNI = [
         ["ferro", "Fissa il colore stirando il rovescio a temperatura media."]],
       consiglio: "Il colore resta tenue, è un disegno delicato. I colori vegetali sbiadiscono: lava a mano in acqua fredda e non esporre al sole. Prova prima su un pezzo di stoffa." } }
   ] },
-  { giorno: 17, titolo: "", tipo: "gioco", gioco: "lettera", sigillo: "❤️",
+  { giorno: 17, titolo: "", presentazione: "Oggi c'è una busta da aprire. Tocca il sigillo con calma e leggila quando hai due minuti solo per te.", tipo: "gioco", gioco: "lettera", sigillo: "❤️",
     destinatario: "Caro Babi,",
     testo: `Oggi ti tocca una letterina, perché se non sbaglio qui una certa coppia compie 5 mesi insieme. Sarò veloce, perché tutte le cose che provo sei sempre in un qualche modo riuscito miracolosamente a tirarmele fuori con dolcezza.
 
@@ -1083,10 +1084,10 @@ Non riesci a riconoscere quanto vali. Io lo vedo e le persone intorno a te ugual
 Questa sera brindiamo a questo piccolo traguardo e auguriamoci di passare altrettanti momenti belli insieme altre mille volte, perché ce lo meritiamo.`,
     firma: "Il TUO Luca"
   },
-  { giorno: 18, titolo: "", tipo: "gioco", gioco: "lanterne" },
-  { giorno: 19, titolo: "", tipo: "gioco", gioco: "mealprep" },
+  { giorno: 18, titolo: "", presentazione: "Una casella per i desideri. Scrivi quello che vuoi (una parola, una frase, anche niente) e una lanterna sale nel cielo con il tuo pensiero. Restano tutte lì, e toccando una vecchia lanterna rileggi cosa avevi desiderato. Con il tempo il cielo si riempie, e sono curioso di vedere di cosa.", tipo: "gioco", gioco: "lanterne" },
+  { giorno: 19, titolo: "", presentazione: "So che lavori spesso fuori casa e che ti piace risparmiare, quindi ho pensato a un piano per i pasti della settimana: scegli i giorni, ti propone i piatti da preparare in anticipo, ti fa la lista della spesa e ti dice quanto spendi e quanto risparmi rispetto a mangiare fuori. In più c'è un resoconto che controlla se mangi in modo equilibrato: non è un dottore, ma è un buon inizio.", tipo: "gioco", gioco: "mealprep" },
   // Stessa lista dell'altra casella «posti» (quella di Pisa), ma per Livorno. "id" tiene separati i "provato", i voti e i posti aggiunti dal telefono rispetto a quelli di Pisa.
-  { giorno: 20, titolo: "", tipo: "gioco", gioco: "posti", id: "livorno", citta: "Livorno", invito: "Dove ceniamo a Livorno?",
+  { giorno: 20, titolo: "", presentazione: "Se Pisa non basta c'è Livorno: stessa idea, stessi filtri, locali diversi e il mare a due passi. Segna dove siamo stati, aggiungi i nuovi, e quando non sappiamo dove andare lascia scegliere al caso.", tipo: "gioco", gioco: "posti", id: "livorno", citta: "Livorno", invito: "Dove ceniamo a Livorno?",
     categorie: ["Pizza", "Pesce", "Cucina toscana", "Sushi", "Hamburger", "Vegetariano", "Aperitivo", "Dolce", "Etnico"],
     zone: ["Centro", "Venezia", "Porto", "Lungomare", "Fuori città"],
     opzioni: {
@@ -1194,11 +1195,11 @@ Questa sera brindiamo a questo piccolo traguardo e auguriamoci di passare altret
       {nome:"Surfer Joe Diner", indirizzo:"Terrazza Mascagni, 2", tipo:["Hamburger"], zona:"Lungomare", prezzo:"€", budget:15, atmosfera:["all'aperto","con vista"], serata:["veloce","serata lunga"], pratico:["serve prenotare","parcheggio vicino"], particolare:["musica dal vivo","vegetariano"], chiuso:["lunedì","martedì","mercoledì","giovedì"], pasti:["pranzo","cena"], tardi:true, orari:"dom 10–23; lun–gio 10–17; ven 10–23; sab 10–00", nota:"Burger, pancake e musica rock dal vivo in un diner americano con pavimento a scacchi, divanetti e vista mare.", link:"https://www.google.com/maps/place/Surfer+Joe+Diner/data=!4m2!3m1!1s0x12d5e9a1f791fa45:0x19c08a31e4866296"},
       {nome:"La Bell’Ardenza", indirizzo:"Via Oreste Franchini, 4/6", tipo:["Cucina toscana"], zona:"Fuori città", prezzo:"€€€", budget:45, atmosfera:[], serata:[], pratico:["serve prenotare"], particolare:[], chiuso:[], pasti:["cena"], tardi:false, orari:"dom 19–22:30; lun–gio 19–22; ven–sab 19–22:30", nota:"Voto 4,7 su 51 recensioni; a cena aperto tutti i giorni.", link:"https://www.google.com/maps/place/La+Bell%E2%80%99Ardenza/data=!4m2!3m1!1s0x12d5e9001741de75:0xf73df3c6e02a1839"}
     ] },
-  { giorno: 21, titolo: "", tipo: "gioco", gioco: "regalo", buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "Valido per una serata film: scegli tu, io non fiato.", firma: "" } },
-  { giorno: 22, titolo: "", tipo: "gioco", gioco: "ritratto", id: "ace", nome: "Ace", foto: "media/ace.png", sfondo: "adatta", inverti: false, dett: 110, parola: "ACE" },
-  { giorno: 23, titolo: "", tipo: "gioco", gioco: "bouquet", dedica: "" },     // dedica: una frase che compare in basso sulla cartolina (es. "Per te")
+  { giorno: 21, titolo: "", presentazione: "Questa scatola è fatta apposta per essere difficile da aprire: devi sciogliere il fiocco, tagliare il nastro, grattare la carta, girare la chiave, staccare il sigillo e far saltare il coperchio, e se sbagli ricomincia da capo. Dentro c'è un buono, ma te lo devi guadagnare.", tipo: "gioco", gioco: "regalo", buono: { titolo: "Scegli il film", testo: "senza lamentele da parte mia", nota: "Valido per una serata film: scegli tu, io non fiato.", firma: "" } },
+  { giorno: 22, titolo: "", presentazione: "Anche Ace voleva il suo momento: ecco il suo ritratto fatto di lettere, con la pettorina e quello sguardo dolce. Cambia stile, dettaglio e colori, e salvalo come sfondo se ti serve un cane in più sul telefono.", tipo: "gioco", gioco: "ritratto", id: "ace", nome: "Ace", foto: "media/ace.png", sfondo: "adatta", inverti: false, dett: 110, parola: "ACE" },
+  { giorno: 23, titolo: "", presentazione: "Visto che non posso mandarti dei fiori che durino, eccone un mazzo che non appassisce. Ondeggia piano, perde ogni tanto un petalo e, se lo tocchi, ne lascia cadere altri. Cambia i colori, cambia i fiori e salvalo come sfondo: per le giornate in cui hai bisogno di vedere qualcosa di bello.", tipo: "gioco", gioco: "bouquet", dedica: "" },     // dedica: una frase che compare in basso sulla cartolina (es. "Per te")
   // CASELLA 24 (la Vigilia): la lettera finale, da scrivere. Funziona come la lettera della casella 17: finché "testo" è vuoto compare "La lettera è ancora da scrivere".
-  { giorno: 24, titolo: "", tipo: "gioco", gioco: "lettera", sigillo: "🎄", invito: "L'ultima casella è per te: tocca il sigillo ✉️",
+  { giorno: 24, titolo: "", presentazione: "L'ultima casella. Tocca il sigillo quando sei tranquillo e hai un momento solo tuo: ti ho scritto due righe, come l'altra volta.", tipo: "gioco", gioco: "lettera", sigillo: "🎄", invito: "L'ultima casella è per te: tocca il sigillo ✉️",
     destinatario: "Caro Babi,",
     testo: `Ad una settimana esatta dall'altra letterina te ne arriva un'altra altrettanto sintetica. Spero di essere riuscito a trasmettere un po' di bellezza e divertimento, perché qua dentro ho provato a mettere un po' di tutto ciò che spero ti piaccia, e ti sia utile.
 
