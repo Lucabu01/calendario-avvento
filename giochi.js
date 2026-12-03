@@ -3589,13 +3589,36 @@ const AV = (() => {
     let tipoP = 0;                                                              // quale pioggia (0 = A, 1 = B, 2 = C)
     try { const r = JSON.parse(localStorage.getItem(CH) || 'null'); if (r && r.tipo >= 0 && r.tipo < 3) tipoP = r.tipo | 0; } catch (e) { /* ignora */ }
     const salvaLiv = () => { try { localStorage.setItem(CH, JSON.stringify({ ...liv, tipo: tipoP })); } catch (e) { /* ignora */ } };
+    // iPhone/Safari: l'audio parte solo da un gesto dell'utente e di base tace con l'interruttore del silenzioso. Si "sveglia" con audioSession (iOS 16.4+) e con un
+    // elemento <audio> silenzioso in ripetizione (iOS più vecchi): così l'audio esce anche col telefono in modalità silenziosa.
+    let silenzio = null;
+    function sbloccaIOS() {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignora */ }
+      try {
+        if (!silenzio) {
+          const n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), sc = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+          sc(0, 'RIFF'); v.setUint32(4, 36 + n, true); sc(8, 'WAVE'); sc(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); sc(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+          silenzio = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); silenzio.loop = true; silenzio.setAttribute('playsinline', '');
+        }
+        const p = silenzio.play(); if (p && p.catch) p.catch(() => { /* ignora */ });
+      } catch (e) { /* ignora */ }
+    }
     function audio() {
+      sbloccaIOS();
       if (!ac) {
         const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
         ac = new C(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
       }
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => { /* ignora */ }); } catch (e) { /* ignora */ } }
       return ac;
+    }
+    info.dataset.base = info.textContent;
+    function verifica() {                                                      // se dopo un attimo l'audio non è partito lo diciamo, invece di restare muti
+      setTimeout(() => {
+        if (!vivo || !ac) return;
+        if (ac.state !== 'running') { try { ac.resume(); } catch (e) { /* ignora */ } info.textContent = '🔇 L\'audio non è partito: tocca di nuovo il tasto. Controlla anche che il telefono non sia in modalità silenziosa e che il volume sia alto.'; }
+        else if (info.textContent.startsWith('🔇')) info.textContent = info.dataset.base;
+      }, 800);
     }
     function rumore(tipo) {
       const len = ac.sampleRate * 3, buf = ac.createBuffer(1, len, ac.sampleRate), dd = buf.getChannelData(0); let l = 0;
@@ -3659,6 +3682,7 @@ const AV = (() => {
         if (chiave === 'camino') scena.classList.toggle('fuoco', stato.camino);
         if (chiave === 'respira') respirazione();
         aggiornaSuoni();
+        if (chiave !== 'respira' && stato[chiave]) verifica();
       });
       bott[chiave] = b; return b;
     }
@@ -3691,10 +3715,10 @@ const AV = (() => {
     };
     zona.addEventListener('pointerdown', e => { attivo = true; try { zona.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } preparaAudio(); accarezza(e); });
     zona.addEventListener('pointermove', accarezza);
-    const fineCarezza = () => { attivo = false; clearTimeout(tDecadi); tDecadi = setTimeout(aggiornaSuoni, 1000); };
+    const fineCarezza = () => { attivo = false; preparaAudio(); clearTimeout(tDecadi); tDecadi = setTimeout(aggiornaSuoni, 1000); };   // (anche alla fine del tocco: su iPhone è quello che vale come gesto)
     zona.addEventListener('pointerup', fineCarezza); zona.addEventListener('pointercancel', fineCarezza);
 
-    inPulizia(() => { vivo = false; clearInterval(tVita); clearTimeout(tDecadi); tRespiro.forEach(clearTimeout); try { if (ac) ac.close(); } catch (e) { /* ignora */ } });
+    inPulizia(() => { vivo = false; clearInterval(tVita); clearTimeout(tDecadi); tRespiro.forEach(clearTimeout); try { if (ac) ac.close(); } catch (e) { /* ignora */ } try { if (silenzio) silenzio.pause(); } catch (e) { /* ignora */ } });
 
     const cursore = (chiave, etichetta) => {
       const inp = el('input', { type: 'range', min: '0', max: '100', step: '1', value: String(Math.round(liv[chiave] * 100)), 'aria-label': 'Intensità: ' + etichetta });
